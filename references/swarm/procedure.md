@@ -20,7 +20,7 @@ Open a checklist with one entry per phase before launching anything.
 
 ## Phase B: Fan out
 
-Start all N workers in one turn so they run together. Use the host's independent worker, as platforms (`../platforms.md`) describes. Do not name a host tool in the brief. Workers that must touch the user's computer run on that computer. Workers that must start from a non-default pushed branch are told that branch.
+Start all N workers in one turn so they run together. Use the [shared dispatch method](../../adapters/dispatch.md). Keep tool names out of the brief. Workers that must touch the user's computer run on that computer. Pin each starting revision and verify it in the actual workspace.
 
 On a host with no worker tool, run the slices yourself, one after another. Say that in the report.
 
@@ -30,7 +30,7 @@ If a worker drops out, proceed with N-1 and note it.
 
 ## Phase C: Aggregate
 
-Read the results. Drop a result that does not record the SHAs, the method its brief names, and the evidence path. Respawn that worker once. After a second miss, record a gap. A gap does not count as a pass. For coverage, every required slice needs a result. For a race, apply the selection rule declared up front: first pass, rank all, or best-of. Do not paste raw worker dumps. Open the evidence files before you use them.
+Read the results and open their evidence. For a result missing a SHA, the requested method or evidence, use the shared dispatch method for one authorized retry. Record remaining gaps and account for every required slice. For a race, apply the selection rule declared up front.
 
 ## Phase D: Report
 

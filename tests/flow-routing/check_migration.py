@@ -86,7 +86,7 @@ STATECHART = "skills/shipwright-statechart/SKILL.md"
 SETUP = "skills/shipwright-setup/SKILL.md"
 
 
-def check_public_entries(root, project_verification, setup_models):
+def check_public_entries(root, project_verification, setup_models, orca_dispatch=False):
     baseline = {name for name in git("ls-tree", "-r", "--name-only", PILOT, "skills").splitlines()
                 if SKILL.fullmatch(name)}
     installed = {path.relative_to(root).as_posix() for path in (root / "skills").glob("*/SKILL.md")}
@@ -98,6 +98,12 @@ def check_public_entries(root, project_verification, setup_models):
     if setup_models:
         updated_entries.add(SETUP)
         assert (root / SETUP).with_name("resolve_models.py").is_file(), "Missing setup model resolver"
+    if orca_dispatch:
+        for caller in ("build", "swarm", "arena"):
+            entry = f"skills/shipwright-{caller}/SKILL.md"
+            updated_entries.add(entry)
+            assert "../../adapters/dispatch.md" in read(root / entry), (entry, "Missing shared dispatch")
+        assert (root / "adapters/orca/skills/shipwright-orca/SKILL.md").is_file(), "Missing private adapter"
     for name in sorted(expected_names):
         expected = Path(name).parent.name
         body = read(root / name)
@@ -122,11 +128,12 @@ def main():
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--project-verification", action="store_true")
     parser.add_argument("--setup-models", action="store_true")
+    parser.add_argument("--orca-dispatch", action="store_true")
     args = parser.parse_args()
     root = args.root.resolve()
     names, license_text = upstream_playbooks(args.archive, args.disposition)
     check_routes(root, names, license_text)
-    count = check_public_entries(root, args.project_verification, args.setup_models)
+    count = check_public_entries(root, args.project_verification, args.setup_models, args.orca_dispatch)
     print(f"PASS: 22 pinned routes with ordered step IDs, {count} public entries, intact handoff v1 and MIT notice.")
 
 
