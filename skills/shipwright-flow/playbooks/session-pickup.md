@@ -1,0 +1,7 @@
+# Session pickup
+
+Adapted from Pstack 0.15.51. See `./attribution.md`.
+
+1. **`locate`**. Use `../../shipwright-recall/SKILL.md` to locate the prior trail, current-project transcript, worker receipt or pushed branch. Read the summary and last messages first, then the decision points. Keep transcript searches within this project. An authorized worker can reduce a long transcript to a timeline.
+2. **`reconcile`**. Check the actual worktree, branch, Git log, diff from baseline, PR and outstanding steps. Compare completed work and evidence with the original request, latest instructions and recorded scope. Treat the trail as input. Check the artifact behind inherited claims and keep sound evidence for the pinned version. Rerun only a check that is missing, contradictory or invalidated by a change.
+3. **`resume`**. Report where the prior session stopped and what remains. Update the v1 brief with the next unfinished step and pass control back to its route. When the request is only for a recap, verdict or postmortem, return that deliverable. Existing grants, pins and applicable review limits carry forward.

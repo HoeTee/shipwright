@@ -1,6 +1,14 @@
 # Pstack attribution
 
-The Bug fix, Feature, and Investigation playbooks adapt `pstack/skills/poteto-mode/playbooks/{bug-fix,feature,investigation}.md` from Pstack 0.15.51, commit `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`. The source is the pinned Cursor Plugins archive for that commit. The upstream `pstack/LICENSE` follows.
+The 22 routed playbooks adapt the matching files under `pstack/skills/poteto-mode/playbooks/` from Pstack 0.15.51, commit `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`. The source is `cursor-plugins-aa9d1df.zip`, SHA-256 `9b976ca8802495a748c311e643ffe32dbf573815de5027dfe49aae5130ccd0d9`.
+
+Shipwright uses its native host tools, current setup and project verification entry points, and existing operator gates. Source `poteto-agent` dispatch maps to current scoped host workers with the version 1 brief. Source `/loop` maps to available event watchers or in-session checks. Source `control-ui` and `control-cli` map to the project's existing real-surface check or host driver. Source `create-skill`, `/deslop` and `/no-comments` map to `../../shipwright-skillsmith/SKILL.md`, `../../shipwright-write/SKILL.md` and `../../shipwright-comments/SKILL.md`.
+
+- **Grok Bot UI.** Source `pstack/skills/make-bot-ui/SKILL.md` describes a custom page that wakes a Cursor webhook routine through a local server. The sender key stays on the server. Tailnet access is specific to that setup. This is a source reference outside the Shipwright router.
+- **Benny.** Source `pstack/automations/benny/FOR_AGENTS.md` describes a dormant Cursor-only project pack. One automation triages Slack reports in their original thread. The other uses a configured product driver to reproduce confirmed bugs and can prepare a verified draft fix. Its user configuration and secrets stay outside the copied pack. This is a source reference. Enabling the pack, posting to Slack, or writing a tracker or PR requires the applicable grant and tooling.
+- **Orchestrate.** The current archive uses Autopilot-full and Autopilot-stack. The older orchestration method survives as a historical local reference at `../../shipwright-autopilot/references/orchestrate.md`.
+
+The upstream `pstack/LICENSE` follows.
 
 MIT License
 
