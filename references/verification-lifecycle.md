@@ -2,7 +2,7 @@
 
 This file is the execution contract for local project assets. It does not modify or override a Shipwright skill, `skills/`, `references/`, `bootstrap/`, or `assets/`. Project business rules, checks, harness code, samples, and evidence remain in the project being worked on.
 
-The canonical implementation is `../../scripts/verification_state.py`. Host adapters are thin translations of documented host events; they do not reimplement rules.
+The canonical implementation is `../scripts/verification_state.py`. Run these steps from the selected playbook, using task and session IDs from the version 1 brief and the current turn.
 
 ## H1-H4
 
@@ -29,7 +29,7 @@ Result files under `.shipwright/state`, `.shipwright/evidence`, and `.shipwright
 
 ## User intent and persisted fields
 
-The agent interprets natural-language intent; hooks do not cancel work by keyword matching. The user does not need to type IDs or commands. A new user prompt records a pending turn and a source reference, then supplies these commands as agent context. Pending and read-only turns store metadata without capturing project files. Registration of an edit, verify, or plan captures its baseline before supported writes:
+The agent interprets the user request and records the task and scope in the brief. For persisted edit, verification or plan work, explicitly record the current user turn and register it before the first relevant write. Use a stable session ID, the actual current prompt ID or a unique ID assigned to that prompt, and the stable work-item ID. For read-only work keep the brief and reports outside the target. These commands include examples for older session-based records:
 
 ```text
 python scripts/verification_state.py --project PROJECT start-turn --session SESSION --turn PROMPT_ID --source PROMPT_ID
@@ -80,7 +80,7 @@ The check result returns its actual outcome, executed count, necessary diagnosti
 
 `complete --session SESSION --task TASK --review -` records that review, then runs the existing task and session validation in order. It does not execute checks. After success, no repeated `status` or validation call is needed to confirm the same result. `complete --session SESSION` runs only the final session gate and never invents a maintenance review. The wrapper and host final gates still apply after file operations. Legacy `run`, `define`, `finish`, `finish-session`, and per-asset `dispose` remain compatible. CLI output is compact by default; add `--verbose` to the subcommand for full baseline and history. Full state and evidence stay on disk.
 
-`run_opencode_verified.py` is the noninteractive completion contract. It captures the real OpenCode session id, distinguishes process failure, absent plugin/state, and validator failure, and returns nonzero unless `finish` validates current evidence and upkeep. It may resume only the exact captured session, bounded by `--max-resumes` (default 1). A blocked result after retries is actionable and nonzero. Review mode writes no project state and rejects project mutations. Do not use a manual passed flag.
+`run_opencode_verified.py` explicitly prepares the work item and gives the child the check and finish steps. It captures the OpenCode session ID and uses the same validator after the process returns. It may resume only that session, bounded by `--max-resumes` (default 1). Review mode stores reports outside the target and checks for project mutations.
 
 `check`, the legacy runner, and `observe` classify outcomes as `passed`, `expected_failure`, `unexpected_success`, `product_failure`, `environment`, `tool`, `unknown`, or `no_tests`. Zero discovered tests, an empty suite, a health endpoint, or a startup message is not behavioral proof. `classify` only permits correcting an execution to `product_failure`, `environment`, `tool`, or `unknown`; it cannot turn a result into `passed`.
 
@@ -127,16 +127,9 @@ E2E, property, and differential are executable methods, not three mandatory stag
 
 A feature map entry names the user path, prerequisites, operation, expected result, side effects, evidence, and any unreachable reason. A passed driver process is not the same as a passed feature.
 
-## Host wiring
+## Delivery
 
-- OpenCode 1.19.x: the installed plugin uses `chat.message` for H1, `experimental.chat.system.transform` to expose the lifecycle and task id before verification, `tool.execute.after` for H2, and `event` (`session.idle`) for H4. OpenCode has no native blocking Stop hook. The plugin performs an explicit continuation by calling `client.session.promptAsync` with the validator findings, bounded by `max_continuations`; it also logs every error under `.shipwright/state/plugin.log`. This prevents a silent skip in interactive use but cannot stop `opencode run` from exiting successfully first. Use `scripts/run_opencode_verified.py` for noninteractive enforcement: it sets the task id/mode before H1, suppresses idle self-continuation, validates after the process, and resumes only the captured session a bounded number of times.
-- OpenCode interactive review: the plugin keeps an ignored session index, with no edit work item or required checks. Standalone review execution keeps its read-only mutation checks. Review does not introduce Git-visible project files or require product asset maintenance.
-- A substantive edit with no required checks cannot complete: `finish` reports `no_checks_defined`/`no_required_checks`, and the wrapper refuses it even if state was forged as complete.
-- Claude Code: `UserPromptSubmit`, `PostToolUse`, and `Stop`. `Stop` uses the documented block decision, and `stop_hook_active` prevents an infinite loop.
-- Codex: `SessionStart` exposes the saved scope summary. `UserPromptSubmit` records the current turn and tells the agent to run `complete` and address actionable findings before replying. `PreToolUse` advises the agent about current scope requirements without denying the call. `PostToolUse` observes bound checks and adds context alongside the original tool output when a recognized verification command fails or Codex omits its exit status. `Stop` runs `stop-session` to check completion freshness and records findings or errors locally in `.shipwright/state/adapter.log`. The verification adapter emits no Stop continuation. Canonical verification decisions and the separate command guard keep their existing behavior.
-- Cursor: `beforeSubmitPrompt`, `postToolUse`, and `stop`. `stop` returns `followup_message`; `loop_count` and the configured `loop_limit` bound retries.
-
-Fixture tests exercise the documented event shapes. A fixture pass is not live host acceptance. Live validation must state exactly which host events actually fired and which response was observed.
+Use `complete` for a registered session. Use `finish --task TASK --review -` for a standalone work item. Inspect the result and keep any blocked condition with its evidence. If issuing a previously completed result after interruption, use the existing candidate recheck in `stop-session` for a registered session or `finish --task TASK` for a standalone task. Record product evidence and gaps through `./delivery.md`.
 
 ## Error handling and misses
 
@@ -157,4 +150,4 @@ Fixture tests exercise the documented event shapes. A fixture pass is not live h
 
 Git candidates include tracked and non-ignored untracked files, plus explicitly declared check inputs and verifiers even when Git ignores them. Required files retain readability and size checks. Non-Git candidates retain bounded conservative enumeration. Old incomplete baselines remain incomplete.
 
-One completion computes a candidate manifest and shares its asset facts and check versions throughout validation. `context --session SESSION` reads lifecycle metadata without validating the project. `stop-session --session SESSION` checks the current candidate and execution evidence against the last completion fingerprint. An unchanged fingerprint reuses that result. Changes require fresh completion. Stop does not rerun tests.
+One completion computes a candidate manifest and shares its asset facts and check versions throughout validation. `context --session SESSION` reads lifecycle metadata. The explicit `stop-session --session SESSION` freshness check reuses an unchanged completion fingerprint and asks for fresh completion when it detects drift. The check does not rerun tests.

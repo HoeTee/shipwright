@@ -5,6 +5,8 @@ description: "Verified findings on a pinned version; read-only, no changes. Use 
 
 # shipwright-review
 
+For delivery review, read the candidate and evidence record from `../../references/delivery.md` before checking the diff.
+
 When to use: before commit, in a PR, or re-reviewing the previous round's findings. The target is the candidate and baseline flow already pinned.
 When not to use: a whole-repo checkup uses shipwright-audit. Changing code uses shipwright-fix. This skill is read-only and does not change product code.
 

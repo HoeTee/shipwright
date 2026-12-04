@@ -34,7 +34,7 @@ The brakes are built in. They need no setting.
 
 Merge. Approve. Close, edit, or push to a PR that this skill did not open. Deploy. Delete data or another person's branch. Push to the default branch, or force-push it.
 
-The guard hook (`../../hooks/guard/guard.py`) blocks merge commands, pushes to the default branch, and force pushes that do not name the expected SHA. These rules hold also where the hook is not installed.
+Apply the external operation check in `../../references/delivery.md` to PR mutations. This watch route stops at mergeable.
 
 ## Stop watching
 

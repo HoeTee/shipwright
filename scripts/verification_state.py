@@ -2928,7 +2928,7 @@ def main(argv: list[str] | None = None) -> int:
               **({"maintenance": error.maintenance} if hasattr(error, "maintenance") else {})})
         print(f"verification_state: {error}", file=sys.stderr)
         return 1
-    except Exception as error:  # keep host hooks fail-visible, never a traceback-only crash
+    except Exception as error:  # preserve structured verification failures
         emit({"ok": False, "error": f"{type(error).__name__}: {error}"})
         print(f"verification_state: unexpected {type(error).__name__}: {error}", file=sys.stderr)
         return 1

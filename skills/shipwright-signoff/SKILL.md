@@ -20,6 +20,6 @@ Both the human final review and the HTML page stay. The page is a report and is 
 
 ## Stop
 
-The human asks for changes: go back to shipwright-fix, keeping the original review count. The human passes it and asks for readiness: hand off to shipwright-land for its check. The user performs the merge and platform approval; no signoff or task mode grants the agent those actions. Reuse existing publication grants without asking again.
+The human asks for changes: go back to shipwright-fix, keeping the original review count. The human passes it and asks for readiness: hand off to shipwright-land for its check. Platform approval belongs to reviewers. Signoff and task mode do not themselves grant landing. Record the verdict and checkpoint so shipwright-land can reconcile the exact candidate. Reuse existing publication grants without asking again.
 
 A pass does not automatically become a release or deployment grant.

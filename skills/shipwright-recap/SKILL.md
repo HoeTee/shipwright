@@ -13,7 +13,7 @@ For ordinary answers and diagnoses, reply in chat with the conclusion and direct
 
 ## Two outputs
 
-In chat, first write out the conclusion, basis, limitations, and to-dos, so the user can judge without opening the page. Then give the link. Do not reply only "page updated".
+In chat, first write out the conclusion, basis, limitations, and to-dos, so the user can judge without opening the page. Then give the link. Use the same candidate and acceptance record from `../../references/delivery.md` for both outputs. Retry a failed render after correcting its cause. Preserve the source and error if rendering remains blocked.
 
 Pages use the renderer at the repo root, which needs Node.js 20 or newer. When the runtime is missing or rendering fails, say what is missing and still give the chat result.
 

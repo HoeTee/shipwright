@@ -4,7 +4,7 @@
 
 Invoked at the end of every other playbook.
 
-Apply this procedure only when the task/session grant includes PR publication. Reuse that grant for necessary commits and feature-branch pushes without repeated questions. A local build or fix does not automatically enter this procedure; return its local evidence instead. Human merge and approval remain separate and are never performed by the agent.
+Apply this procedure only when the task/session grant includes PR publication. Reuse that grant for necessary commits and feature-branch pushes without repeated questions. A local build or fix does not automatically enter this procedure; return its local evidence instead. Opening grants neither landing nor reviewer approval. Apply the external operation check in `../../../references/delivery.md` before push and PR creation.
 
 **Worktree.** Work from a git worktree off main. Subagents inherit it. Multiple workers on the same branch each get their own worktree, or `git fetch && git reset --hard origin/<branch>` between them. Dirty branch with unrelated work: patch out, fresh worktree, apply. Snarled worktree: reset from main, redo minimally.
 

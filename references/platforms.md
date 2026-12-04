@@ -164,7 +164,7 @@ gh pr comment NUMBER --repo R --body-file REVIEW_FILE
 
 AI comments are posted as clearly labeled technical comments. User acceptance recorded on their behalf states its source and commit, and cannot impersonate a user Approve.
 A truly qualified person completes the approvals the platform requires; existing branch rules must be satisfied.
-The user merges. An agent never runs a merge command, never arms auto-merge, and never approves; the guard hook blocks `gh pr merge`. Once all bars are in place, report the reviewed head SHA and the repo's merge method (merge, squash, or rebase) so the user can merge that exact version.
+Follow `./delivery.md` before acting on the reviewed SHA. Readiness alone returns the result to the user. With the separate landing grant and required approvals, follow shipwright-land and require an exact-head precondition. Leave platform approval to reviewers.
 After the user says it is merged, read back the actual state:
 
 ```sh

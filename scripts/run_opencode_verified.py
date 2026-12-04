@@ -1,37 +1,15 @@
 #!/usr/bin/env python3
-"""Run OpenCode noninteractively and require Shipwright H4 completion.
+"""Run OpenCode with explicit project verification and exact-session resumption.
 
-The wrapper is the enforceable completion contract for `opencode run`: OpenCode
-1.19.x has no native blocking Stop hook, so a normal run can exit before the
-idle continuation does anything. This wrapper:
-
-* starts OpenCode with JSON events and captures the real session id;
-* lets the installed plugin perform H1/H2 in the child process;
-* calls the canonical `finish` validator after the process returns;
-* bounded-resumes the exact captured session when validation is blocked;
-* returns nonzero for process failure, absent plugin/state, or blocked upkeep.
-
-It never accepts a hand-written passed flag. It writes edit-run logs under
-``.shipwright/state/opencode-runs/<task>/`` and review logs in the system temp
-directory so a read-only task does not create project files.
-
-Exit codes:
-  0 validated, or read-only run with no project mutation
-  2 invalid wrapper arguments
-  3 no plugin/state was created (H1 absent)
-  4 validator blocked completion
-  5 underlying OpenCode process failed
-  6 timeout
-  7 read-only run modified project files
-  8 a session id could not be captured for resume
-  9 the user closed or cancelled the work item
- 10 the user suspended the work item
+Edit runs prepare the canonical work item before launching OpenCode. The
+child receives explicit check and finish instructions. The wrapper validates
+the resulting evidence and may resume only the session observed in its JSON
+events. Review logs go into system temp and project mutations fail the review.
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import importlib.util
 import json
 import math
@@ -101,16 +79,8 @@ def log_folder(project: Path, task: str, mode: str) -> Path:
     return folder
 
 
-def child_env(mode: str, task: str) -> dict:
+def child_env() -> dict:
     env = dict(os.environ)
-    # The host harness sometimes sets this to disable external plugins. The
-    # wrapper cannot enforce H1/H2/H4 without the installed Shipwright plugin.
-    env.pop("OPENCODE_PURE", None)
-    env["SHIPWRIGHT_MODE"] = mode
-    env["SHIPWRIGHT_TASK"] = task
-    env["SHIPWRIGHT_TASK_ID"] = task
-    env["SHIPWRIGHT_NO_IDLE_CONTINUE"] = "1"
-    env["SHIPWRIGHT_VERIFY"] = str(CORE_PATH)
     env["PYTHONIOENCODING"] = "utf-8"
     return env
 
@@ -223,12 +193,11 @@ def run_once(
     }
 
 
-def continuation_message(reasons: list[str], project: Path, task: str, session_id: str) -> str:
+def verification_message(reasons: list[str], project: Path, task: str) -> str:
     shown = reasons[:12]
     more = len(reasons) - len(shown)
     lines = [
-        "Shipwright validation still blocks completion.",
-        "Continue in this exact session and fix these findings:",
+        "Run the explicit Shipwright verification steps.",
         *[f"- {reason}" for reason in shown],
     ]
     if more > 0:
@@ -242,8 +211,8 @@ def continuation_message(reasons: list[str], project: Path, task: str, session_i
             f'Rerun only when needed: python "{CORE_PATH}" --project "{project}" check --task "{task}" --id <check-id>',
             "Review every maintenance class and whether new assets or knowledge are needed; absence alone is not a decision.",
             "Submit the current maintenance.view_ref, reviewed_all_assets, basis, new_assets and required status/note decisions. Evidence paths and runtime upkeep are derived.",
-            f'python "{CORE_PATH}" --project "{project}" complete --session "{session_id}" --task "{task}" --review -',
-            "complete validates tasks and the session once without running checks. Do not report success until reply_allowed and verification_passed are true.",
+            f'python "{CORE_PATH}" --project "{project}" finish --task "{task}" --review -',
+            "finish validates existing evidence without rerunning checks. Report unresolved findings when it fails.",
         ]
     )
     return "\n".join(lines)
@@ -257,23 +226,6 @@ def dirty_signature(snapshot: dict) -> dict[str, tuple]:
             bool(item.get("deleted")),
         )
         for item in snapshot.get("dirty", [])
-    }
-
-
-def state_signature(project: Path, task: str) -> dict:
-    path = core.state_path(project, task)
-    try:
-        data = path.read_bytes()
-        stat = path.stat()
-    except FileNotFoundError:
-        return {"exists": False}
-    except OSError:
-        return {"exists": True, "unreadable": True}
-    return {
-        "exists": True,
-        "size": len(data),
-        "mtime_ns": stat.st_mtime_ns,
-        "sha256": hashlib.sha256(data).hexdigest(),
     }
 
 
@@ -321,7 +273,7 @@ def lifecycle_result(
     elif status == "closed" and reason != "verified_complete":
         result_status, code = "cancelled", EXIT_CANCELLED
     elif status == "closed" and before_run:
-        result_status, code = "absent_plugin_or_state", EXIT_ABSENT
+        result_status, code = "absent_verification_state", EXIT_ABSENT
     else:
         return None
     summary = summarize(
@@ -333,7 +285,7 @@ def lifecycle_result(
         reasons=[f"lifecycle_{status}:{reason}"],
         logs=[item["log"] for item in attempts],
         detail=(
-            "H1 did not refresh the completed work item; an explicit user resume is required before another run."
+            "An explicit user resume is required for a completed work item."
             if status == "closed" and reason == "verified_complete"
             else "No automatic continuation was started; lifecycle status is independent of verification."
         ),
@@ -346,7 +298,7 @@ def continuation_scope_reasons(project: Path, task: str, session_id: str | None,
     state = core.load_state(project, task)
     if generation is not None and state.get("lifecycle", {}).get("generation", 0) != generation:
         return ["stale_continuation_generation"]
-    if not session_id:
+    if not session_id or core.session_status(project, session_id).get("state") == "none":
         return []
     current = core.session_status(project, session_id).get("current_turn") or {}
     scope = state.get("scope", {})
@@ -400,10 +352,8 @@ def run_edit(
         if resume:
             args.extend(["--session", session_id])
         log_path = folders / f"attempt-{attempt + 1}.jsonl"
-        before_state = state_signature(project, task)
-        attempt_env = dict(env, SHIPWRIGHT_PROMPT_ORIGIN="hook" if resume else "user")
         trace(project, "process.started", session_id=session_id, metadata={"attempt": attempt + 1, "budget_remaining": round(remaining, 3)})
-        result = run_once(command, args, attempt_env, log_path, remaining)
+        result = run_once(command, args, env, log_path, remaining)
         result["attempt"] = attempt + 1
         result["resumed"] = resume
         attempts.append(result)
@@ -437,24 +387,13 @@ def run_edit(
             ), EXIT_PROCESS
         if not core.state_path(project, task).is_file():
             return summarize(
-                "absent_plugin_or_state",
+                "absent_verification_state",
                 task=task,
                 mode="edit",
                 session_id=session_id,
                 attempts=attempts,
                 logs=[item["log"] for item in attempts],
-                detail="H1 did not create project verification state; the Shipwright plugin may not be loaded",
-            ), EXIT_ABSENT
-        after_state = state_signature(project, task)
-        if after_state == before_state:
-            return summarize(
-                "absent_plugin_or_state",
-                task=task,
-                mode="edit",
-                session_id=session_id,
-                attempts=attempts,
-                logs=[item["log"] for item in attempts],
-                detail="H1 did not refresh the task state during this attempt; refusing stale evidence from a prior run",
+                detail="The prepared work item is missing",
             ), EXIT_ABSENT
         state = core.load_state(project, task)
         if state.get("mode") != "edit":
@@ -545,7 +484,7 @@ def run_edit(
         base_args = [arg for arg in base_args]
         trace(project, "continuation.queued", session_id=session_id, metadata={"attempt": attempt + 2,
               "budget_remaining": max(0, round(deadline - time.monotonic(), 3))})
-        base_args[1] = continuation_message(reasons, project, task, session_id)
+        base_args[1] = verification_message(reasons, project, task)
     return summarize(
         "validator_failure",
         task=task,
@@ -592,7 +531,7 @@ def run_review(
             detail=f"OpenCode exited with {result['returncode']}",
         ), EXIT_PROCESS
     after = dirty_signature(core.current_snapshot(project))
-    mutations = sorted(path for path, value in after.items() if before.get(path) != value)
+    mutations = sorted(path for path in before.keys() | after.keys() if before.get(path) != after.get(path))
     if mutations:
         return summarize(
             "read_only_mutation",
@@ -626,7 +565,7 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     parser.add_argument("--project", default=".", help="target project directory")
-    parser.add_argument("--task", required=True, help="stable task id (the plugin uses it for state)")
+    parser.add_argument("--task", required=True, help="stable verification task id")
     parser.add_argument("--message", required=True, help="message passed to opencode run")
     parser.add_argument("--mode", choices=("edit", "review"), default="edit")
     parser.add_argument("--opencode", default="opencode", help="OpenCode executable; a .py path is run with this Python")
@@ -656,12 +595,18 @@ def main(argv: list[str] | None = None) -> int:
         base_args.extend(["--agent", args.agent])
     if args.model:
         base_args.extend(["--model", args.model])
-    env = child_env(args.mode, task)
+    env = child_env()
     trace_run = "r-" + uuid.uuid4().hex
     os.environ["SHIPWRIGHT_TRACE_RUN_ID"] = trace_run
     env["SHIPWRIGHT_TRACE_RUN_ID"] = trace_run
     if args.mode == "edit":
-        core.ensure_runtime_ignore(project)
+        try:
+            if not core.state_path(project, task).is_file():
+                core.prepare(project, task)
+        except (core.VerificationError, OSError) as error:
+            print(json.dumps({"ok": False, "status": "prepare_failed", "error": str(error)}))
+            return EXIT_BLOCKED
+        base_args[1] += "\n\n" + verification_message([], project, task)
     folders = log_folder(project, task, args.mode)
     trace(project, "run.start", run_id=trace_run, metadata={"budget_remaining": args.timeout, "coverage": "host_events_only"})
 

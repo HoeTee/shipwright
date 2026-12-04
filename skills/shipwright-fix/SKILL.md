@@ -23,7 +23,7 @@ The review cap is written only here. Default 3. It counts from when the PR opens
 
 ## Stop
 
-No blockers and required checks pass: hand off to shipwright-signoff. Do not ask a human to approve the merge here.
+Bind the latest candidate and checks to the evidence record in `../../references/delivery.md`. No blockers and required checks pass: hand off to shipwright-signoff. Do not ask a human to approve the merge here.
 
 Cap reached with blockers left: stop automatic rework. Write one bounded retrospective: why it did not converge, what was tried, alternative approaches, impact, and a verification plan. The retrospective itself is not a new review and does not authorize a fourth review. On requirement conflicts or anything beyond the grant, hand it to the user at once; do not wait for the cap.
 

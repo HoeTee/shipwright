@@ -2,11 +2,11 @@
 
 本地待发布候选包，尚未上传或提交审核。
 
-包含51个skill及其共享references、脚本和资源。请保留整个目录，不要只复制skills。
+包含52个skill及其共享references、脚本和资源。请保留整个目录，不要只复制skills。
 
 入口：`$shipwright:shipwright-flow`。
 
-手动完整版注册启动提醒、命令检查hook，以及UserPromptSubmit/PostToolUse/Stop验证交接。
+Shipwright runs verification and delivery checks through the selected playbook. See the [delivery procedure](references/delivery.md). For a legacy Codex profile, preview retired Shipwright hook rows with `python scripts/migrate_codex_hooks.py PATH_TO_CONFIG`. During an authorized upgrade, preserve the old package and use `--apply` on the explicit profile while its host is stopped.
 
 需要Python 3运行检查脚本，Node.js 20或更高版本生成HTML。图标为本次打包提供的临时矢量图标。
 

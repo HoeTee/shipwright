@@ -20,7 +20,7 @@ You skipped this when the only support is a proxy, when the screenshot is from a
 
 ## Canonical execution records
 
-With lifecycle enforcement active, the runner stores records and stdout/stderr under `.shipwright/evidence/<task>/<snapshot-version>/`. Reference the paths returned by `check` directly. Those files already carry the command, result, candidate inputs, and verifier version. A separate copy or index is unnecessary for records the runner collected. The execution contract is in `../hooks/verification/lifecycle.md`.
+For a tracked verification task, the runner stores records and stdout/stderr under `.shipwright/evidence/<task>/<snapshot-version>/`. Reference the paths returned by `check` directly. Those files already carry the command, result, candidate inputs, and verifier version. A separate copy or index is unnecessary for records the runner collected. The execution contract is in `./verification-lifecycle.md`.
 
 ## Additional interface and external evidence
 

@@ -21,7 +21,7 @@ Reuse existing runnable native checks or verification notes that operate the nee
 4. Expectations come from the confirmed contract. Copying the current implementation's output as the expectation proves nothing.
 5. Unit tests alone do not complete verification. Changes affecting an interface or output are run for real in that interface, with evidence kept.
 6. The shared evidence rules are written only in the shared `../../references/evidence.md`. shipwright-test maintains that one. This directory's `references/evidence.md` is only a pointer.
-7. With lifecycle enforcement active, make the first execution a canonical `check --spec -` call. The JSON contract and completion path are in `../../hooks/verification/lifecycle.md`. Preserve failed results and rerun only when inputs changed or a coverage gap requires it; do not repeat a native pass only for registration.
+7. For a tracked verification task, make the first execution a canonical `check --spec -` call. The JSON contract and completion path are in `../../references/verification-lifecycle.md`. Preserve failed results and rerun only when inputs changed or a coverage gap requires it; do not repeat a native pass only for registration.
 
 ## Layers
 

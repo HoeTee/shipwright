@@ -84,15 +84,22 @@ PROJECT_ENTRIES = {
 }
 STATECHART = "skills/shipwright-statechart/SKILL.md"
 SETUP = "skills/shipwright-setup/SKILL.md"
+DELIVERY_ENTRIES = {
+    f"skills/shipwright-{name}/SKILL.md"
+    for name in ("fix", "land", "recap", "review", "ship", "signoff", "test", "watch")
+}
 
 
-def check_public_entries(root, project_verification, setup_models, orca_dispatch=False):
+def check_public_entries(root, project_verification, setup_models, orca_dispatch=False, delivery=False):
     baseline = {name for name in git("ls-tree", "-r", "--name-only", PILOT, "skills").splitlines()
                 if SKILL.fullmatch(name)}
     installed = {path.relative_to(root).as_posix() for path in (root / "skills").glob("*/SKILL.md")}
     expected_names = baseline | ({STATECHART} if project_verification else set())
     assert len(baseline) == 51 and installed == expected_names, (installed - expected_names, expected_names - installed)
     updated_entries = {FLOW}
+    if delivery:
+        updated_entries.update(DELIVERY_ENTRIES)
+        assert "../../references/delivery.md" in read(root / FLOW), "Missing explicit delivery procedure"
     if project_verification:
         updated_entries.update(PROJECT_ENTRIES | {STATECHART})
     if setup_models:
@@ -129,11 +136,12 @@ def main():
     parser.add_argument("--project-verification", action="store_true")
     parser.add_argument("--setup-models", action="store_true")
     parser.add_argument("--orca-dispatch", action="store_true")
+    parser.add_argument("--delivery", action="store_true")
     args = parser.parse_args()
     root = args.root.resolve()
     names, license_text = upstream_playbooks(args.archive, args.disposition)
     check_routes(root, names, license_text)
-    count = check_public_entries(root, args.project_verification, args.setup_models, args.orca_dispatch)
+    count = check_public_entries(root, args.project_verification, args.setup_models, args.orca_dispatch, args.delivery)
     print(f"PASS: 22 pinned routes with ordered step IDs, {count} public entries, intact handoff v1 and MIT notice.")
 
 
