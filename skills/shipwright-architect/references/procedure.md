@@ -16,7 +16,7 @@ Skip Phase A only when the work is genuinely greenfield with no surrounding syst
 
 Run shipwright-arena with the design-sketch task and the Phase A grounding. Pass `runner-prompt.md` as each runner's prompt. Do not copy arena's phases into this file. What this phase adds:
 
-- Take runners from the `architect runners` line in the model file from the host dispatch note. If that line is missing, use two runners on the host's strongest available models from two families, and say which. Alias and rejected entries follow shipwright-arena.
+- Resolve each `competition` seat using `architect runners` and `../../../references/setup/models.md`. If the line is missing, aim for two verified families. Record actual coverage.
 - Design it twice. Require at least two structurally distinct candidates before synthesis, even when the first looks sufficient. That is principle exhaust-the-design-space (`../../../references/principles/exhaust-the-design-space.md`). Whole-shape alternatives, not point fixes inside one shape.
 - Screen every candidate against `design-red-flags.md` before synthesis. Assume the next contributor is an agent that sees only the files it opened, copies the nearest example, and takes the shortest path that compiles. Prefer the design where a change that looks right from one file is right for the whole repo. shipwright-structure links to this list for its stage checks. This file is the only copy.
 - Compare viable candidates on interface depth. Prefer the design that hides more complexity behind a smaller, simpler public surface. A rich interface can keep call chains short by concentrating capability instead of scattering it across layers.

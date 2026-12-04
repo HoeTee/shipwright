@@ -14,7 +14,7 @@ Rename directories and identifiers to names a real project would use, e.g. `orde
 
 The judge knows it is scoring but sees only anonymous labels, not model names or which arm is which. It scores both arms (or the three arms before a release) on the same scale in one pass. The rubric has 3 to 6 concrete criteria and goes only to the judge, never to candidates.
 
-The judge comes from a different model family than the candidates. Families are told apart by model-name prefix. The model list lives in the host's notes: Claude Code uses `~/.claude/rules/shipwright-models.md`, Codex and OpenCode use `~/.agents/shipwright-models.md`. When the file or list is missing, the judge must still be another family; when the host rejects a name, use the nearest name in the same family the host accepts. When no other family can run, skip the judge, have the lead score with the same rubric, and say so in the report.
+Resolve the independent `review` judge with the cross-family requirement in `../../../references/setup/models.md`. Confirm the selected family differs from all known candidate families. If no such model can run, skip the judge and have the lead score with the rubric. Report the actual coverage.
 
 ## What each arm loads
 

@@ -12,7 +12,7 @@ Codex, Claude Code, and OpenCode share these rules. Skill bodies only write "dis
 
 ## Model
 
-Model lines are written by shipwright-setup. Claude Code reads `~/.claude/rules/shipwright-models.md`. Codex and OpenCode read `~/.agents/shipwright-models.md`. Take the line for that role. If the file or line does not exist, use the host default and say so. When the value is `auto` or `inherit-parent`, do not specify a model. When the host rejects a slug, use the nearest valid slug of the same family from the error, and say so.
+Resolve explorer and investigator seats with `implementation` and use `planning` for explanation or synthesis. Use the matching role line and the current worker capabilities from `../../../references/setup/models.md`.
 
 ## Brief
 
