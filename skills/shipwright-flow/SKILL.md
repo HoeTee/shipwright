@@ -1,11 +1,27 @@
 ---
 name: shipwright-flow
-description: "Entry router for every coding task. Fixes mode, engagement (confirm, own, or watch), stage, baseline, candidate, and scope, applies the guardrails and triggers, and names the next shipwright skill. Use at the start of any development task, or when unsure which skill fits. Skip when you already know the skill; for usage help use shipwright-help."
+description: "Start a development task from the user's request. Select and run the primary playbook for a bug fix, feature, or read-only investigation. Route other work through existing Shipwright skills. For usage help use shipwright-help."
 ---
 
 # shipwright-flow
 
-This skill routes. It writes no code, no plan body, and no review verdict, and it never merges. Skills live at `../<name>/SKILL.md` from this file. Shared files live at `../../references/`.
+One invocation starts the task. Restate the goal and start the first applicable step. Infer the working scope from the request and existing grants. Use an explicit request such as “ask me first” or an existing watch run when it applies. Ask only about a remaining consequential choice or a required grant. Continue any authorized work that is independent of the answer.
+
+## Select and run the primary playbook
+
+| Requested outcome | Primary playbook | First step |
+| --- | --- | --- |
+| Restore intended behavior (for example, “fix the export button”) | `./playbooks/bug-fix.md` | `reproduce` |
+| Add or intentionally change behavior (for example, “add an order status filter”) | `./playbooks/feature.md` | `trace` |
+| Explain, inspect, or diagnose without changing the project (for example, “investigate the export call chain, read-only”) | `./playbooks/investigation.md` | `trace` |
+
+An explicit read-only instruction limits the entire run, including a diagnosis of a bug. A request to fix a bug includes diagnosis within the Bug fix playbook. A request that changes the goal can change the primary playbook. An amendment to an existing goal updates the affected steps and evidence. Keep one primary playbook active.
+
+1. Locate this skill from the host's loaded skill entry. Open `../../references/flow-handoff.md` from that package and form its task brief. Read the project's applicable instructions. Reuse any current brief and pins whose input still matches. Use the active host configuration. If a required capability is missing, carry the brief through the existing `../shipwright-setup/SKILL.md` path within the grant, then resume the same step.
+2. Open the exact selected playbook relative to this skill directory. Start its first unfinished step now. Follow the playbook through verification and local delivery, within the brief's grants. Resolve supporting skills and resources from the same package. A cold worker receives the brief and starts at the assigned step. Record a blocked capability or step with its observed error and effect on acceptance.
+3. Deliver results from the brief and actual evidence. Use `../shipwright-recap/SKILL.md` when an HTML report is requested or needed for a substantial review. Put report artifacts outside the target project when the task is read-only, and only in an authorized output location.
+
+For other outcomes, use the existing routes below and `../../references/process.md` as applicable. Direct skill invocations still work on their own. An explicit review, planning, or delivery request uses the existing rules and operation grants.
 
 ## Guardrails
 
@@ -23,14 +39,13 @@ This skill routes. It writes no code, no plan body, and no review verdict, and i
 
 The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose file you read this session.
 
-- Your first message on a task → tell the user, in your own words, their goal, the problem they are solving, and the smallest change you expect to meet it. Then go on by engagement: confirm → hand the open decisions to **shipwright-clarify** and wait for its round; own → go on without waiting; watch → **shipwright-watch**. If the evidence rules out the change the user asked for, show it and stop. Carry the goal into every handoff, each PR's `## Why`, and the final report.
-- Bug fix → open `../shipwright-build/references/bugfix.md`. Write and run a repro that fails on the original problem, and see the failing output, before you touch product code. When attempts fail in test setup rather than the affected behavior, classify the blocker and change the verification approach per `../shipwright-test/references/tdd.md`; record any missing pre-fix evidence and its limit.
+- Explicit watch run → `../shipwright-watch/SKILL.md`. A consequential open choice with a person present → `../shipwright-clarify/SKILL.md`. A direct request for a plan, review, audit, or README → `../shipwright-plan/SKILL.md`, `../shipwright-review/SKILL.md`, `../shipwright-audit/SKILL.md`, or `../shipwright-readme/SKILL.md`, respectively. Continue the authorized portions of the task and carry the goal into each handoff, each PR's `## Why`, and the final report.
 - A search finds several implementations of the interface, method, or error path → check each one and its callers. Don't stop at the first match or copy a past commit that may be incomplete.
 - Unfamiliar subsystem or unresolved architecture decision → the **shipwright-how** skill. Reuse a current, version-bound explanation that covers the change.
 - About to ask "which approach?" and an experiment could answer it → the **shipwright-prototype** skill. Ask the human only for a product or preference call.
 - Any code → name the data shape first, per model-the-domain. Keep **shipwright-lean** on until the user says `stop lean`.
 - New or unresolved function or interface boundary → the **shipwright-architect** skill before implementing. A settled, already-located small change uses the current execution brief.
-- Feature work → `../shipwright-build/references/feature.md`. Refactor → `../shipwright-build/references/refactor.md`. Perf issue → `../shipwright-build/references/perf.md`.
+- Refactor → `../shipwright-build/references/refactor.md`. Perf issue → `../shipwright-build/references/perf.md`.
 - Parallel slices → the **shipwright-swarm** skill. Competing designs or drafts → **shipwright-arena**.
 - Contested or high-risk design → the **shipwright-interrogate** skill before shipping.
 - UI, CLI, or service change → verify on the real surface with the project's existing runnable checks or `verify-<app>` skill. Use **shipwright-verify-create** only when the needed operation has no repeatable entry point. For bug fixes, reproduce on the same surface first.
@@ -59,8 +74,4 @@ Read the full file for any principle you apply. Each lives at `../../references/
 
 Engagement, grants, modes, stages, and the Run record live in `../../references/process.md`. Read it before you open a PR or change a mode.
 
-At routing, carry forward a short execution brief with the current goal, scope, effective user requirements and amendments, pinned baseline/candidate, authorized operations, matched method, existing check entry points, completion conditions, and known gaps. Reuse the current brief when these facts still hold.
-
-Open the matched method before implementation. A repair uses `../shipwright-build/references/bugfix.md`, new behavior uses `../shipwright-build/references/feature.md`, a behavior-preserving structure change uses `../shipwright-build/references/refactor.md`, and measured slowness uses `../shipwright-build/references/perf.md`. Reading this router does not replace that method. Load other references only when their trigger applies.
-
-Use this brief in **shipwright-build**. Keep large plans and raw evidence as reachable, version-bound pointers under `../../references/execution-efficiency.md`; carry requirements and required uncommitted inputs into the executor's workspace.
+Pass the task brief to the next skill or worker. Keep large plans and raw evidence as reachable, version-bound pointers per `../../references/execution-efficiency.md`. Carry necessary uncommitted inputs into the executor's workspace.
