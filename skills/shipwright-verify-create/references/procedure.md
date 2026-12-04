@@ -31,7 +31,7 @@ Write `<skills>/verify-<app>/SKILL.md` with a YAML header. `name: verify-<app>`.
 
 ## 3. Seed the feature map
 
-Create `<skills>/verify-<app>/features/README.md`, plus one file per identifiable user feature. Do the most important 3 to 5 first, found from routes, commands, menus, or docs. Shape: see feature-map-example (`feature-map-example/README.md`): one README index, one file per feature.
+Reuse the project’s feature index and feature pages. If there is no map, create `<skills>/verify-<app>/features/README.md` with one page per mapped feature. Do the most important 3 to 5 first, found from routes, commands, menus, or docs. Shape: see feature-map-example (`feature-map-example/README.md`): one README index, one file per feature.
 
 Each file takes the user's view: what the feature is, how to reach it, which tool drives it, and what observable end state proves it works. Four second-level headings in this order, in English: `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, `Gotchas`.
 

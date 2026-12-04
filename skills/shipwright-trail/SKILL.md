@@ -38,3 +38,7 @@ Before handing back, check the log against this round's session record. Read onl
 Then have a worker from a different model family read the log and the session record, and flag choices with weak evidence, skipped verification, or that look risky in hindsight, plus gaps a quick glance would miss. End the reply with an Attention section: the first line is `reviewed by <model>`, then each item points to a specific row. With no problems write No flags. The model name cannot be omitted.
 
 Other skills needing a decision log reference this skill; do not invent other columns.
+
+## Resume checkpoint
+
+For a pause, handoff, or long-task milestone that needs a durable checkpoint, use the task-specific location and atomic update in `../../references/project-work.md`. Include the v1 brief, current state and pointers. A checkpoint can refer to this TSV. A short task can carry the brief in the conversation.

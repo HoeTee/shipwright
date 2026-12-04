@@ -40,9 +40,9 @@ Write a record only when all three hold:
 
 When one of the three is missing, do not write a record.
 
-Number the file after the highest existing number, for example `docs/adr/0004-orders-are-cancelled-whole.md`. One short paragraph is enough: the context, the decision, and the reason. Add the rejected options only when someone is likely to propose them again.
+Reuse the existing decision or allocate a free identifier using `../../../references/project-work.md`. If the project uses sequential numbers, choose the next one, for example `docs/adr/0004-orders-are-cancelled-whole.md`. One short paragraph is enough: the context, the decision, and the reason. Add the rejected options only when someone is likely to propose them again.
 
 ## By engagement
 
 - confirm: write the entry or record after the user settles the decision, inside the write grant.
-- own and watch: write it in the same PR as the change. Name each new entry or record in the PR body under `## Tradeoffs`.
+- own and watch: write it with the scoped change. When a PR is authorized, name each new entry or record under `## Tradeoffs`.

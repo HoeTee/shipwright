@@ -14,7 +14,7 @@ A good target is a promise the code makes: breaking it hurts users, and tests ra
 
 Choose the tool that answers the question at the lowest cost: a model checker, a proof assistant, a verifier with SMT, or other tools. Whether events can happen in a bad order usually suits a model checker against a small model of the design. Such questions default to TLA+ in any language. When the question is the code's own behavior for every input, such as memory safety, overflow, or data structure invariants, a verifier that runs directly on the code usually fits. When the language has no verifier, say so and test the real code with generated inputs; do not hand-write a model of a function. A property that must hold at any scale, where bounds are not enough, may need a proof. Prefer tools this repo's developers can install and run, and tell the user why you chose it.
 
-Read every result of a TLA+ model with the statechart that comes with this skill. Rules, commands, and rendering are in `statechart.md` and `render.md`. Tools are in `scripts/statechart/`. The generated project skill only names shipwright-prove-create; do not copy statechart commands, options, and paths into the generated skill or its scripts.
+Read TLA+ results using `../../shipwright-statechart/SKILL.md`. Record the candidate and the model-to-implementation mapping with the generated verification. Keep the project’s own command and defer to the public statechart entry for package tool paths.
 
 ## What makes it good
 
