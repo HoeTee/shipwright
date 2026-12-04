@@ -83,19 +83,26 @@ PROJECT_ENTRIES = {
     "skills/shipwright-verify-maintain/SKILL.md",
 }
 STATECHART = "skills/shipwright-statechart/SKILL.md"
+SETUP = "skills/shipwright-setup/SKILL.md"
 
 
-def check_public_entries(root, project_verification):
+def check_public_entries(root, project_verification, setup_models):
     baseline = {name for name in git("ls-tree", "-r", "--name-only", PILOT, "skills").splitlines()
                 if SKILL.fullmatch(name)}
     installed = {path.relative_to(root).as_posix() for path in (root / "skills").glob("*/SKILL.md")}
     expected_names = baseline | ({STATECHART} if project_verification else set())
     assert len(baseline) == 51 and installed == expected_names, (installed - expected_names, expected_names - installed)
+    updated_entries = {FLOW}
+    if project_verification:
+        updated_entries.update(PROJECT_ENTRIES | {STATECHART})
+    if setup_models:
+        updated_entries.add(SETUP)
+        assert (root / SETUP).with_name("resolve_models.py").is_file(), "Missing setup model resolver"
     for name in sorted(expected_names):
         expected = Path(name).parent.name
         body = read(root / name)
         assert re.match(rf"^---\nname: {re.escape(expected)}\n", body), (name, expected)
-        if name != FLOW and not (project_verification and name in PROJECT_ENTRIES | {STATECHART}):
+        if name not in updated_entries:
             assert body == git("show", f"{PILOT}:{name}"), (name, "direct skill changed")
     original = git("show", f"{PILOT}:{HANDOFF}")
     handoff = read(root / HANDOFF)
@@ -114,11 +121,12 @@ def main():
     parser.add_argument("disposition", type=Path)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--project-verification", action="store_true")
+    parser.add_argument("--setup-models", action="store_true")
     args = parser.parse_args()
     root = args.root.resolve()
     names, license_text = upstream_playbooks(args.archive, args.disposition)
     check_routes(root, names, license_text)
-    count = check_public_entries(root, args.project_verification)
+    count = check_public_entries(root, args.project_verification, args.setup_models)
     print(f"PASS: 22 pinned routes with ordered step IDs, {count} public entries, intact handoff v1 and MIT notice.")
 
 
