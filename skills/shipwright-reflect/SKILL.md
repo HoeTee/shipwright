@@ -30,3 +30,7 @@ A short list: which skill changed, which was created, backlog titles, and the re
 ## Read next
 
 Reflect procedure (`references/procedure.md`) is the full procedure, including log locations, dispatch, applying, and summary.
+
+## Project design preferences
+
+When the user confirms a reusable project design preference and authorizes recording it, read the existing DESIGN sections and related decisions with `../../references/project-work.md`. Add the preference and its reason once to the applicable section. Keep earlier wording and local edits. If an existing convention conflicts, resolve the conflict before editing. Use a project test or lint rule for a constraint that can be reliably enforced.

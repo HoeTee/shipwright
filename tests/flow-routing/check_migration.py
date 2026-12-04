@@ -72,18 +72,40 @@ def check_routes(root, upstream, license_text):
         print(f"{name} [{', '.join(ids)}] {outcome}")
 
 
-def check_public_entries(root):
+PROJECT_ENTRIES = {
+    "skills/shipwright-architect/SKILL.md",
+    "skills/shipwright-prove-create/SKILL.md",
+    "skills/shipwright-prove-maintain/SKILL.md",
+    "skills/shipwright-reflect/SKILL.md",
+    "skills/shipwright-rules/SKILL.md",
+    "skills/shipwright-trail/SKILL.md",
+    "skills/shipwright-verify-create/SKILL.md",
+    "skills/shipwright-verify-maintain/SKILL.md",
+}
+STATECHART = "skills/shipwright-statechart/SKILL.md"
+
+
+def check_public_entries(root, project_verification):
     baseline = {name for name in git("ls-tree", "-r", "--name-only", PILOT, "skills").splitlines()
                 if SKILL.fullmatch(name)}
     installed = {path.relative_to(root).as_posix() for path in (root / "skills").glob("*/SKILL.md")}
-    assert len(baseline) == 51 and installed == baseline, (installed - baseline, baseline - installed)
-    for name in sorted(baseline):
+    expected_names = baseline | ({STATECHART} if project_verification else set())
+    assert len(baseline) == 51 and installed == expected_names, (installed - expected_names, expected_names - installed)
+    for name in sorted(expected_names):
         expected = Path(name).parent.name
         body = read(root / name)
         assert re.match(rf"^---\nname: {re.escape(expected)}\n", body), (name, expected)
-        if name != FLOW:
+        if name != FLOW and not (project_verification and name in PROJECT_ENTRIES | {STATECHART}):
             assert body == git("show", f"{PILOT}:{name}"), (name, "direct skill changed")
-    assert read(root / HANDOFF) == git("show", f"{PILOT}:{HANDOFF}"), "Version 1 handoff changed"
+    original = git("show", f"{PILOT}:{HANDOFF}")
+    handoff = read(root / HANDOFF)
+    if project_verification:
+        assert handoff.startswith(original + "\n"), "Version 1 handoff changed"
+        assert "./project-work.md" in handoff, "Flow must load project reads"
+        assert (root / "references/project-work.md").is_file()
+    else:
+        assert handoff == original, "Version 1 handoff changed"
+    return len(installed)
 
 
 def main():
@@ -91,12 +113,13 @@ def main():
     parser.add_argument("archive", type=Path)
     parser.add_argument("disposition", type=Path)
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--project-verification", action="store_true")
     args = parser.parse_args()
     root = args.root.resolve()
     names, license_text = upstream_playbooks(args.archive, args.disposition)
     check_routes(root, names, license_text)
-    check_public_entries(root)
-    print("PASS: 22 pinned routes with ordered step IDs, 51 public entries, intact handoff v1 and MIT notice.")
+    count = check_public_entries(root, args.project_verification)
+    print(f"PASS: 22 pinned routes with ordered step IDs, {count} public entries, intact handoff v1 and MIT notice.")
 
 
 if __name__ == "__main__":

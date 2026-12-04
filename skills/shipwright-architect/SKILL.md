@@ -37,3 +37,7 @@ A small change gets one set of types and signatures. A large change adds a modul
 ## Stop
 
 Without two different approaches, do not synthesize. If a red flag is not cleared, do not implement. In `plan` mode, write no product code. Result pages go to shipwright-recap.
+
+## Record a durable decision
+
+When a design choice has real alternatives and would be expensive to reverse, read and reuse project decision history as described in `../../references/project-work.md`. Record the agreed choice in the existing ADR sequence when the write is authorized. Reuse a record for the same decision. Create a linked replacement for a changed accepted decision. Record a pending choice in the brief while the choice is unresolved.

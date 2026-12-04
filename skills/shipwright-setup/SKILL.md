@@ -1,32 +1,21 @@
 ---
 name: shipwright-setup
-description: "Local configuration: which model each role uses, and how the Git platform connects. Use for: first install or changing models. Do not use for: project rule files, which is rules."
+description: "Check required host capabilities, configure worker models by role, and check Git platform connections. Use directly to change local settings or from Flow when a step needs setup."
 ---
 
 # shipwright-setup
 
-## When to use
+## Flow check
 
-When to use: first install, changing one role's model, or checking whether the local Git platform works.
+1. Keep the current Flow brief and its pinned playbook and step. Identify the actual host and active provider configuration. List only the capabilities needed for this step. Use `local` when the step needs the local project tools. Add a Git platform check only when the step needs that operation. Resolve a worker role only before an authorized dispatch, or a media capability when the step needs it.
+2. Run the `check` action in `./resolve_models.py` as described in `../../references/setup/models.md`. For `setup-required`, verify the missing capabilities on the current host, then pass those observations to `setup` if the grant permits updating the user profile. Otherwise use `check` with the observations in this run. Explicitly rejected capabilities go through the same check with only the affected entries marked for refresh.
+3. Keep the main session's launch model. Before dispatch, recheck the current worker tool, its input schema and the proposed worktree and access. Use the resolution and receipt procedure in the model reference. Record unavailability as a gap for the affected step. Continue locally when its scope and independence requirements permit.
+4. Return to the same step with the same route, bundle, project, and authorization. Use the new observations for this invocation even when they cannot be saved.
 
-When not to use: the repo's `AGENTS.md`, `CLAUDE.md`, `REVIEW.md` go to shipwright-rules. The AI review cap is not here; the number is written only in shipwright-fix.
+## Direct setup
 
-## Models
-
-Complete these steps per Model settings (`../../references/setup/models.md`); do not skip detection.
-
-1. List the model slugs this session can hand to independent workers. If detection finds nothing, ask the user to paste a list. Do not write unconfirmed slugs. `inherit-parent` and `auto` are always valid and mean keep the current conversation's model.
-2. Read existing settings. If there are none, use the default table in the reference. Delete old role lines not in the table.
-3. In confirm, ask about budget with one multiple-choice question (own and watch skip it, per step 6), with the options exactly `unlimited — max reasoning`, `large — xhigh reasoning`, `medium — high reasoning`, `small — medium reasoning`. When there is no old file, say `large` is the default.
-4. Adjust each real slug's effort level by budget. When the result is not in the detected list, use the highest available slug in the same family that does not exceed the target effort, otherwise mark it to-be-chosen. Aliases are not changed.
-5. Show every role. Panel roles are lists, and the list length is the number of workers. `arena cross-judge pool` picks one judge in order only from families different from the parent model; aliases are never judges.
-6. In confirm, overwrite the whole file after the user confirms. In own or watch, write no file: use `inherit-parent` for this run and say so in the reply. Claude Code writes `~/.claude/rules/shipwright-models.md`. Codex and OpenCode write `~/.agents/shipwright-models.md`. Do not write frontmatter that only one host honors.
-7. Tell the user which file was written. Claude Code loads it from the next session. Codex and OpenCode must read that file themselves when choosing models.
+Resolve only the roles, connections, capabilities or settings the user asked to check or change. Read existing role lines, aliases and profile records using the model reference. Show what will change when a choice is needed. Apply explicitly requested preference edits to their own lines in the existing model file. Run discovery before accepting a concrete worker model. Leave other roles, aliases, old budget notes and user comments intact. Report the settings path and any unresolved capability. Project instruction and verification files belong to their respective skills.
 
 ## Git host
 
-Then check the connection per Platforms (`../../references/platforms.md`). Identify the platform from the remote, project docs, or the user's description; ask only if it cannot be identified. Read only the matching GitHub or Gitee section. Verify tool, login, repo, PR, and CI separately. A successful push does not replace the other four. Record only references to credentials, never values. Reuse existing connections; install only what is missing.
-
-## Optional offers
-
-When the project cannot yet operate the real interface the way a user would, you may ask once whether they want shipwright-verify-create. When there is no formal verification yet, you may ask once whether they want shipwright-prove-create. If the user declines, stop; do not push again.
+For a required Git operation or a direct request to check Git, use `../../references/platforms.md`. Reuse all applicable local Git settings and the existing connection. Identify the platform from the remote, project docs or user instructions. Verify tool, login, repository, PR and CI as separate capabilities for the applicable platform or repository. Use the existing record when it still applies. Keep credentials in their existing stores and record references only. A connection check grants no push, PR, deployment or installation.

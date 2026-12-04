@@ -39,7 +39,7 @@ Verification updates go in their own change, separate from any product fix.
    - **Pass:** the check may now pass on a description that has lost its ability to fail. Break the new code the way the property guards against, e.g. remove a new check or reorder a new step, and confirm the check catches it. Then discard the break.
    - **Fail:** replay the counterexample step by step against the real code. A step that cannot happen in the code means the verification is wrong. Fix the verification and say what was wrong. Every step possible means a bug. Name the commit that introduced it, write the counterexample as a step sequence in the code's own words, and write the harm in one sentence. When a cheap test or repro on the real code can show the bug, put it in the report as evidence. Do not commit it into product code.
 
-   Read TLA+ counterexamples and state diagrams with shipwright-prove-create's statechart. Do not copy commands into the project skill.
+   Read TLA+ counterexamples and diagrams with `../../shipwright-statechart/SKILL.md`. Save the updated model and evidence for the candidate.
 
 6. **Update the verify skill.** Update each check's covered code, command, bounds, assumptions, and sync commit. Set the sync commit to the commit you checked. `blocked` checks do not move the sync commit; say so in the report. Then walk through the verification skill the way the next agent would, and confirm the steps still run.
 

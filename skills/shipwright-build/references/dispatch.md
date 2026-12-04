@@ -9,7 +9,7 @@
 
 ### Dispatch
 
-Spawn one implementation worker in an isolated git worktree. Use the model recorded for this role, otherwise the session default. In the preamble below, executor means that worker, not a host tool.
+Resolve one authorized `implementation` worker using `../../../references/setup/models.md`. Dispatch in the isolated worktree only after verifying the tool, its accepted model request and write access. An unavailable worker leaves independence as a gap and allows any authorized local work to continue. In the preamble below, executor means the worker.
 
 The subagent prompt must contain:
 

@@ -1,97 +1,44 @@
-# Model settings
+# Model resolution
 
-Write one model per role. shipwright-setup does this. It does not set the AI review cap. That number lives only in shipwright-fix.
+The setup skill manages the existing user-level Markdown file. Codex and OpenCode share `~/.agents/shipwright-models.md`. Claude Code uses `~/.claude/rules/shipwright-models.md` and still reads a missing legacy role preference from the shared file. Cursor uses the shared path. Setup keeps the old budget, role labels, lists, aliases and notes in place. Versioned Markdown comment rows store observations and candidates by host, active profile and affected capability or role. Existing role lists still determine requested panel size and preferences among equivalent candidates. Only a verified worker default may implement `auto` or `inherit-parent`. The launch model stays in the main session.
 
-The settings file:
+## Discover the active host, then verify the dispatch surface
 
-- Claude Code: `~/.claude/rules/shipwright-models.md`. Claude Code loads every file in `~/.claude/rules/` into each new session.
-- Codex and OpenCode: `~/.agents/shipwright-models.md`. These hosts do not load it on their own, so a skill reads this file when it picks a model.
-- Any other host: `~/.agents/shipwright-models.md`, and the skill reads it when it picks a model.
+| Host | Catalog evidence | Dispatch evidence |
+| --- | --- | --- |
+| Codex | `codex debug models` (entries under `models`, with `slug` and `supported_reasoning_levels`) or App Server `model/list` | Use the worker tool available in the current session. Intersect its accepted model IDs and effort options with the active catalog. |
+| OpenCode | `opencode models [provider]`, using `opencode auth list` to identify the existing connection if needed | Check the current task tool and configured agent. Keep the full provider/model ID and send only its supported options. |
+| Claude Code | `/model` or the official Claude Agent SDK `supportedModels()` | Check the current Agent tool or separately verified SDK worker path. Apply the same model exclusions even when the host suggests a Claude default. |
+| Cursor | The IDE model picker gives catalog evidence | Use the IDE's Task tool when it is available. IDE picker entries and the optional Task model field establish candidates for checks. Require observed override support and receipt for an explicit selection. Use a verified allowed Task default where override evidence is missing. Require evidence of an isolated worktree for writes. The desktop launcher, internal RPC and bundled extensions do not establish a standalone CLI, headless worker, isolation or effective model. |
 
-"The settings file" below means the file for this host. On Claude Code, if that file is missing, also read `~/.agents/shipwright-models.md`, where an older run may have written it.
+Catalog presence verifies an offered entry. Tool schemas, active session access and actual receipts establish what can be dispatched and what ran. Preserve the host's catalog entry and its separately established request ID, including any Business or provider prefix. When model override is unsupported, set the request ID to null only for a verified default. A write worker needs an isolated writable worktree at the expected revision and working project tools. A normal HTTP completion gives evidence for the capabilities it used. A successful text response alone does not qualify a connection for worker dispatch.
 
-## 1. Detect available models
+## Selection
 
-List the model slugs this session can pass to an independent worker. That list is the source of truth. If the host also has a command that lists the user's models, prefer it for completeness (`opencode models` on OpenCode). If you cannot detect any, ask the user to paste the slugs they have. Never write a real slug you have not confirmed is available. The aliases `inherit-parent` and `auto` are always valid even though they are not detected slugs.
-
-## 2. Load current state
-
-The default role-to-model mapping is the shape in step 5. If the settings file already exists, read it and treat its `# budget` line and its role values as the current choices. Otherwise start from those defaults. A line whose role is not in step 5, such as `how critics`, is from a retired role. Drop it.
-
-## 3. Budget, map, and confirm
-
-Ask for a budget with one multiple-choice question in the chat. Offer these four options with these exact labels, and name the current budget when the file records one. With no file, say that `large` matches the defaults.
-
-- `unlimited — max reasoning`
-- `large — xhigh reasoning`
-- `medium — high reasoning`
-- `small — medium reasoning`
-
-Apply it. Build the working table from the defaults below. On a re-run, keep any role the user already changed by family, by list, or by the alias `inherit-parent` or `auto`. `unlimited`, `large`, `medium`, and `small` set the effort token of every real slug, panel entries included, to `max`, `xhigh`, `high`, or `medium`. The effort token is the last token, or the token before a trailing `fast`, on the ladder `max` > `xhigh` > `high` > `medium` > `low`. If the result is not a detected slug, use the same family's detected slug with the highest effort at or below the target. Otherwise mark the role as needing a choice. `inherit-parent` and `auto` do not change. So `unlimited` turns `claude-opus-5-5-xhigh` into `claude-opus-5-5-max` when that slug exists. Grok slugs top out at `xhigh`, so under `unlimited` the fallback puts Grok at `xhigh` and keeps `grok-4.7-xhigh-fast` as it is when that slug exists. `large` keeps both defaults when they were detected. `small` turns them into `claude-opus-5-5-medium` and `grok-4.7-medium-fast` when those slugs exist.
-
-Show every role with its model. Mark any real slug that is not in the detected set as needing a choice. Also list each line step 2 dropped. Ask whether to accept as-is or change specific roles. Offer the detected models plus `inherit-parent` and `auto`. Both aliases mean this role runs on the parent chat model. Ask with one multiple-choice question, not a blank prompt.
-
-For panel roles (`arena runners`, `architect runners`, `interrogate reviewers`) the value is a list. One worker runs per entry, alias entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but arena runs one judge. It tries only values from a family other than the parent's, in list order, so order it by preference. An `inherit-parent` or `auto` value never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm.
-
-## 4. Validate
-
-Every real slug written must be in the detected set. `inherit-parent` and `auto` always pass. If a chosen real slug is not available, stop and ask again.
-
-## 5. Write the file
-
-Write a `# budget` line with the chosen label and its target effort, and one line per role, using these labels. Do not add a host-only frontmatter block. Overwrite the whole file so a re-run stays idempotent.
-
-```text
-# shipwright model configuration. One line per role. Delete a line to fall back to the default below.
-# `inherit-parent` or `auto` as a value: the role runs on the parent chat model. Alias entries in a panel list still count toward its fan-out.
-# budget: large (xhigh)
-feature, refactoring: grok-4.7-xhigh-fast
-bug-fix: grok-4.7-xhigh-fast
-perf-issue: grok-4.7-xhigh-fast
-hillclimb: grok-4.7-xhigh-fast
-judgment and prose: claude-opus-5-5-xhigh
-hardest tasks: claude-opus-5-5-xhigh
-how explorer: grok-4.7-xhigh-fast
-how explainer: claude-opus-5-5-xhigh
-why investigators: grok-4.7-xhigh-fast
-why synthesizer: claude-opus-5-5-xhigh
-reflect tooling: grok-4.7-xhigh-fast
-reflect judgment, divergent, synthesizer: claude-opus-5-5-xhigh
-arena runners: claude-opus-5-5-xhigh, grok-4.7-xhigh-fast
-arena cross-judge pool: claude-opus-5-5-xhigh, grok-4.7-xhigh-fast
-swarm workers: grok-4.7-xhigh-fast
-architect runners: claude-opus-5-5-xhigh, grok-4.7-xhigh-fast
-interrogate reviewers: claude-opus-5-5-xhigh, grok-4.7-xhigh-fast
-```
-
-Those slugs are the preferred defaults. Write a slug only after step 1 confirmed it. The labels stay stable so shipwright-swarm and shipwright-arena can find their lines.
-
-Role to skill, so a reader can see what the line is for:
-
-| Line | Used by |
+| Role | Candidate order |
 | --- | --- |
-| feature, refactoring / bug-fix / perf-issue / hillclimb | shipwright-build and the matching domain skill |
-| judgment and prose / hardest tasks | writing and the hardest calls |
-| how explorer / how explainer | shipwright-how |
-| why investigators / why synthesizer | shipwright-why |
-| reflect tooling / reflect judgment, divergent, synthesizer | shipwright-reflect |
-| arena runners / arena cross-judge pool | shipwright-arena |
-| swarm workers | shipwright-swarm |
-| architect runners | shipwright-architect |
-| interrogate reviewers | shipwright-interrogate |
+| `planning` | Highest verified GPT-6.2 Astra effort up to `ultra`, preferring the trusted relay over native at the same model and effort. Then GPT-6.2 Sol at its best supported effort and the text fallbacks below. |
+| `implementation` | GPT-6.2 Sol at `medium` or the best supported lower effort. Set `complex` for harder work to allow higher effort. Then GLM 5.4, GLM 5.3, DeepSeek Flash and an available Volcengine text model, in order. |
+| `review`, `competition` | Use the planning and text candidate order with the actual tools required by the assignment. Reviewers run in independent contexts. For cross-family work, require a known comparison family and pick another available family. Report actual review coverage if no eligible family can be dispatched. |
+| `speech`, `embedding`, `video`, `image` | Only the user-specified Volcengine relay and the exact corresponding model alias configured for the Personal Agent Plan capability. Record the specific capability gap if the matching model or connection is unavailable. |
 
-## 6. Confirm
+Every worker, including a fallback or inherited worker, excludes Claude and Grok. The existing role labels select preference lines. Use `planning` for architecture, synthesis and the hardest calls. Use `implementation` for feature, refactoring, bug-fix, perf-issue, hillclimb, swarm workers and exploratory work. Use `review` for interrogate and reflect reviews, and `competition` for arena and architecture alternatives. A configured choice therefore passes the same capability and role policy as a discovered candidate.
 
-Tell the user which file was written. On Claude Code it applies to new sessions. On Codex and OpenCode, skills read `~/.agents/shipwright-models.md` when they pick a model. Re-running this skill updates the file.
+## Connection checks and recovery
 
-## 7. Offer a verification skill
+Read relay endpoint, alias and credential reference from the user's existing provider configuration. Only query connections the grant covers. For a compatible `GET <base>/models`, record the configuration field that supplies the base URL. A 200 without usable model IDs is `invalid-directory`. A 401 is `unauthorized`. Other unavailability is recorded separately. A minimal capability call can verify a configured alias if connectivity and cost are authorized, including ordinary subscribed use where granted. Paid evaluation and remote mutations need their own grant. Keep raw responses, HTTP headers, endpoint values and credentials out of the resolver and evidence. The `directory` action classifies a supplied status and sanitized `data[].id` response. No resolver action makes a network request.
 
-Check whether the project can drive the real app for proof (a `verify-*` skill, or an existing harness). If not, offer once: a project-local verification skill, so an agent can drive the app the way a user does and prove a change. On yes, hand off to shipwright-verify-create. On no, move on.
+Prepare recovery before dispatch. Capture the baseline worktree HEAD and the changed and task-owned untracked paths with their content or diff hashes, including pre-existing changes. If PR creation was authorized, record the existing PR for the matching repository, head and base. After a timeout, empty result, rejection or failed acceptance, check those same surfaces before retries. Also confirm whether the previous worker is still active and could write later. Submit `side_effects: "none"` only after ruling out both earlier and pending effects. Use `"present"` or `"unknown"` otherwise. A reconcile result means recover the existing change, commit, PR or worker first. Verify any recovered output against the active step and resume from the state actually reached.
 
-## 8. Offer a formal verification skill
+Retry a transient error at most once on the same connection. On 401 skip that connection for the run. A refused effort advances to another verified option. Empty or rejected output moves past that model only after the side-effect check. A missing catalog can use separately verified configured aliases or another available connection. A missing or rejected entry is never guessed from a display label or replaced by an unchecked default. Retry with fresh evidence after a changed host profile, provider or runtime rejection and update only the affected records. Report the alias, actual model when observed, outcome and reason. Store any model attempt details only as the resolution fields below.
 
-Check whether the project already has a skill that runs a model checker, a proof, or another verifier against the code. If not, offer once: a formal verification skill for a property that must hold in every case in scope, not only the cases tests reach. On yes, hand off to shipwright-prove-create. On no, move on.
+## Resolver input and output
 
-## Git host
+Run `python <absolute resolver path> check` or `setup` and send one JSON object on stdin. Both return the decision. Only `setup` saves verified observations. Use `--settings <absolute isolated path>` for a fixture. Use a profile label that identifies the actual host and provider configuration without including endpoints or credentials. The two request shapes are:
 
-After the model file, check the Git host with platforms (`../platforms.md`). Record the platform, instance, repository, branch, identity, manual, how you operate it, and which of tool, login, repository, pull request, and CI you actually verified. A successful push does not prove the rest. Do not install a CLI that is already present.
+- Flow step: `{"host":"codex","profile":"default","needs":["local"]}`. Add `observed: {"local":true}` after verifying local project access and the tools needed by the step. Provide `false` for an observed failure and `refresh: ["local"]` to disregard a stale record. Git needs may be scoped keys such as `git:login:github` or `git:repo:owner/repo`. Only observed, requested capabilities can update the profile. The result includes `status` (`setup-required`, `ready`, or `limited`), `missing` and `gaps`.
+- Worker or media: send `host`, optional `profile`, `role`, and optional legacy `role_line`. For a panel, use the zero-based `seat` to select its preference. Include `capabilities` for the step, `worker_tool: true` after checking an actual worker tool, and `worktree_write_verified: true` for the specific worktree when `worktree-write` is needed. For `cross_family: true`, include the known `parent_model` or explicit `comparison_models` to exclude all compared families. For inheritance include `parent_model`, `parent_connection` and `inherit_verified: true`. For a media request include `plan_model: {"connection":"user-volcengine","model":"<configured model>"}`.
+
+When a worker check returns `setup-required`, or discovery must be refreshed, supply a `catalog` with `status: "ok"` and `entries`. Normalize only observed entries and approved connection metadata. An entry contains `catalog_id`, `model` (canonical family-bearing ID), `connection` (settings alias), `source` (`trusted-relay`, `native` or `volcengine`), and verified `capabilities` (e.g. `text`, `tools`, `worktree-read`, `worktree-write`, or the specific media capability). It may contain `requested_id` (defaults to the exact catalog ID), `effective_ids` (known receipt spellings, defaulting to `model`), `efforts` (empty when this dispatch takes no effort argument), `independent`, `isolated_write`, `model_override_verified` (Cursor), and `credential_ref` (reference only). For failed discovery use `status` of `empty-catalog`, `unavailable`, `invalid-directory` or `unauthorized`. For 401 give the rejected `connection`. Provide `verified_entries` for other connections or aliases independently verified when a directory could not be used. Partial discovery does not replace an existing saved catalog. A later run can reuse saved candidates with the current capabilities, tool and grant. If a connection remains rejected for this run, pass its alias in `rejected_connections` on subsequent requests.
+
+The caller carries the result separately alongside the unchanged Flow v1 brief. `selected` and `retry` return `selection` with `catalog_id`, `requested_id`, `expected_model`, `effective_ids`, `connection` and `effort`. Send `requested_id` and `effort` only when present and accepted by the host; a reused terminal retains its actual model. Read the effective identity from a receipt or an observed host result. For the same operation, pass prior attempts in dispatch order under `attempts`. Each gives the selection's catalog and request IDs, connection and effort, the actual `effective_id` if observed, a `status` and `side_effects` as applicable. Statuses are `accepted` after validating the output, `unauthorized`, `effort-unavailable`, `model-unavailable`, `timeout`, `rate-limited`, `service-error`, `empty-output` and `rejected-output`. A returned `accepted` includes the verified receipt. `reconcile` includes the attempt identity and reason. `unavailable` leaves the affected capability open. Use the selection as an input to the dispatcher, never as evidence of the effective worker model.

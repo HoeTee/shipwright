@@ -17,3 +17,9 @@ Resolve every instruction path inside the package that supplied the loaded entry
 Before handing work off, include any required uncommitted inputs and check the recipient's actual working directory and revision. Reconcile the brief's `project`, `route` and `acceptance` against the returned diff, commands and evidence. A new user instruction takes effect before any affected step continues. Update `latest_instruction` and any affected authorization, assumptions, checks or steps. Retain valid evidence and rerun invalidated checks. Keep the baseline fixed unless the user changes the target or starting point.
 
 Record only authorized operations. A request to fix or add behavior normally permits scoped local edits and verification. Commit, push, external publication, deployment and destructive operations follow the actual user grant and `./process.md`. Read-only permits project inspection and non-mutating checks. Report any verification-asset or setup work that would require a write outside the grant.
+
+## Project reads and verification
+
+When Flow reads applicable project instructions, follow the staged order in `./project-work.md`. Apply the same read order at a direct skill entry. Resolve project locations against the actual worktree and package locations against the pinned bundle. Add loaded supporting references to `bundle.files`. Put discoveries and missing checks in the existing brief fields.
+
+Before a stateful or otherwise high-impact write and again at candidate verification, use the verification dispatch in that reference. Carry the selected check through the existing playbook step. Evidence goes in `acceptance.evidence` with its own candidate, including a graph or counterexample where applicable. Use the same evidence for review and recap. A pause and pickup use the task-specific checkpoint in that reference. The v1 brief still travels unchanged in shape.
