@@ -1,0 +1,6 @@
+#!/bin/sh
+# Install commander with the Python installer, then run the watcher.
+set -eu
+here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+python3 "$here/../bootstrap.py"
+exec bun "$here/cli.ts" "$@"

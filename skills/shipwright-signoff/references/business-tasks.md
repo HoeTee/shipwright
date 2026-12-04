@@ -1,0 +1,16 @@
+## Critical business tasks
+
+For a full trial run of a runnable product, or a change affecting key user journeys, executors, models and prompts, state, or delivered artifacts, first register the complete business tasks. Reuse existing project rules directly. When only wording or formatting changed, decide the reuse scope from the affected inputs.
+
+Before starting real business tasks, first check whether the user already confirmed the count for this batch. If the count is clear, keep it. If not, ask only "How many tasks should this real acceptance run?" While waiting for the answer, you may prepare candidate environments and the execution plan. Historical batch sizes are only a design reference.
+
+Based on the current change, project conventions, and related past sessions, the agent chooses approved samples, entry points, environment, concurrency, expected results, and pass criteria. Prefer reusing the most recent explicitly approved cases with execution evidence, then adjust for the current version and config. The batch runs at the count the user chose. When the count cannot cover some boundary, list that boundary's verification status separately and keep the original batch size.
+
+When the project or user requires real tasks, use authorized business samples and the real execution chain. Scenarios that must use real models or external services are registered too. Record real-task evidence before the final human merge review; only target-specific checks the project explicitly defined in advance as post-release on-site acceptance are kept for that stage. Such a check is marked "pending acceptance after release", with basis, owner, and how to run it, never marked passed or used to replace required pre-merge checks. Being unreachable is not by itself a reason to defer; missing items must state their impact while independent evidence keeps being checked. Offline CI keeps its original verification duties.
+
+Good: the project already requires checking production callbacks after release; required tests finish before merge, and the report lists the callback as pending acceptance with an owner. Bad: a real task required before merge cannot run, so it is relabeled a post-release check on the spot and release is requested.
+
+Evidence includes at least the candidate version and the actual running version or artifact, environment, sample identifiers, task numbers, the components actually executed, the final state, and assertions on business artifacts. An entry point existing, a help command, a health response, a preset success state, or downloading only a placeholder file is not enough to pass. When reusing old evidence, check that the task really passed before and that the related run inputs and environment contract are the same, and record the equivalence basis and run time.
+
+Good: a contract review project only asks the user how many to run this time. After the user chooses the count, the agent consults that project's earlier acceptance sessions to settle authorized samples and concurrency. It completes the review through the API, queue, Worker, and real model, then checks the review points and the DOCX annotations.
+Bad: asking for final human approval with CI passing and a DOCX that has no review record.

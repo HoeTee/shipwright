@@ -1,0 +1,2 @@
+/* Keep the original header, font sizes, tables, and auto layout; hide only the toolbar. */
+.am-toolbar { display: none; }

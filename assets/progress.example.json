@@ -1,0 +1,57 @@
+{
+  "task_id": "example-local-review",
+  "project": "Code review example",
+  "title": "Local diff review result",
+  "scope": "Example data. Review the permission check change in the local candidate.",
+  "status": "completed",
+  "goal": {
+    "mode": "review",
+    "description": "Check the local candidate's behavior and verification evidence.",
+    "criteria": [
+      {
+        "id": "local_check",
+        "title": "Local diff and checks",
+        "status": "passed",
+        "evidence": "Example record: the permission check cases pass."
+      }
+    ]
+  },
+  "phase": "review",
+  "updated_at": "2026-01-01T12:00:00+08:00",
+  "source_commit": "a1b2c3d",
+  "current_action": "Checked the local diff and its verification evidence.",
+  "user_message": "Nothing to do for now.",
+  "user_actions": [],
+  "next_step": {
+    "owner": "Agent",
+    "text": "The review result is written up.",
+    "kind": "none",
+    "instruction": ""
+  },
+  "phases": [
+    {
+      "id": "prepare",
+      "label": "Set review scope",
+      "status": "completed",
+      "note": "Local candidate"
+    },
+    {
+      "id": "review",
+      "label": "Review and verify",
+      "status": "completed",
+      "note": "Check the diff and verification results"
+    },
+    {
+      "id": "human_review",
+      "label": "Human review",
+      "status": "not_started",
+      "note": "This example shows only the local review result"
+    }
+  ],
+  "results": [],
+  "issues": [],
+  "checks": [],
+  "files": [],
+  "history": [],
+  "links": []
+}
