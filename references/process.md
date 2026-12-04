@@ -4,9 +4,9 @@ Engagement decides how you resolve open decisions. Mode sets the task's change b
 
 Pick the engagement in this order:
 
-1. The user named it. "Ask me first" 鈫?confirm. "Use your judgment" or "I won't reply" 鈫?own. "Watch this repo" 鈫?watch.
-2. Nobody is present: `claude -p`, `codex exec`, `opencode run`, the Cursor CLI, a schedule, CI, or an eval harness 鈫?own.
-3. A person is present, and a decision would change the result or be hard to undo if guessed wrong 鈫?confirm. Otherwise 鈫?own.
+1. The user named it. "Ask me first" → confirm. "Use your judgment" or "I won't reply" → own. "Watch this repo" → watch.
+2. Nobody is present: `claude -p`, `codex exec`, `opencode run`, the Cursor CLI, a schedule, CI, or an eval harness → own.
+3. A person is present, and a decision would change the result or be hard to undo if guessed wrong → confirm. Otherwise → own.
 
 | Engagement | How it asks | How it ends |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ Subagent tool by harness: `Task` in Cursor, `Agent` in Claude Code (`subagent_ty
 - **Never fabricate a link, path, or citation.** Cite only artifacts you produced or read this session.
 - **Every claim carries its evidence or its label.** Measured, inferred, or guess.
 - **"Wait, what?" gets a re-explanation.** When the user says the last message did not land, say it again in plain words. Give the missing context first, use the project's own terms, and make it shorter, not longer.
-- Style and the rest of the rules 鈫?**shipwright-write**.
+- Style and the rest of the rules → **shipwright-write**.
 
 ## Comments
 
