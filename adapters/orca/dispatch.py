@@ -43,9 +43,11 @@ def invoke(argv):
                                 errors="replace", timeout=120, check=False)
         return {"exit": result.returncode, "stdout": result.stdout, "stderr": result.stderr}
     except subprocess.TimeoutExpired as error:
-        return {"exit": None, "stdout": (error.stdout or b"").decode("utf-8", "replace"),
-                "stderr": (error.stderr or b"").decode("utf-8", "replace"),
-                "transport": "timeout"}
+        stdout, stderr = (
+            stream.decode("utf-8", "replace") if isinstance(stream, bytes) else stream or ""
+            for stream in (error.stdout, error.stderr)
+        )
+        return {"exit": None, "stdout": stdout, "stderr": stderr, "transport": "timeout"}
     except OSError as error:
         return {"exit": None, "stdout": "", "stderr": str(error), "transport": "launch-error"}
 

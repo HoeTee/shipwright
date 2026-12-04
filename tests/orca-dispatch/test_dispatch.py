@@ -140,6 +140,25 @@ class DispatchTests(unittest.TestCase):
         return {"type": kind, "id": name, "run_id": RUN, "from_handle": "worker",
                 "payload": json.dumps({"taskId": TASK, "dispatchId": attempt, "outcome": "succeeded"})}
 
+    def test_timeout_retains_partial_process_output(self):
+        cases = (
+            ("partial reply", b"partial error", "partial reply", "partial error"),
+            (b"partial reply", "partial error", "partial reply", "partial error"),
+            (None, None, "", ""),
+        )
+        argv = ["orca", "orchestration", "worker-start"]
+        for stdout, stderr, expected_stdout, expected_stderr in cases:
+            with self.subTest(stdout=stdout, stderr=stderr):
+                timeout = subprocess.TimeoutExpired(argv, 120, output=stdout, stderr=stderr)
+                with patch.object(dispatch.subprocess, "run", side_effect=timeout):
+                    receipt = dispatch.invoke(argv)
+                self.assertEqual(receipt, {
+                    "exit": None,
+                    "stdout": expected_stdout,
+                    "stderr": expected_stderr,
+                    "transport": "timeout",
+                })
+
     def test_native_and_explicit_unverified(self):
         self.runtime.verified = False
         self.assertEqual(self.orca.route(), {"host": "native"})
