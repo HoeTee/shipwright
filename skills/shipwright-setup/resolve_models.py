@@ -357,7 +357,7 @@ def main():
     parser.add_argument("--settings", type=Path, help="explicit settings override, for example an isolated fixture")
     args = parser.parse_args()
     try:
-        request = json.load(sys.stdin)
+        request = json.load(sys.stdin.buffer)
         if args.action == "directory":
             result = directory(request["http_status"], request.get("body"))
         else:

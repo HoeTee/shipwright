@@ -169,6 +169,13 @@ class ResolverTest(unittest.TestCase):
             self.assertEqual(self.cli("setup", request, expected_exit=2)["status"], "invalid-input-or-settings")
         self.assertFalse(self.path.exists())
 
+    def test_windows_powershell_json_pipeline_bom(self):
+        request = json.dumps({"host": "codex", "needs": ["local"]}).encode("utf-8-sig") + b"\r\n"
+        result = subprocess.check_output(
+            [sys.executable, str(HELPER), "check", "--settings", str(self.path)], input=request,
+        )
+        self.assertEqual(json.loads(result)["status"], "setup-required")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
