@@ -1,39 +1,43 @@
 ---
 name: shipwright-architect
-description: "跨函数边界的设计：先写调用方用法，再定类型和接口。真实的结构性取舍才比较方案。用于：新模块、新接口，且复用不够、做法未定。不要用于：小改动、方案已定，或第一件完全够用的做法没有结构取舍。"
+description: "Design across a function boundary: write the caller's usage first, then fix types and interfaces, with at least two approaches. Use for: a new module or a new interface. Do not use for: small changes or when the approach is already settled."
 ---
 
 # shipwright-architect
 
-何时用：新模块、新接口，或跳进代码会把错误的形状定死。
-何时不用：小改动、做法已经定了，或第一件完全够用的做法没有结构取舍。只读地整理现有结构用 [shipwright-how](../shipwright-how/SKILL.md)，不走本流程。
+When to use: a new module or a new interface, or jumping into code would lock in the wrong shape.
+When not to use: a small change, or the approach is already settled. To map existing structure read-only, use **shipwright-how**, not this flow.
 
-本 skill 产出类型、签名和取舍。`plan` 模式停在草图。`change` 模式才按草图填代码，并且要有本地修改授权。
+This skill produces types, signatures, and trade-offs. `plan` mode stops at the sketch. Only `change` mode fills the sketch with code, and it needs a local-edit grant.
 
 ## Phase A. Ground
 
-先弄清新代码会碰到的每个系统。对相关子系统跑 shipwright-how，产出它规定的架构说明。只点一个文件名不算接地。设计会改掉归属或分层时，再跑 shipwright-why，让已有理由变成约束，而不是猜测。真正的绿地、周围没有要接入的系统时，可以跳过这一相。
+First understand every system the new code will touch. Run shipwright-how on each relevant subsystem and produce the architecture notes it requires. Naming one file does not count as grounding. When the design changes ownership or layering, also run shipwright-why so existing reasons become constraints instead of guesses. True greenfield work with no surrounding system to plug into may skip this phase.
 
 ## Phase B. Sketch
 
-先写调用方怎么用：README 式的用法，加两三处真实调用。类型从用法推出来，两边不一致时改类型。小改动、做法已经定了，或 [shipwright-lean](../shipwright-lean/SKILL.md) 梯子上第一件完全够用的做法没有真实结构取舍时，跳过 shipwright-arena，就用那一件。不为了凑第二个方案，也不因为任务存在就调用本 skill。只有跨函数边界的真实结构取舍才比较方案：交给 shipwright-arena，每个候选的提示词用 [runner-prompt.md](references/runner-prompt.md)，至少两个结构上不同的方案。原则 [exhaust-the-design-space](../../references/principles/exhaust-the-design-space.md) 只管这种没有先例的结构取舍。合成前用 [design-red-flags.md](references/design-red-flags.md) 筛每一份。比较接口深度，优先把复杂度藏在更小的公开面上。持续的结构检查在 shipwright-structure，这份清单是设计这一步用的筛子。
+Write how callers use it first: README-style usage plus two or three real call sites. Derive the types from the usage; when the two disagree, change the types. Then hand off to shipwright-arena, with `references/runner-prompt.md` as each candidate's prompt. At least two structurally different approaches, even when the first looks good enough. This is the principle exhaust-the-design-space (`../../references/principles/exhaust-the-design-space.md`). Before synthesis, screen each one with `references/design-red-flags.md`. Compare interface depth and prefer hiding complexity behind a smaller public surface. Ongoing structure checks live in shipwright-structure; this list is the screen for the design step.
 
 ## Phase C. Agree
 
-默认不设人工关口，直接往下。这不覆盖用户显式的深入讨论：那些决策仍按 [clarify.md](../shipwright-flow/references/clarify.md)，等用户确认共享理解之后，才做依赖它们的实现。不能声称整项已获确认。本 skill 的 rationale 不是 ADR。对方明确说「先给我看再写」时，交出合成结果并停。对方否定形状时，把反对当作 Phase A 的新证据，重做 Phase B，然后再写代码。想在写之前加压，用 shipwright-interrogate。
+No human gate by default; keep going. When the other side explicitly says "show me before you write", hand over the synthesis and stop. When they reject the shape, treat the objection as new evidence for Phase A, redo Phase B, and only then write code. To add pressure before writing, use shipwright-interrogate.
 
 ## Phase D. Implement
 
-用代码替换 `not implemented`，用逻辑替换伪代码。草图是合同。偏离要说出来，不悄悄吸收。`plan` 模式不进入这一相，把草图和理由交给 shipwright-plan。
+Replace `not implemented` with code and pseudocode with logic. The sketch is the contract. Say out loud when you deviate; do not absorb it quietly. `plan` mode does not enter this phase; hand the sketch and rationale to shipwright-plan.
 
 ## Phase E. Scrap
 
-实现反复产生草图吸收不了的摩擦时，扔掉草图，不在错误设计上打补丁。信号是反复出现的模式，不是单个边界。判据、重做顺序和原则名在 [procedure.md](references/procedure.md)。
+When implementation keeps producing friction the sketch cannot absorb, throw the sketch away instead of patching a wrong design. The signal is a recurring pattern, not a single edge case. Criteria, redo order, and principle names are in `references/procedure.md`.
 
 ## Output
 
-小改动一份类型和签名。大改动再加模块图。理由按 [rationale-template.md](references/rationale-template.md)，包含用法和合成决定。完整分相、arena 要额外遵守的约束，都在 [procedure.md](references/procedure.md)。
+A small change gets one set of types and signatures. A large change adds a module diagram. Rationale follows `references/rationale-template.md`, including usage and the synthesis decision. The full phases and the extra constraints arena must follow are in `references/procedure.md`.
 
 ## Stop
 
-有真实结构取舍却没有两个不同的方案，就不合成。没有结构取舍时，一个够用的方案就是草图。红旗没过，就不进入实现。模式是 `plan` 时不写产品代码。结果页交给 shipwright-recap。本 skill 不是每个任务的必经步骤。
+Without two different approaches, do not synthesize. If a red flag is not cleared, do not implement. In `plan` mode, write no product code. Result pages go to shipwright-recap.
+
+## Record a durable decision
+
+When a design choice has real alternatives and would be expensive to reverse, read and reuse project decision history as described in `../../references/project-work.md`. Record the agreed choice in the existing ADR sequence when the write is authorized. Reuse a record for the same decision. Create a linked replacement for a changed accepted decision. Record a pending choice in the brief while the choice is unresolved.

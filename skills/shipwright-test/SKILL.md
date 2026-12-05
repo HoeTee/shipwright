@@ -1,61 +1,62 @@
 ---
 name: shipwright-test
-description: "测试和验证：分层、TDD、测行为、证据标准；统一证据规则的主人。用于：任何改动。不要用于：真实操作入口找 verify-create。"
+description: "Tests and verification: layers, TDD, testing behavior, evidence standards; owner of the shared evidence rules. Use for: any change. Do not use for: a real operation entry point, which is verify-create."
 ---
 
 # shipwright-test
 
 ## When to use
 
-任何改动都按这里的分层、TDD 和证据规则验证。本 skill 定规则。build 写测试并执行，ship 把同一条命令放进 CI。
+Every change is verified by the layers, TDD, and evidence rules here. This skill sets the rules. build writes and runs the tests, and ship puts the same command into CI.
 
 ## When not to use
 
-项目还没有像用户一样操作的入口时，交给 shipwright-verify-create。并发、状态机、涉及钱、测试很难碰到的属性，交给 shipwright-prove-create。性能数字交给 shipwright-perf。
+Reuse existing runnable native checks or verification notes that operate the needed behavior. When that operation has no repeatable entry point, hand off to shipwright-verify-create. Concurrency, state machines, money, and properties tests can hardly reach go to shipwright-prove-create. Performance numbers go to shipwright-perf.
 
 ## Rules
 
-1. 测调用方、用户或其他服务能观察到的行为。原则 [test-behavior-not-implementation](../../references/principles/test-behavior-not-implementation.md) 见 [共享原则目录](../../references/principles/README.md)。
-2. 用这次 commit 的真实产物证明。原则 [prove-it-works](../../references/principles/prove-it-works.md) 见同一目录。
-3. 多步改动每一步结束都有可执行检查，通过了再做下一步。原则 [sequence-verifiable-units](../../references/principles/sequence-verifiable-units.md) 见同一目录。
-4. 预期来自已确认的契约。把当前实现的输出抄成预期，证明不了正确。
-5. 只有单元测试不算验证完成。影响界面或输出的改动，在对应界面实跑并留证。
-6. 统一证据规则只写在共享的 [evidence.md](../../references/evidence.md)。shipwright-test 维护那一份。本目录的 [evidence.md](references/evidence.md) 只是指针。
+1. Test behavior that callers, users, or other services can observe. Principle test-behavior-not-implementation (`../../references/principles/test-behavior-not-implementation.md`), see the shared principles directory (`../../references/principles/README.md`).
+2. Prove it with this commit's real artifact. Principle prove-it-works (`../../references/principles/prove-it-works.md`), in the same directory.
+3. In a multi-step change, every step ends with an executable check; pass it before the next step. Principle sequence-verifiable-units (`../../references/principles/sequence-verifiable-units.md`), in the same directory.
+4. Expectations come from the confirmed contract. Copying the current implementation's output as the expectation proves nothing.
+5. Unit tests alone do not complete verification. Changes affecting an interface or output are run for real in that interface, with evidence kept.
+6. The shared evidence rules are written only in the shared `../../references/evidence.md`. shipwright-test maintains that one. This directory's `references/evidence.md` is only a pointer.
+7. For a tracked verification task, make the first execution a canonical `check --spec -` call. The JSON contract and completion path are in `../../references/verification-lifecycle.md`. Preserve failed results and rerun only when inputs changed or a coverage gap requires it; do not repeat a native pass only for registration.
 
 ## Layers
 
-分层、验证矩阵、检查范围、外部服务不可达和证据字段见 [layers.md](references/layers.md)。回归不是单独一层。
+Layers, the verification matrix, check scope, unreachable external services, and evidence fields: see `references/layers.md`. Regression is not a separate layer.
 
-| 层 | 谁执行 |
+| Layer | Who runs it |
 | --- | --- |
-| Lint 和类型检查 | 项目正在用的工具。本地和 CI 同一条命令 |
-| 单元 | bug 先写失败用例。build 写 |
-| 特征测试 | 动结构之前钉住现有行为 |
-| 接口 / 契约 | 输入、响应、错误、权限、副作用 |
-| 集成 | 真实组件的字段、状态、失败传播 |
-| 端到端 | `verify-<app>`，按证据规则留截图 |
-| 视觉一致 | [visual.md](references/visual.md) |
-| 性能 | shipwright-perf |
-| 形式化 | shipwright-prove-create / shipwright-prove-maintain |
-| UAT | shipwright-signoff、shipwright-deploy |
-| 构建与部署适配 | shipwright-deploy |
+| Lint and type checks | The tools the project uses now. Same command locally and in CI |
+| Unit | A bug gets a failing case first. build writes it |
+| Characterization tests | Pin existing behavior before touching structure |
+| Interface / contract | Inputs, responses, errors, permissions, side effects |
+| Integration | Fields, state, and failure propagation across real components |
+| End-to-end | `verify-<app>`, screenshots kept per the evidence rules |
+| Visual parity | `references/visual.md` |
+| Performance | shipwright-perf |
+| Formal | shipwright-prove-create / shipwright-prove-maintain |
+| UAT | shipwright-signoff, shipwright-deploy |
+| Build and deployment fit | shipwright-deploy |
 
 ## TDD
 
-用户明确要求先写失败测试，或这条 bug 有一条便宜、清楚的测试路径时，按 [tdd.md](references/tdd.md)。先看到因预期原因失败，再改产品代码，再看到通过。
+When the user explicitly asks for a failing test first, or this bug has a cheap, clear test path, follow `references/tdd.md`. First see it fail for the expected reason, then change product code, then see it pass.
 
-路径要大套夹具、脆弱替身、很慢的端到端、只有生产才有的状态，或写完就该删时，不要硬加测试。改用最近的可执行检查，并写明原因。
+When the path needs a big fixture setup, fragile doubles, a very slow end-to-end, production-only state, or would be deleted right after writing, do not force a test. Use the nearest executable check instead, and write down why.
 
 ## Coverage
 
-审计和审查查哪段没测的代码危险时，读 [coverage.md](references/coverage.md)。没有一条命令能知道仓库能不能用，这是风险改动之前的第一项缺口。
+When an audit or review asks which untested code is dangerous, read `references/coverage.md`. Having no single command that tells whether the repo works is the first gap before a risky change.
 
 ## Evidence
 
-目录是 `/tmp/shipwright-<plan-id>/<sha7>/`。文件名 `<kind>-<slug>.<ext>`。种类用 `before`、`after`、`variant-a`、`baseline`、`diff`、`lane01`–`lane10`、`review`。
+The directory is `/tmp/shipwright-<plan-id>/<sha7>/`. File names are `<kind>-<slug>.<ext>`. Kinds are `before`, `after`, `variant-a`, `baseline`, `diff`, `lane01`–`lane10`, `review`.
 
-关键截图和视频先遮挡密钥，再由 shipwright-ship 上传为 PR 附件，链接记进计划的证据附录。没有 PR 时存 `.shipwright/evidence/<plan-id>/<sha7>/`，该目录留在 `.gitignore`。证据不进 Git 历史。
+Key screenshots and videos have secrets masked first, then shipwright-ship uploads them as PR attachments, and the links are recorded in the plan's evidence appendix. Without a PR, store them in `.shipwright/evidence/<plan-id>/<sha7>/`, which stays in `.gitignore`. Evidence does not enter Git history.
 
 ## Hosts
 
-Claude Code、Codex、OpenCode 共用这份说明。正文不写宿主的工具名。浏览器操作用项目已有的方式；没有时用 Playwright。HTML 结果页交给 shipwright-recap。报告、进度页和讲解页本身不截图。
+Claude Code, Codex, and OpenCode share these notes. The prose does not name host tools. Browser operations use the project's existing method; otherwise Playwright. HTML result pages go to shipwright-recap. Reports, progress pages, and explanation pages themselves are not screenshotted.

@@ -1,6 +1,6 @@
 # Ketchup video
 
-Follow [Catch-up](ketchup.md), but show what happened in a short subtitled video instead of its summary and visuals. The window starts at the last message the user wrote before this video request, not before any earlier catch-up. Writing and rendering the video, outside the repo, is the one exception to the catch-up's read-only rule. The reply is the catch-up's opening sentence, the embedded video, one line naming any work left that you can do yourself, and the action items. When the video shows a call's options, call each option by the name the video gives it. If the render fails, say so in one line and give only the calls.
+Follow Catch-up (`ketchup.md`), but show what happened in a short subtitled video instead of its summary and visuals. The window starts at the last message the user wrote before this video request, not before any earlier catch-up. Writing and rendering the video, outside the repo, is the one exception to the catch-up's read-only rule. The reply is the catch-up's opening sentence, the embedded video, one line naming any work left that you can do yourself, and the action items. When the video shows a call's options, call each option by the name the video gives it. If the render fails, say so in one line and give only the calls.
 
 Encode a silent landscape mp4 from the frames you write. Do not record the screen. Do not name a host-only image or video tool in the brief. Codex, Claude Code, and OpenCode use whatever local command can write those frames and the file.
 

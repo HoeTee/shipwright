@@ -1,6 +1,6 @@
 # Blast radius procedure
 
-Source: pstack `blast-radius`, with the host tooling map removed. The review-shaped companion is [method.md](method.md). Dispatch is `skills/shipwright-how/references/hosts.md`.
+The review-shaped companion is `method.md`. Dispatch is `skills/shipwright-how/references/hosts.md`.
 
 Find what a change breaks somewhere else, before it ships. Use for "blast radius of X", "what could this break", or a small diff you do not trust yet.
 
@@ -45,7 +45,7 @@ Run the wording pass in shipwright-write. Cite real code. Strip anything private
 
 ## Review use
 
-[method.md](method.md) is the same job inside a review: shared interfaces, persisted data, config, state, concurrency, and delivered artifacts. Follow producers and consumers out to behavior a user can observe. Also check serialization, the database, when config takes effect, old versions reading new data, errors, and cleanup. A premise you did not run is not "reproduced". A new product direction found during the check does not become a repair on its own. Hand it back.
+`method.md` is the same job inside a review: shared interfaces, persisted data, config, state, concurrency, and delivered artifacts. Follow producers and consumers out to behavior a user can observe. Also check serialization, the database, when config takes effect, old versions reading new data, errors, and cleanup. A premise you did not run is not "reproduced". A new product direction found during the check does not become a repair on its own. Hand it back.
 
 ## Domain
 

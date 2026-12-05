@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Orders</title>
+<h1>Orders</h1>
+<label>Status
+  <select id="status">
+    <option value="all">All</option>
+    <option value="paid">Paid</option>
+    <option value="pending">Pending</option>
+  </select>
+</label>
+<button type="button" id="export">Export CSV</button>
+<table>
+  <thead><tr><th>Order</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr data-status="paid"><td>101</td><td>Paid</td></tr>
+    <tr data-status="pending"><td>102</td><td>Pending</td></tr>
+    <tr data-status="paid"><td>103</td><td>Paid</td></tr>
+  </tbody>
+</table>
+<script src="/filter.js" defer></script>
+<script src="/export.js" defer></script>
+</html>

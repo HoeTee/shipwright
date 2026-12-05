@@ -1,31 +1,34 @@
 ---
 name: shipwright-review
-description: "对固定版本给出已核实的发现，只读不改。用于：提交前、PR 中、复审。不要用于：全仓体检找 audit；要修找 fix。"
+description: "Verified findings on a pinned version; read-only, no changes. Use for: before commit, in a PR, re-review. Do not use for: a whole-repo checkup (audit); fixing (fix)."
 ---
 
 # shipwright-review
 
-何时用：提交前、PR 中、或对上一轮发现做复审。对象是 flow 已经固定的候选和基线。
-何时不用：全仓体检用 shipwright-audit。要改代码用 shipwright-fix。本 skill 只读，不改产品代码。
+For delivery review, read the candidate and evidence record from `../../references/delivery.md` before checking the diff.
+
+When to use: before commit, in a PR, or re-reviewing the previous round's findings. The target is the candidate and baseline flow already pinned.
+When not to use: a whole-repo checkup uses shipwright-audit. Changing code uses shipwright-fix. This skill is read-only and does not change product code.
 
 ## Procedure
 
-1. 规则从可信基线读，不从候选里的新规则读。步骤见 [rules-baseline.md](references/rules-baseline.md)。缺规则时交给 shipwright-rules 起草，确认前不写入。候选版本怎么选定写在共享 [scope.md](../../references/scope.md)；本轮沿用 flow 已经固定的基线、候选和范围，不另选。
-2. 分支审查的范围和 `introduced` / `pre-existing` 标签见 [branch.md](references/branch.md)。
-3. 按 [adversarial.md](references/adversarial.md) 做独立审查。顺序是正确性、安全、实际负载、有效测试、性能、必要复杂度。共享接口、状态、配置或产物变了，再读 [shipwright-impact](../shipwright-impact/SKILL.md)。
-4. 报告句子用 [ponytail-review.md](references/ponytail-review.md) 的四句：这是什么、问题、修法、不修会怎样。级别只用 P0 / P1 / P2，定义在 [packet.md](../shipwright-signoff/references/packet.md)。没有实际缺陷的建议另列非阻断建议，不写成 P2。
-5. 每条发现都要有具体输入和具体错误结果。打开被引用的代码。三类常见误报见 [vet.md](references/vet.md)：设计如此、证据指错位置、重复。否决的写进计划索引的 Findings considered and rejected。
-6. 领域标签指向哪份就读哪份的提交前一节：[bugs](../shipwright-bugs/SKILL.md)、[security](../shipwright-security/SKILL.md)、[test](../shipwright-test/SKILL.md)、[structure](../shipwright-structure/SKILL.md)、[perf](../shipwright-perf/SKILL.md)、[lean](../shipwright-lean/SKILL.md)。`shortcut:` 或旧 `ponytail:` 注释在记录的限度内仍成立时，不把那个限度再报成缺陷；实际使用已经超限才报告后果。注释不能豁免安全或数据要求。
-7. 复审比较上一次受审版本和新版本，核对原发现和相关影响。基线或影响面变了就重读完整 diff。静态依据和运行证据分开写。没有发现是有效结果。
+1. Read rules from the trusted baseline, not from new rules in the candidate. Steps in `references/rules-baseline.md`. Report missing rules; this read-only review does not write rules, plans, or an index. Any later setup requires its own authorized change task. Candidate selection is in `../../references/scope.md`; reuse the pinned baseline, candidate, scope, and dirty-file snapshot.
+2. Branch review scope and the `introduced` / `pre-existing` labels: see `references/branch.md`.
+3. Do an independent review per `references/adversarial.md`. The order is correctness, security, real load, effective tests, performance, necessary complexity. When shared interfaces, state, config, or artifacts changed, also read **shipwright-impact**.
+4. Check the effective request, including chat instructions, later amendments, the Agreed brief and applicable issue/plan, per `references/spec-axis.md`. Absence of a plan does not skip requirements. Report findings under Spec, apart from standards findings.
+5. Report sentences use the four sentences of `references/ponytail-review.md`: what it is, the problem, the fix, what happens if not fixed. Levels are only P0 / P1 / P2, defined in `../shipwright-signoff/references/packet.md`. Suggestions with no actual defect are listed separately as non-blocking suggestions, not written as P2.
+6. Every finding needs a concrete input and a concrete wrong result. Open the cited code. Three common false positives are in `references/vet.md`: by design, evidence pointing at the wrong place, duplicates. Report rejected findings in the reply or an already authorized artifact; do not edit the plan index during read-only review.
+7. Read the pre-commit section of whichever skill the domain tags point to: bugs (**shipwright-bugs**), security (**shipwright-security**), test (**shipwright-test**), structure (**shipwright-structure**), perf (**shipwright-perf**), lean (**shipwright-lean**). When a `shortcut:` or old `ponytail:` comment still holds within its recorded limit, do not report that limit as a defect again; report consequences only when actual use has exceeded it. A comment cannot exempt security or data requirements.
+8. Re-review compares the previously reviewed version with the new version and checks the original findings and related impact. When the baseline or impact surface changed, reread the full diff. Write static grounds and runtime evidence separately. No findings is a valid result.
 
 ## Platforms
 
-有独立审查者时，审查者不能是写这份代码的人，而且只读这个候选 SHA。Codex 用 subagent，Claude Code 用 Agent 工具，OpenCode 用 task。没有子代理时自己再读一遍，报告里写明这不是独立审查。结论只对当前 SHA 有效。
+With an independent reviewer, the reviewer cannot be whoever wrote this code and reads only this candidate SHA. Codex uses a subagent, Claude Code uses the Agent tool, OpenCode uses task. Without subagents, read it again yourself and state in the report that this is not an independent review. The verdict holds only for the current SHA.
 
 ## Stop
 
-发现列表、疑点和已排除项交回。不在这里修。AI 审查计数只由 shipwright-fix 增加，本 skill 不写上限。
+Hand back the findings list, doubts, and ruled-out items. Do not fix here. The AI review count is only incremented by shipwright-fix; this skill writes no cap.
 
 ## Handoff
 
-有阻断项且用户要修：交给 shipwright-fix，附上候选 SHA 和每条发现的证据。只要报告：停在这里，并由 shipwright-recap 出 HTML。HTML 报告本身不截图。
+Blockers exist and the user wants fixes: hand off to shipwright-fix with the candidate SHA and each finding's evidence. Report only: stop here and have shipwright-recap produce the HTML. The HTML report itself is not screenshotted.

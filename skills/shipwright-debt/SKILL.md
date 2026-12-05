@@ -1,33 +1,33 @@
 ---
 name: shipwright-debt
-description: "把 shortcut: 注释汇成技术债账本。用于：盘点故意留下的捷径。不要用于：找新问题用 audit。"
+description: "Collect shortcut: comments into a tech-debt ledger. Use for: taking stock of deliberate shortcuts. Do not use for: finding new problems, which is audit."
 ---
 
 # shipwright-debt
 
-何时用：盘点故意留下的捷径，或你要看 `shortcut:` / `ponytail:` 现在有多少。
-何时不用：找新的缺陷、安全问题或结构问题。那是 shipwright-audit 和对应的领域 skill。改写法找 shipwright-lean。
+When to use: taking stock of deliberate shortcuts, or you want to see how many `shortcut:` / `ponytail:` markers there are now.
+When not to use: finding new defects, security issues, or structure problems. That is shipwright-audit and the matching domain skill. Rewriting code goes to shipwright-lean.
 
-本 skill 只读。它不改代码，除非你同意把账本写进文件。
+This skill is read-only. It does not change code unless you agree to write the ledger to a file.
 
 ## Steps
 
-1. 在仓库根运行 [scan_shortcuts.py](scripts/scan_shortcuts.py)。它用 `git grep --no-index --exclude-standard`，跳过 `.git` 和 `.gitignore` 覆盖的文件，仍然看得到未跟踪文件。
-2. 你指定了别的标记词（例如 `TODO`）时，加 `--marker TODO`。堆栈还有别的注释前缀时，加 `--prefix`。
-3. 每一命中是一行。注释前缀把只是提到这个约定的散文排除在外。你再丢掉不是延期的命中，例如键盘快捷键说明。
-4. 从注释里取出上限和升级条件，写成：`<file>:<line>, <what-it-simplifies>. ceiling: <ceiling>. upgrade: <when-to-revisit>.` 「简化了什么」来自你读过的那行代码。
-5. 需要负责人时加 `--blame`。
-6. 没有升级条件或触发条件的标记标 `no-trigger`。这些会静默烂掉。
-7. 结尾写 `<N> markers, <M> with no trigger.` 没有命中时写 `No shortcut debt. Clean ledger.`
+1. Run `scripts/scan_shortcuts.py` at the repo root. It uses `git grep --no-index --exclude-standard`, skips `.git` and files covered by `.gitignore`, and still sees untracked files.
+2. When you named another marker word (for example `TODO`), add `--marker TODO`. When the stack has other comment prefixes, add `--prefix`.
+3. Each hit is one line. The comment prefix excludes prose that merely mentions the convention. You then drop hits that are not deferrals, such as keyboard shortcut descriptions.
+4. Take the ceiling and upgrade condition from the comment and write: `<file>:<line>, <what-it-simplifies>. ceiling: <ceiling>. upgrade: <when-to-revisit>.` "What it simplifies" comes from the line of code you read.
+5. Add `--blame` when an owner is needed.
+6. Mark markers with no upgrade or trigger condition `no-trigger`. These rot silently.
+7. End with `<N> markers, <M> with no trigger.` With no hits, write `No shortcut debt. Clean ledger.`
 
 ## Boundaries
 
-上限仍然成立的标记是决定，不是新发现，除非预期负载已经越过上限。越过之后报告具体后果，规则在 shipwright-lean。注释不能豁免安全或数据完整性。
+A marker whose ceiling still holds is a decision, not a new finding, unless expected load has already crossed the ceiling. Once crossed, report the concrete consequence; the rules are in shipwright-lean. A comment cannot exempt security or data integrity.
 
-默认不写文件。要留下账本时先问。仓库已有 `plans/` 时写 `plans/shortcut-debt.md`；否则可以写 `PONYTAIL-DEBT.md`。你同意之后才写。
+No file is written by default. In confirm, ask first when the ledger should be kept, and write only after you agree. In own or watch, write it in the same PR and say so in the PR body. When the repo already has `plans/`, write `plans/shortcut-debt.md`; otherwise `PONYTAIL-DEBT.md` is fine.
 
-Codex、Claude Code、OpenCode 都用上面这条命令。用宿主的文件工具读代码，用宿主的 shell 跑脚本。
+Codex, Claude Code, and OpenCode all use the command above. Read code with the host's file tools and run the script with the host's shell.
 
 ## Read next
 
-[Shortcut ledger](references/ledger.md) 是 ponytail-debt 的全文。
+Shortcut ledger (`references/ledger.md`) is the full text of ponytail-debt.

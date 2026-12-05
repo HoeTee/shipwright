@@ -1,64 +1,64 @@
 # Deployment profile
 
-首次交付、部署方式变化，或修改涉及运行方式时读取。先调查已有说明和配置，再向用户确认；不要先装工具或默认选平台。
+Read on first delivery, when the deployment method changes, or when a change affects how things run. Investigate existing docs and config first, then confirm with the user; do not install tools first or pick a platform by default.
 
 ## Separate the layers
 
-部署管理方式、容器运行时、构建产物和操作客户端分别记录。Docker、Kubernetes、containerd 不是互斥三选一，例如可以由 Kubernetes 管理、containerd 运行。实际操作入口由管理方式及现有手册决定，不能只看到 containerd 就改用底层命令操作受编排管理的服务。
-[容器运行时说明](https://kubernetes.io/docs/setup/production-environment/container-runtimes/)。
+Record the deployment management layer, container runtime, build artifact, and operating client separately. Docker, Kubernetes, and containerd are not a mutually exclusive choice of three; for example, Kubernetes can manage while containerd runs. The actual operating entry point is decided by the management layer and existing runbooks; seeing containerd alone does not justify switching to low-level commands on a service managed by an orchestrator.
+Container runtime notes (`https://kubernetes.io/docs/setup/production-environment/container-runtimes/`).
 
-本机有 Docker 不证明目标也用 Docker；源码有 Kubernetes 清单不证明当前内网已采用该清单。
+Docker on this machine does not prove the target uses Docker; Kubernetes manifests in the source do not prove the current intranet has adopted them.
 
 ## Investigate before confirming
 
-| 字段 | 调查内容 |
+| Field | What to investigate |
 |---|---|
-| 环境边界 | 开发、CI、构建、测试、实际使用环境及其连通关系 |
-| 平台与运行时 | 管理层、运行时、版本与操作入口；仅收集影响当前任务的细节 |
-| 系统 | 执行机器和目标机器分别的 OS、架构、网络、权限 |
-| 产物与传递 | 镜像或程序包、确切版本/摘要、仓库或离线导入方式 |
-| 启动与配置 | 启动命令、配置来源、挂载、端口、依赖与资源要求 |
-| 更新与验收 | 执行者、目标/context/namespace、实际版本核验、关键链路与产物检查 |
-| 恢复 | 已知可用版本、恢复办法、数据与配置兼容条件 |
+| Environment boundary | Development, CI, build, test, and the real usage environments, and how they connect |
+| Platform and runtime | Management layer, runtime, versions, and operating entry point; collect only details that affect the current task |
+| Systems | OS, architecture, network, and permissions of the executing machine and the target machine, separately |
+| Artifact and transfer | Image or program package, exact version / digest, registry or offline import method |
+| Startup and config | Start command, config sources, mounts, ports, dependencies, and resource requirements |
+| Update and acceptance | Executor, target / context / namespace, actual version check, key paths and artifact checks |
+| Recovery | Known-good version, recovery method, data and config compatibility conditions |
 
-用现有材料填写完整技术初稿。用户集中确认实际目标环境、交付方式和重要取舍，不先填写技术表格。
+Fill in a complete technical first draft from existing material. The user confirms the actual target environment, delivery method, and important trade-offs in one go; do not have them fill in the technical table first.
 
-首次采用或发生变化，展示“查到什么、建议怎样、需要确认哪一点”，取得用户明确决定后更新项目资料。已有用户明确决定且未变则复用。只有想法而部署未定时记录待定，不阻塞无关设计；涉及该决定的构建/部署部分保留未确定状态。
+On first adoption or a change, show "what was found, what is suggested, which point needs confirming", and update project docs after the user's explicit decision. When an explicit user decision already exists and nothing changed, reuse it. When there is only an idea and deployment is not decided, record it as pending without blocking unrelated design; the build / deploy parts tied to that decision stay undecided.
 
 ## Branch and tools
 
-| 已确认方式 | 采用入口 |
+| Confirmed method | Entry point |
 |---|---|
-| Docker / Compose | 用户现有 Docker context/主机与 Docker 或 Compose 手册；核对 client 与实际服务端 |
-| Kubernetes | 用户指定集群及 kubectl、Helm 或既有发布工具；明确 context、namespace 与工作负载 |
-| 独立 containerd | 用户手册指定的客户端、服务地址和 namespace；不自动推断为 Kubernetes 或安装另一套运行时 |
-| 其他方式 | 获取用户文档或必要说明，记录等价的版本、更新、验收和恢复操作，再扩展当前项目分支 |
+| Docker / Compose | The user's existing Docker context / host and Docker or Compose runbook; check the client against the actual server |
+| Kubernetes | The user's chosen cluster and kubectl, Helm, or existing release tooling; state the context, namespace, and workload |
+| Standalone containerd | The client, service address, and namespace named in the user's runbook; do not infer Kubernetes or install another runtime |
+| Other methods | Get the user's docs or necessary notes, record the equivalent version, update, acceptance, and recovery operations, then extend the current project branch |
 
-只有当前分支需要的客户端缺失时才准备。连接现有环境不等于在本机重装整个 Docker、Kubernetes 或 containerd。
+Prepare only the client the current branch is missing. Connecting to an existing environment is not reinstalling all of Docker, Kubernetes, or containerd locally.
 
-每个所选工具在项目手册写入：执行 OS/架构、版本要求、检查命令、实际 Windows 或 Linux 安装命令、网络与权限前提、身份/目标验证和失败后的下一步。先复用适用手册；未覆盖的系统从当前官方资料补齐，不能只交付一个下载链接就声称接入完成。
+For each chosen tool, write into the project runbook: executing OS / architecture, version requirements, check commands, the actual Windows or Linux install commands, network and permission prerequisites, identity / target verification, and the next step on failure. Reuse an applicable runbook first; fill systems it does not cover from current official sources. Delivering only a download link does not count as connected.
 
-例如选定 kubectl 时先核对集群版本与兼容要求，Windows 用其官方安装分支，Linux 用对应架构和版本的下载/校验分支。实际命令写入项目后才执行。不要盲目安装最新版本或把本机客户端成功记为集群可访问。
+For example, when kubectl is chosen, check the cluster version and compatibility requirements first; on Windows use its official install branch, on Linux the download / verify branch for the matching architecture and version. Run the commands only after they are written into the project. Do not blindly install the latest version or record a working local client as cluster access.
 
-按当前需要读取官方入口：[Docker](https://docs.docker.com/engine/install/)、[kubectl Windows](https://kubernetes.io/docs/tasks/tools/install-kubectl-windows/)、[kubectl Linux](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/)、[containerd](https://containerd.io/docs/getting-started/)。
+Read the official entry points as needed: Docker (`https://docs.docker.com/engine/install/`), kubectl Windows (`https://kubernetes.io/docs/tasks/tools/install-kubectl-windows/`), kubectl Linux (`https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/`), containerd (`https://containerd.io/docs/getting-started/`).
 
 ## Adapt in the PR
 
-部署差异要求修改 Dockerfile、镜像依赖、启动、路径、挂载、配置或代码时：
+When deployment differences require changing the Dockerfile, image dependencies, startup, paths, mounts, config, or code:
 
-1. 列出当前与目标方式的差异、拟改范围及行为影响。
-2. 方案符合用户已确认目标后，在开发分支实现，更新必要部署配置。
-3. 按目标条件验证构建、依赖、启动、配置消费、健康与相关业务路径。
-4. 共享逻辑、协议、状态或产物受影响时补相应测试，必要时补真实目标验收。
-5. 将配置和代码变更纳入同一目标的 PR，完成 CI、AI 与人工审核，再交付。
-6. 当前不能访问目标时保留待验收项，准备操作者命令和预期结果，不改成“本地通过即已部署”。
+1. List the differences between the current and target method, the proposed change scope, and behavior impact.
+2. Once the plan fits the target the user confirmed, implement it on a development branch and update the necessary deployment config.
+3. Verify build, dependencies, startup, config consumption, health, and related business paths under target conditions.
+4. When shared logic, protocols, state, or artifacts are affected, add the matching tests and, when needed, real target acceptance.
+5. Put config and code changes for the same target into one PR, complete CI, AI, and human review, then deliver.
+6. When the target is not reachable now, keep the pending acceptance items and prepare operator commands and expected results; do not turn it into "passed locally, so deployed".
 
-已有项目约定支持的目标范围继续维护。新增方式先明确支持范围，不能无意破坏旧目标。版本、构建参数、配置及交付物的对应关系要可追溯。
+Keep maintaining the target range existing project conventions support. A new method states its support range first and must not break old targets by accident. The mapping between versions, build parameters, config, and deliverables must be traceable.
 
 ## Execution
 
-实际交付前回读已确认画像；方式变化则确认差异并更新，未变不重复询问。按已选手册明确每条命令在哪台机器执行、读取什么、产生什么和怎样核对结果。
+Before actual delivery, reread the confirmed profile; if the method changed, confirm and update the difference, and if not, do not ask again. Per the chosen runbook, state for each command which machine runs it, what it reads, what it produces, and how to check the result.
 
-进入现场写操作前核对目标与既有授权；不足时仅暂停相应动作，继续准备可审阅方案。对不可达内网，准备交付物和步骤，由操作者执行并反馈。没有反馈只记录已交付、待部署/待验收。
+Before on-site write operations, check the target and the existing grant; if insufficient, pause only that action and keep preparing a reviewable plan. For an unreachable intranet, prepare the deliverables and steps for the operator to run and report back. Without a report, record only delivered, pending deployment / pending acceptance.
 
-恢复见 shipwright-recover，不把恢复旧镜像、撤销仓库提交、恢复数据混成同一步。
+Recovery: see shipwright-recover. Do not mix restoring an old image, reverting repo commits, and restoring data into one step.

@@ -1,6 +1,6 @@
 # Teach procedure
 
-Source: pstack `teach`, with the host tooling map removed. shipwright-how and shipwright-why do the digging. This skill blends them into one plain account. It changes nothing.
+shipwright-how and shipwright-why do the digging. This skill blends them into one plain account. It changes nothing.
 
 ## What to teach
 

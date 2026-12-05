@@ -23,13 +23,13 @@ Example of the counts: `unsolved P0: 0 · P1: 1 · P2: 0`, then the item. A fixe
 ## Record
 
 ```text
-[P1] 下载接口没查订单归属      blocking: yes   domain: security   introduced
+[P1] Download endpoint skips the order ownership check   blocking: yes   domain: security   introduced
 evidence:   api/orders.py:L88 @ e4f5a6b
-            截图 after-download-leak.png（已贴进 PR #42 评论和结果页）
-trigger:    用户 A 用自己的登录态请求 /orders/42/download，订单属于用户 B
-impact:     A 拿到 B 的发票
-effort: S   risk: LOW   confidence: HIGH（已运行复现）
-fix:        load_order 之后比较 order.owner_id == user.id，不相等返回 403
+            screenshot after-download-leak.png (posted in the PR #42 comment and the results page)
+trigger:    user A requests /orders/42/download with their own session; the order belongs to user B
+impact:     A gets B's invoice
+effort: S   risk: LOW   confidence: HIGH (reproduced by running it)
+fix:        after load_order compare order.owner_id == user.id; return 403 if not equal
 status:     open
 ```
 

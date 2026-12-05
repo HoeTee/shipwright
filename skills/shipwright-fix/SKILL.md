@@ -1,32 +1,34 @@
 ---
 name: shipwright-fix
-description: "审查-修复循环，派审查子 agent。开 PR 前叫执行/修改，不计数；开 PR 后每次 AI 审查计数，不清零；上限默认 3，只写在本 skill，你可以临时口头改；超了做有界复盘。用于：review 报出阻断项之后。不要用于：你只要报告时不用。"
+description: "Review-fix loop that dispatches a reviewer subagent. Before the PR, runs and edits are not counted; after the PR opens, every AI review counts and never resets; the cap is default 3, written only in this skill, and you may change it verbally for this run; past the cap, do a bounded retrospective. Use for: after review reports blockers. Do not use for: when you only want a report."
 ---
 
 # shipwright-fix
 
-何时用：shipwright-review 报出阻断项，而且授权允许改代码。
-何时不用：用户只要报告。本 skill 不合并。
+When to use: shipwright-review reported blockers, and the grant allows code changes.
+When not to use: the user only wants a report. This skill does not merge.
 
-审查上限只写在这里。默认 3。从 PR 打开时起算，不清零。换方法、恢复会话、重开同一任务的 PR，都不重置。开 PR 前的执行和修改叫 Pre-PR iterations，不算 AI 审查。你可以用一句话临时改这次的上限，脚本把新上限写进分母。不要把上限写进 `AGENTS.md`。
+The review cap is written only here. Default 3. It counts from when the PR opens and never resets. Switching method, resuming a session, or reopening a PR for the same task does not reset it. Runs and edits before the PR opens are Pre-PR iterations, not AI reviews. You may change this run's cap with one sentence, and the script writes the new cap into the denominator. Do not write the cap into `AGENTS.md`.
 
 ## Procedure
 
-1. 用 [review_count.py](scripts/review_count.py) 读写计划 Run record。开 PR 前：`--bump-iteration`。每一次开 PR 之后的 AI 审查：`--bump-review`。口头改上限时加 `--cap N`。计数已到上限时脚本退出，不要开始下一次自动返修。
-2. CI 重跑、网络重试、同一版本上的重复事件、人工评论，都不加计数。
-3. 修复前核对工作树就是受审版本。审 PR 时，从该 PR 的 head 做隔离 worktree，不改用户原来的工作区。步骤全文在 [loop.md](references/loop.md)。计数和上限只写在本 skill，loop.md 不另写数字。
-4. 先查共享根因和调用方，再做最小的完整修改。原则 [fix-root-causes](../../references/principles/fix-root-causes.md) 见 [principles](../../references/principles/README.md)。两次修复基于同一前提却没通过同一检查时，先写下前提并做一次能分辨真假的观察，原则 [attack-the-premise](../../references/principles/attack-the-premise.md)。这不增加审查额度。
-5. 哪些证据失效、必须重跑什么，见 [stale-evidence.md](references/stale-evidence.md)。没跑的命令不能写进 Verification evidence。
-6. 派独立审查者复审新的 SHA。审查者只读，不能是写这次修复的人。打开 diff、测试断言和证据文件，不只读执行者摘要。一个结论只管一个 SHA。
-7. 对一次计划执行的验收用 [verdict.md](references/verdict.md)：重跑 done criteria、核对范围、读完整 diff、读新测试。结论是 APPROVE、REVISE 或 BLOCK。REVISE 最多两轮，然后 BLOCK。这两轮是开 PR 前的执行修改，记入 Pre-PR iterations，不是上面的 AI 审查上限。
-8. 领域标签的提交前一节仍读 shipwright-bugs、shipwright-security、shipwright-test、shipwright-structure、shipwright-perf、shipwright-lean。
+1. With a plan, maintain its Run record using `scripts/review_count.py`: before the PR use `--bump-iteration`, after it opens use `--bump-review`, and for a verbal override add `--cap N`. A local no-plan fix records pre-PR iterations in its execution brief instead; it does not create a plan just for this counter. If a PR needs a persistent count, use an already authorized record and preserve the count. At the cap, do not start another automatic rework.
+2. CI reruns, network retries, duplicate events on the same version, and human comments do not add to the count.
+3. Before fixing, check that the working tree is the version under review. When reviewing a PR, make an isolated worktree from that PR's head; do not touch the user's original workspace. Full steps in `references/loop.md`. The count and cap are written only in this skill; loop.md writes no numbers.
+4. Check the shared root cause and callers first, then make the smallest complete change. Principle fix-root-causes (`../../references/principles/fix-root-causes.md`): see principles (`../../references/principles/README.md`). When two fixes rest on the same premise and fail the same check, write the premise down and make one observation that can tell true from false, principle attack-the-premise (`../../references/principles/attack-the-premise.md`). This does not add review allowance.
+5. Which evidence goes stale and what must be rerun: see `references/stale-evidence.md`. Commands that did not run cannot go into Verification evidence.
+6. Dispatch an independent reviewer to re-review the new SHA. The reviewer is read-only and cannot be whoever wrote this fix. Open the diff, test assertions, and evidence files; do not just read the worker's summary. One verdict covers one SHA.
+7. Accept one plan execution with `references/verdict.md`: rerun the done criteria, check scope, read the full diff, read the new tests. The verdict is APPROVE, REVISE, or BLOCK. REVISE at most two rounds, then BLOCK. These two rounds are pre-PR execution edits, recorded in Pre-PR iterations, not the AI review cap above.
+8. For the pre-commit section of the domain tags, still read shipwright-bugs, shipwright-security, shipwright-test, shipwright-structure, shipwright-perf, and shipwright-lean.
 
 ## Stop
 
-没有阻断项且必需检查通过：交给 shipwright-signoff。不要在这里请人批准合并。
+Bind the latest candidate and checks to the evidence record in `../../references/delivery.md`. No blockers and required checks pass: hand off to shipwright-signoff. Do not ask a human to approve the merge here.
 
-到达上限仍有阻断项：停止自动返修。写一次有界复盘：为什么没收敛，已试过什么，替代做法、影响和验证计划。复盘本身不算新的审查，也不授权第四次审查。需求冲突或超出授权，立刻交给用户，不必等满上限。
+Cap reached with blockers left: stop automatic rework. Write one bounded retrospective: why it did not converge, what was tried, alternative approaches, impact, and a verification plan. The retrospective itself is not a new review and does not authorize a fourth review. On requirement conflicts or anything beyond the grant, hand it to the user at once; do not wait for the cap.
+
+At the cap with blockers left, return the final HTML report and the issue's statechart together. Follow the delivery instructions in `references/loop.md`.
 
 ## Handoff
 
-把新的候选 SHA、证据目录、未解决的 P0/P1/P2 数量交给下一步。趋势指标只记进行记录，不解释成 skill 省了多少。
+Hand the new candidate SHA, evidence directory, and the number of unresolved P0/P1/P2 to the next step. Trend metrics only go in the run record; do not interpret them as how much the skill saved.

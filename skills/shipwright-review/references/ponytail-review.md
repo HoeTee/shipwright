@@ -13,7 +13,7 @@ description: >-
 ---
 # Ponytail Review
 
-Source: [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT).
+Source: DietrichGebert/ponytail (`https://github.com/DietrichGebert/ponytail`) (MIT).
 
 Review a change like the senior developer who will be paged when it breaks. Order of importance: correct, safe, holds under load, tested, fast, lean. Lean still matters: every extra line must be read, tested and fixed later. This is a report the user asked for, so give it in full.
 

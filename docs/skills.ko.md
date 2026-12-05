@@ -1,3 +1,5 @@
+> 이전 버전의 스킬 목록입니다. 현재 버전은 [README](../README.md)를 참고하세요.
+
 # Skill 목록
 
 [English](skills.md) · [中文](skills.zh-CN.md) · [日本語](skills.ja.md)

@@ -1,15 +1,15 @@
 ## Which evidence is stale
 
-每次返修先列出：改了什么 → 哪些检查输入改变 → 必须重跑什么 → 哪些原证据仍成立。依据实际调用/输入关系判断，不单靠文件后缀或改动行数。
+For every rework, first list: what changed → which check inputs changed → what must be rerun → which original evidence still holds. Judge by actual call / input relations, not by file extension or lines changed alone.
 
-| 实际变化 | 优先补验证 | 可复用条件 |
+| Actual change | Verify first | Reuse condition |
 |---|---|---|
-| 解释文字或文档命令 | 链接、原样命令、声明的前置条件 | 产品/构建输入未变，可复用已有运行证明 |
-| 生产逻辑、状态或协议 | 相关正常/失败/并发用例，再按项目规则跑回归 | 未受影响的独立组件证据仍可保留 |
-| 构建、部署或资源输入 | 产物内容、配置消费和受影响启动链路 | 不能只因业务源码未变就沿用旧产物 |
-| 仅增加合并提交且树相同 | 核对组合、目标基线及必需合并检查 | 不重建相同镜像；平台要求的 CI 仍必须满足 |
+| Explanatory text or doc commands | Links, the commands as written, stated prerequisites | Product / build inputs unchanged; existing run proof may be reused |
+| Production logic, state, or protocol | Related normal / failure / concurrency cases, then regression per project rules | Evidence for unaffected independent components may be kept |
+| Build, deployment, or resource inputs | Artifact content, config consumption, and affected startup paths | Do not keep an old artifact just because business source is unchanged |
+| Only a merge commit added, tree identical | Check the combination, target baseline, and required merge checks | Do not rebuild an identical image; platform-required CI must still be met |
 
-项目既定本地与 CI 检查照常执行。独立审查者可核对作者的确切版本证据，另运行关键针对性探针；无新风险时不为证明独立而复制完整回归。失败先定位，保留原结果；偶发用例可单独复查，但不能覆盖失败记录或宣称未跑的全量通过。
+The project's established local and CI checks run as usual. An independent reviewer may check the author's exact-version evidence and run key targeted probes separately; with no new risk, do not duplicate the full regression just to prove independence. Locate failures first and keep the original result; a flaky case may be rechecked on its own, but cannot overwrite the failure record or claim a full pass that did not run.
 
-正例：只修文档命令时，执行命令并核对新 CI，保留输入未变的已验证镜像。
-反例：每个讨论回合都重建同一镜像、再跑全部测试，或因为本地通过就省略必需 CI。
+Good: when only a doc command was fixed, run the command and check the new CI, keeping the verified image whose inputs did not change.
+Bad: rebuilding the same image and rerunning all tests on every discussion turn, or skipping required CI because it passed locally.

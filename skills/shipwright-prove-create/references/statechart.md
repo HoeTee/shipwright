@@ -1,16 +1,16 @@
 # Statechart
 
-Shipwright 把这套工具放在本 skill 的 `scripts/statechart/`。在仓库外的临时目录写 TLA+ 规格和配置，然后运行：
+Shipwright keeps this tooling in this skill's `scripts/statechart/`. Write the TLA+ spec and config in a temp directory outside the repo, then run:
 
 ```sh
 <skill-dir>/scripts/statechart/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
 ```
 
-`<skill-dir>` 是 `shipwright-prove-create` 的目录。`scripts/statechart/statechart.ts` 是 TypeScript，用能直接执行 TypeScript 的 Node 运行。入口脚本会按本机 Node 版本选择参数。第一次运行通过 mise 安装 TLC 和 Java，需要网络。
+`<skill-dir>` is the `shipwright-prove-create` directory. `scripts/statechart/statechart.ts` is TypeScript, run with a Node that can execute TypeScript directly. The entry script picks flags by the local Node version. The first run installs TLC and Java through mise and needs network access.
 
-生成的项目 skill 只点名 shipwright-prove-create，让下一个 agent 来读这一份。规格、选项和路径会随版本变化，所以不要把命令抄进生成的 skill 或它的脚本。
+The generated project skill only names shipwright-prove-create, so the next agent reads this file. Specs, options, and paths change across versions, so do not copy commands into the generated skill or its scripts.
 
-下面是工具规则全文。逐条执行。
+Below is the full text of the tool rules. Follow each one.
 
 
 The chart shows how a system moves between states, in the words of the person who reads it. That person, the reader, decides whether the behavior is right.

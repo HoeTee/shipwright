@@ -1,22 +1,22 @@
 ---
 name: shipwright-comments
-description: "清理坏注释，约束性注释改成类型、测试或 lint。用于：送审前。不要用于：写文档找 write。"
+description: "Clean up bad comments; turn constraint comments into types, tests, or lint. Use for: before review. Do not use for: writing docs, which is write."
 ---
 
 # shipwright-comments
 
-何时用：送审之前，清掉叙述性注释、注释掉的废代码，以及用注释代替结构的回避。
-何时不用：给人读的文档用 shipwright-write。本 skill 不扩大功能范围。
+When to use: before review, to remove narrating comments, commented-out dead code, and evasions where a comment stands in for structure.
+When not to use: docs for people use shipwright-write. This skill does not widen feature scope.
 
 ## Procedure
 
-1. 范围用调用方给的文件或 diff。没有就用相对基线的当前 diff，含工作区。
-2. 派一个独立工作者，提示词用 [comment-sicko.md](references/comment-sicko.md) 全文，再附上范围。步骤和拒绝规则见 [procedure.md](references/procedure.md)。Codex 用 subagent 或云端代理，Claude Code 用 Agent 工具，OpenCode 用 task，子代理类型 general。没有子代理就自己按那份提示词另过一遍，并写明。
-3. 检查它的报告。拒绝它改产品逻辑、越界、删掉有例外保护的注释、写错的 MUST KILL。对含糊的 `IMPORTANT` 或 `do not remove`，先读 [shipwright-how](../shipwright-how/SKILL.md) 或 [shipwright-why](../shipwright-why/SKILL.md)。被驳回的报告点名原因重跑一次。
-4. 接受的小问题直接删死代码、去掉无用参数或改用真实 API。需要改形状时，让 shipwright-architect 只出草图，然后在范围内做最小的根因修改。原则 [fix-root-causes](../../references/principles/fix-root-causes.md) 和 [redesign-from-first-principles](../../references/principles/redesign-from-first-principles.md) 只指导意图，不授权扩大范围。见 [principles](../../references/principles/README.md)。
-5. 约束性注释（不要删、不要改措辞、改之前问某人）能改成类型、测试或 lint 时，先给出最便宜的方案并等待同意。未同意就删掉注释、把约束记为未落实，并写出范围外的草图。无人值守时，没有事先同意就不编码。
-6. 报告删除数量、恢复的注释、REVIEW 保留项、重跑、草图、已做的修改和仍开放的约束。
+1. Scope is the files or diff the caller gave. Without one, use the current diff against the baseline, including the working tree.
+2. Dispatch one independent worker with the full text of `references/comment-sicko.md` as its prompt, plus the scope. Steps and rejection rules are in `references/procedure.md`. Codex uses a subagent or cloud agent, Claude Code uses the Agent tool, OpenCode uses task with subagent type general. Without subagents, do a separate pass yourself with that prompt and say so.
+3. Check its report. Reject it when it changes product logic, goes out of scope, deletes comments that guard an exception, or writes a wrong MUST KILL. For a vague `IMPORTANT` or `do not remove`, read **shipwright-how** or **shipwright-why** first. Rerun a rejected report once, naming the reason.
+4. For accepted small issues, delete dead code, remove unused parameters, or switch to the real API directly. When the shape must change, have shipwright-architect produce only a sketch, then make the smallest root-cause change within scope. Principles fix-root-causes (`../../references/principles/fix-root-causes.md`) and redesign-from-first-principles (`../../references/principles/redesign-from-first-principles.md`) only guide intent; they do not authorize widening scope. See principles (`../../references/principles/README.md`).
+5. When a constraint comment can become a type, test, or lint, propose the cheapest option within the existing grant. Keep a valid constraint until its replacement is authorized, implemented, and verified. If the replacement is declined or remains unverified, retain the comment and report the gap. Delete a stale or redundant comment only with evidence. Uncertain constraints remain pending investigation; unattended work does not invent agreement. Example: a declined lint replacement leaves the verified constraint comment in place.
+6. Report the number of deletions, restored comments, REVIEW keep items, reruns, sketches, changes made, and constraints still open.
 
 ## Stop
 
-注释清理完就停。不在这里做功能审查，也不开 PR。
+Stop once comments are cleaned. No feature review here, and no PR.

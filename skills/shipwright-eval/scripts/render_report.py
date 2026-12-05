@@ -79,7 +79,7 @@ def render_plan(report: dict) -> str:
             f"- **Claim**: {report.get('claim', '')}",
             f"- **Verdict**: {report.get('verdict', '')}",
             "",
-            "判定只对这次题库、这次模型和这次运行有效。日常 Run record 的趋势指标不引用这里的节省数字。",
+            "The verdict holds only for this question bank, this model, and this run. Everyday Run record trend metrics do not cite the savings here.",
             "",
         ]
     )

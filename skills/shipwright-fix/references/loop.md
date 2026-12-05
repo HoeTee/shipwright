@@ -1,64 +1,70 @@
-计数和上限只定义在 [shipwright-fix](../SKILL.md)。本文件不另写数字，也不另定从哪一次起算。开 PR 前的执行和修改是 Pre-PR iterations，不是 AI 审查。CI 重跑、网络重试、同一版本的重复事件和人工评论都不加一。
+The count and cap are defined only in shipwright-fix (`../SKILL.md`). This file writes no numbers and does not define where counting starts. Runs and edits before the PR opens are Pre-PR iterations, not AI reviews. CI reruns, network retries, duplicate events on the same version, and human comments do not add one.
 
 ## AI phase
 
-AI 阶段连续完成审查 → 修复 → 验证 → 复审，无需逐条或逐轮请求人工批准。主 Agent 核实并修复本次范围内的问题；独立审查角色只读固定版本，修复后再审新版本。必需检查通过且阻断项清除后，才请求人工最终检查。
+The AI phase runs review → fix → verify → re-review continuously, without asking for human approval per item or per round. The main agent verifies and fixes problems within this scope; the independent reviewer role reads only the pinned version, and after a fix reviews the new version. Ask for the human final check only after required checks pass and blockers are cleared.
 
-修复前核对工作树、任务分支及内容是否对应固定的受审版本。审 PR 时，若当前 HEAD、分支或额外改动不匹配，从已固定的 PR head 准备隔离工作树或候选副本，不直接在另一分支返修，也不切换、重置或覆盖用户原工作区。本地未提交候选先记录纳入范围的暂存、未暂存及新文件快照，只修改本次范围，保留无关改动。候选已变化时重新核对版本与差异；修复后的验证和复审绑定新候选。
+Before fixing, check that the working tree, task branch, and content match the pinned version under review. When reviewing a PR and the current HEAD, branch, or extra changes do not match, prepare an isolated worktree or candidate copy from the pinned PR head; do not rework directly on another branch, and do not switch, reset, or overwrite the user's original workspace. For an uncommitted local candidate, first record a snapshot of the in-scope staged, unstaged, and new files, change only this scope, and keep unrelated changes. When the candidate has changed, recheck version and diff; post-fix verification and re-review bind to the new candidate.
 
-无法依据现有契约决定的需求取舍、超出任务的修改或缺少操作权限，单列具体问题，不自行扩大范围。提交、推送、平台评论和合并仍须有相应授权；默认本地修复不等于允许这些操作。缺少远端写入授权时，交付本地修复与证据并标明远端状态，不把旧 PR 的检查当作新版本证据。
+Requirement trade-offs that the existing contract cannot decide, changes beyond the task, or missing operating permission are listed as specific questions; do not widen scope. Reuse current task/session grants for commits, pushes, PRs and platform comments; do not ask again for the same authorization. A local fix alone does not grant these operations. Merging and approving remain human-only. Without remote-write authorization, deliver the local fix and evidence; old PR checks do not verify the new candidate.
 
-正例：发现解析函数的边界错误后，主 Agent 修复根因、运行相关检查并交独立复审，通过后一次提交最终人审材料。
-正例：当前工作区在分支 B 且有用户未提交内容，待审对象是 PR A；从 A 的固定 head 准备隔离工作树返修，B 的原有内容保持原样。
-反例：每发现一处可确认缺陷就等待人批准修复，或一边独立审查一边修改同一受审快照。
+Good: after finding a boundary error in a parsing function, the main agent fixes the root cause, runs the related checks, hands it to independent re-review, and once it passes submits the final human-review material in one go.
+Good: the current workspace is on branch B with the user's uncommitted content, and the review target is PR A; prepare an isolated worktree from A's pinned head for the rework, and leave B's content as it was.
+Bad: waiting for a human to approve each fix as soon as one confirmable defect is found, or editing the same snapshot under review while it is being independently reviewed.
 
 ## Before the PR
 
-明确复现、已确认或待确认根因、预期、范围、影响和验收。执行 shipwright-test，保持变更聚焦。使用环境允许的独立审查入口检查变更及相关调用链，处理有证据的问题。已有项目的修改前后提交约定继续遵守。
+State the repro, the confirmed or to-be-confirmed root cause, the expectation, scope, impact, and acceptance. Run shipwright-test and keep the change focused. Use the independent review entry the environment allows to check the change and the related call chain, and handle problems that have evidence. Keep following the project's existing before/after commit conventions.
 
-本次范围内返修按 [最小完整返修](#最小完整返修) 核对共享根因、相关入口及必需验证。
+Rework within this scope checks the shared root cause, related entry points, and required verification per the minimal complete fix section.
 
-只读或仅提方案的任务不创建修改。新增业务方向或架构取舍先交用户判断，必要问题在此解决，不等最终人工关口。
+Read-only or proposal-only tasks create no changes. New business direction or architecture trade-offs go to the user first; necessary questions are settled here, not at the final human gate.
 
 ## Minimal complete fix
 
-完整流程中的本地修复，或另行获准的返修，使用本节；明确只读时只给建议。先查共享根因及相关调用方，再选择能完整解决问题的最小修改。
+Use this section for local fixes in the full flow, or rework approved separately; when explicitly read-only, only give suggestions. First check the shared root cause and related callers, then choose the smallest change that solves the problem completely.
 
-- 优先复用仓库已有实现；其次考虑标准库或平台能力、已有依赖。遵守现有组件与接口约定，不为几行代码引入新依赖。
-- 核对本次影响的调用方、测试、夹具、配置、导出及资源入口，一次补齐相关修改。无实际需要时不增加抽象、包装、选项或未来扩展。
-- 移动、合并或删除代码时保留必要的校验、错误处理、安全和可访问性要求。差异更短不能成为漏修或降低验证的理由。
-- 对新增或变更的风险逻辑，补能观察行为错误的针对性检查，并执行项目既定必需验证。一个小测试不是既有检查的上限；低影响文字不机械加单元测试。
-- 如确需保留局限，记录具体限制及重新检查条件。注释不等于获得安全或数据约束的豁免。
+- Prefer reusing existing repo implementations; next consider the standard library or platform capabilities and existing dependencies. Follow existing component and interface conventions; do not add a new dependency for a few lines of code.
+- Check the callers, tests, fixtures, config, exports, and resource entries this change affects, and complete the related changes in one go. Do not add abstractions, wrappers, options, or future extension points without real need.
+- When moving, merging, or deleting code, keep the necessary validation, error handling, security, and accessibility requirements. A shorter diff is no excuse for a missed fix or weaker verification.
+- For new or changed risky logic, add targeted checks that can observe wrong behavior, and run the project's established required verification. One small test is not the ceiling of existing checks; low-impact wording does not get a unit test mechanically.
+- When a limitation really must stay, record the specific limit and the condition for rechecking it. A comment is not an exemption from security or data constraints.
 
-正例：错误源于共享解析函数，修复该函数并核对调用方及相关检查。
-反例：分别在多个调用方加补丁而遗漏共享根因，或为减小 diff 删除错误处理和失败断言。
+Good: the error comes from a shared parsing function; fix that function and check the callers and related checks.
+Bad: patching several callers separately while missing the shared root cause, or deleting error handling and failure assertions to shrink the diff.
 
 ## AI review requirements
 
-首次执行审查或复审时按需读取 [adversarial review](../../shipwright-review/references/adversarial.md)。共享接口、状态、配置或产物消费发生变化时，结合 shipwright-impact 检查 diff 外的实际消费者。方法的结果回到本节的意见处理与轮次规则，不另建返修循环。
+On the first review or re-review, read adversarial review (`../../shipwright-review/references/adversarial.md`) as needed. When shared interfaces, state, config, or artifact consumption change, use shipwright-impact to check the actual consumers outside the diff. The method's results return to this section's comment handling and round rules; do not build a separate rework loop.
 
-首次读完整 diff，并核对 PR 意图、相关契约、调用关系、正常及失败路径。读取项目约定和 REVIEW.md，按变更风险选择深度；有实际敏感边界时补专项安全审查。
+The first time, read the full diff and check the PR intent, related contracts, call relations, and normal and failure paths. Read project conventions and REVIEW.md and choose depth by change risk; when there is a real sensitive boundary, add a dedicated security review.
 
-每项发现按 [severity](../../shipwright-signoff/references/packet.md) 报告 P0/P1/P2、是否阻断、文件/行号/commit、触发条件、实际后果、依据与建议验证、处理状态。先汇总各级未解决数量，再按级别排序，已处理项另列。区分新增问题、受改动激活的旧问题、无关存量问题、待验证疑点和误报。没有需修复项时直说，不为凑数量制造评论。
+Report each finding per severity (`../../shipwright-signoff/references/packet.md`): P0/P1/P2, blocking or not, file/line/commit, trigger condition, actual consequence, basis and suggested verification, handling status. First summarize the unresolved count per level, then sort by level, with handled items listed separately. Distinguish new problems, old problems activated by the change, unrelated existing problems, doubts to verify, and false positives. When nothing needs fixing, say so directly; do not manufacture comments to fill a quota.
 
-作者先核实意见，再修复或附依据处理误报。风格交给已有工具，避免无价值改写。同类缺陷检查本次影响范围内的其他实例，复用原线程；无新证据不重复报告已处理事项。
+The author verifies comments first, then fixes them or handles false positives with grounds. Style goes to existing tools; avoid worthless rewrites. For a class of defect, check other instances within this change's impact scope and reuse the original thread; without new evidence, do not re-report handled items.
 
-复审围绕新增 diff、原发现是否解决和关联影响，保留必要上下文。范围或核心方案变化时重新评估完整影响，不因“只看 diff”漏掉调用方。
+Re-review centers on the new diff, whether the original findings are resolved, and related impact, keeping the necessary context. When scope or the core approach changes, re-assess the full impact; do not miss callers because of "only look at the diff".
 
 ## Automatic round cap
 
-计数和上限只在 [shipwright-fix](../SKILL.md)。开 PR 前的执行和修改记入 Pre-PR iterations，不算 AI 审查。开 PR 之后每次 AI 审查加一，不清零。换方法、恢复会话、重开同一任务的 PR，都不重置。
+The count and cap live only in shipwright-fix (`../SKILL.md`). Runs and edits before the PR opens are recorded in Pre-PR iterations, not AI reviews. After the PR opens, each AI review adds one and never resets. Switching method, resuming a session, or reopening a PR for the same task does not reset it.
 
-正例：开 PR 前改过两次，Pre-PR iterations 是 2，AI reviews since PR 从 0 起算。反例：把开 PR 前的次数算进 AI 审查，或用开 PR、换方法、重开 PR 把计数清零。
+Good: two edits before the PR opened, Pre-PR iterations is 2, AI reviews since PR starts from 0. Bad: counting pre-PR rounds as AI reviews, or zeroing the count by opening a PR, switching method, or reopening a PR.
 
-无阻断项就结束循环，不必凑满。到上限仍有阻断项，就停止自动返修，做一次有界复盘：为何没收敛，已试过什么，替代做法、影响和验证计划。必要时建议收缩或重做，不默认推翻整个项目。然后交付未解决项、证据、复盘结论和明确推荐。复盘本身不计新的审查，也不授权再审一次。额外执行要有新的计划和明确授权，原计数保留。
+With no blockers the loop ends; there is no need to use up the cap. Cap reached with blockers left: stop automatic rework and do one bounded retrospective: why it did not converge, what was tried, alternative approaches, impact, and a verification plan. When needed, suggest shrinking or redoing; do not default to overturning the whole project. Then deliver the unresolved items, evidence, the retrospective's conclusion, and a clear recommendation. The retrospective itself is not a new review and does not authorize another review. Extra execution needs a new plan and an explicit grant; the original count is kept.
 
-这是失败后的方案决策，和技术通过后的最终人工审核分开。正例：发现多次遗漏迁移入口，先核对全部消费方并给出验证方案，再就超出上限的尝试请求决定。反例：同一做法再补一行就称为换方向，或把同意继续修复当作批准最终合并。
+Deliver the retrospective with shipwright-recap (`../../shipwright-recap/SKILL.md`). Return links to both the HTML and the issue's statechart in the same reply. The chart identifies the expected and observed outcomes at the condition that still blocks the reviewed candidate. Label events and guards using the reproduction, test output, or code, and mark any transition that remains unverified.
 
-不能自动关闭 PR、放行、拆出相同任务重置计数或无限加补丁。需求冲突、重大取舍或超出授权立刻交给用户，不必等到上限。口头改这次的上限是唯一的临时覆盖，由 shipwright-fix 的脚本写进分母。不要把数字写进 `AGENTS.md`。
+1. Reuse the formal `chart.mmd` when it describes the blocker on the reviewed candidate. If an aligned TLA+ model exists and the chart needs regenerating, follow the statechart CLI instructions (`../../shipwright-prove-create/references/statechart.md`). From the plugin root, run `skills/shipwright-prove-create/scripts/statechart/statechart SPEC.tla --config SPEC.cfg --out DIR`. Pass a new or empty output directory and use its `chart.mmd` if generated.
+2. If there is no applicable formal chart, write `issue-statechart.mmd` as Mermaid `stateDiagram-v2` using the available evidence. Label it as a diagram of the observed behavior and cite the evidence in the HTML.
+3. Keep the Mermaid source alongside the report. Render it to SVG with `pele@1.9.0` using the rendering instructions (`../../shipwright-prove-create/references/render.md`), then link to the SVG in the final reply. If rendering fails, link to the Mermaid source and give the render error.
+
+This is the approach decision after failure, separate from the final human review after technical success. Good: having missed migration entry points several times, first check all consumers and give a verification plan, then ask for a decision on attempts beyond the cap. Bad: calling one more line on the same approach a change of direction, or treating agreement to keep fixing as approval of the final merge.
+
+Do not automatically close the PR, let it through, split out an identical task to reset the count, or keep adding patches forever. Requirement conflicts, major trade-offs, or anything beyond the grant go to the user at once; do not wait for the cap. In watch, that means a PR comment that says what conflicts and the `needs-human` label. A verbal change to this run's cap is the only temporary override, and shipwright-fix's script writes it into the denominator. Do not write the number into `AGENTS.md`.
 
 ## Repeated fixes on one premise
 
-两个或更多修复基于同一前提，且仍未通过同一检查时，在下一次修改前写明并直接验证这个前提。用能区分前提真假的观测定位原因；前提被否定就调整根因判断，前提成立则继续追查未解决原因。记录尝试、观测及结论，不凭再次加大参数继续修补。
+When two or more fixes rest on the same premise and still fail the same check, write the premise down and verify it directly before the next change. Locate the cause with an observation that can tell whether the premise is true; if the premise is refuted, revise the root-cause judgment; if it holds, keep chasing the unresolved cause. Record attempts, observations, and conclusions; do not keep patching by turning parameters up again.
 
-例如，两次增加超时时间仍未得到结果，先核对任务是否真正启动、由谁消费、卡在哪一步。检查前提不增加审查额度。已经到上限就只做有界复盘并报告，不能借调查再开一轮返修。
+For example, after raising a timeout twice with still no result, first check whether the task actually started, who consumes it, and which step it is stuck on. Checking the premise does not add review allowance. Once the cap is reached, only do the bounded retrospective and report; do not use investigation as cover for another rework round.

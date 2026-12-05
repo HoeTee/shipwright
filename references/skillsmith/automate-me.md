@@ -2,7 +2,7 @@
 
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them, for example `jay-mode` or `priya-mode`.
 
-This flow uses three pieces: the mining pass in step 1, [authoring](authoring.md), and shipwright-write for the prose. It sequences them. It does not replace them.
+This flow uses three pieces: the mining pass in step 1, authoring (`authoring.md`), and shipwright-write for the prose. It sequences them. It does not replace them.
 
 ## Flow
 
@@ -81,7 +81,7 @@ shipwright-flow shows the shape of a standing style. Read it for granularity. Do
 
 ### 4. Draft the skill
 
-Author it with [authoring](authoring.md). Placement:
+Author it with authoring (`authoring.md`). Placement:
 
 - Path: preserve an existing mode skill's category. For a new mode, use `<skills>/<handle>/<handle>-mode/SKILL.md` when the repo has an established personal category for that handle. Otherwise default to `<skills>/<handle>-mode/SKILL.md` in the project, or the user-level skill folder if the user prefers a personal skill. `<skills>` is the folder from step 0.
 - Handle: the user's first name or chosen identifier.
@@ -120,5 +120,5 @@ When the user wants proof that the skill changes results, that run is shipwright
 
 ## When not to use
 
-- The user wants a task-specific skill, not working conventions. Use [authoring](authoring.md) alone. No mining.
+- The user wants a task-specific skill, not working conventions. Use authoring (`authoring.md`) alone. No mining.
 - The user wants one narrow workflow, such as "how I write commit messages". That is a regular skill, not a mode skill.

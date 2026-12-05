@@ -1,5 +1,4 @@
 <!--
-Adapted from the pstack benchmark-checklist skill.
 The seven questions, the ballpark exception, and the report contract are
 kept in full. The host tooling map is replaced with a host-neutral note
 for Codex, Claude Code, and OpenCode.
@@ -11,7 +10,7 @@ Use this when you produce a performance number: a PR's before and after, a regre
 
 For a quick ballpark the user asked for, one run is enough. Still check questions 4 and 7, and say that it is one run. Skip the rest unless that run looks wrong. A choice between options is never a ballpark.
 
-Principle [explain-the-number](../../../references/principles/explain-the-number.md) is the shared frame: write the decision before you run, name why the number is not twice as good, and list what else the number could be measuring. This checklist is the procedure for a performance number. Eval numbers use the same questions inside shipwright-eval.
+Principle explain-the-number (`../../../references/principles/explain-the-number.md`) is the shared frame: write the decision before you run, name why the number is not twice as good, and list what else the number could be measuring. This checklist is the procedure for a performance number. Eval numbers use the same questions inside shipwright-eval.
 
 ## Before you run anything
 
@@ -38,8 +37,8 @@ Principle [explain-the-number](../../../references/principles/explain-the-number
 
 ## Other perf material
 
-- Vet the baseline in [Mantras](mantras.md) before a fix is planned from it, and every number after that.
-- Vet the [Hillclimb](hillclimb.md) harness before it is frozen. The frozen harness then prints error and work counts, so each keep-or-revert checks questions 4 and 7 for free.
+- Vet the baseline in Mantras (`mantras.md`) before a fix is planned from it, and every number after that.
+- Vet the Hillclimb (`hillclimb.md`) harness before it is frozen. The frozen harness then prints error and work counts, so each keep-or-revert checks questions 4 and 7 for free.
 
 ## Platforms
 

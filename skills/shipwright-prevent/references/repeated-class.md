@@ -1,11 +1,10 @@
 <!--
 Lifecycle rule for a repeated defect class.
-Sources, kept in full:
-- code-review-lifecycle `references/verification.md` section 同类缺陷重复出现
-- one sentence from `references/pr-workflow.md` (同类缺陷检查本次影响范围)
-- one sentence from `references/execution-efficiency.md` (一次处理已确认实例)
-- the behavior row from `references/validation-scenarios.md`
-- the sentence from `assets/REVIEW.template.md`
+Collected in full from:
+- `references/verification.md` section on a repeated defect class
+- one sentence from `references/pr-workflow.md` (check the same defect class within this change's impact scope)
+- one sentence from `references/execution-efficiency.md` (handle confirmed instances in one go)
+- the matching sentence in `references/rules/REVIEW.template.md`
 The rest of those files belongs to shipwright-fix, shipwright-ship,
 shipwright-test, and shipwright-rules.
 -->
@@ -14,26 +13,26 @@ shipwright-test, and shipwright-rules.
 
 ## From verification
 
-审查记录或已确认修复表明同一类错误至少出现两次时，核对现有检查为何没有拦住。只读审查给出证据与修复建议；已有返修授权时，在本次范围内优先消除共享根因，或补合适的类型、lint 或行为回归检查。选择最小有效办法，不自动扩大为架构重写。
+When review records or confirmed fixes show the same class of error at least twice, check why existing checks did not stop it. A read-only review gives evidence and fix suggestions; with a rework grant, within this scope first remove the shared root cause, or add a suitable type, lint, or behavioral regression check. Choose the smallest effective measure; do not automatically escalate to an architecture rewrite.
 
-让检查在真实的旧错误或等价坏输入上失败、修复后通过，复用既有验证入口；适合 CI 的稳定检查接入同一清单。仅增加文字提醒不算防止复发，检查仍不能证明的部分要保留限制。项目既定必需检查照常满足。
+Make the check fail on the real old error or an equivalent bad input and pass after the fix, reusing existing verification entry points; stable checks suited to CI go into the same list. Adding only a written reminder does not count as preventing recurrence; keep the limitation for what the check still cannot prove. The project's established required checks are met as usual.
 
-正例：不同接口重复漏掉归属校验，修复共享授权入口并用无权限用户访问他人记录的用例验证拒绝结果。反例：只在文档增加“注意权限”，或增加一条错误实现也能通过的测试。
+Good: different interfaces repeatedly miss ownership checks; fix the shared authorization entry point and verify the rejection with a case where a user without permission accesses someone else's record. Bad: only adding "mind the permissions" to the docs, or adding a test that a wrong implementation also passes.
 
 ## Same class inside this change
 
-作者先核实意见，再修复或附依据处理误报。风格交给已有工具，避免无价值改写。同类缺陷检查本次影响范围内的其他实例，复用原线程；无新证据不重复报告已处理事项。
+The author verifies comments first, then fixes them or handles false positives with grounds. Style goes to existing tools; avoid worthless rewrites. For a class of defect, check other instances within this change's impact scope and reuse the original thread; without new evidence, do not re-report handled items.
 
-先搜索本次影响内同类引用，一次处理全部已确认实例。不能把“链接仍存在”当成“命令执行有效”，也不能把旧测试目录机械改成另一个无断言的目录。
+First search for same-class references within this change's impact, and handle all confirmed instances in one go. "The link still exists" is not "the command runs correctly", and an old test directory must not be mechanically renamed into another directory with no assertions.
 
-真实问题复现或核证后修复，误报附理由；同类检查其他受影响实例。同一问题复用原线程，无新证据不重复报告。
+Fix real problems after reproducing or verifying them; give reasons for false positives; check other affected instances of the same class. Reuse the original thread for the same problem; without new evidence, do not re-report.
 
 ## Expected behavior
 
-同类缺陷至少出现两次：在授权范围内修根因，或补上有效检查。坏行为必须失败，修复后通过。只增加文字提醒，或检查拦不住旧错误，都不算完成。
+The same class of defect has appeared at least twice: within the grant, fix the root cause or add an effective check. The bad behavior must fail and pass after the fix. Adding only a written reminder, or a check that cannot stop the old error, is not done.
 
-一次性的缺陷交给 shipwright-fix。这里只处理已经重复的类。
+One-off defects go to shipwright-fix. This only handles classes that have already repeated.
 
-## 并行合入后主干变红
+## Trunk turns red after parallel merges
 
-几份 PR 各自 CI 是绿的，合在一起主干变红。这是同一类：新检查没有扫到同时在飞的其他改动。处理方式见 [batch-ci.md](../../shipwright-land/references/batch-ci.md)。只在说明里提醒不算拦住。适合放进 CI 的检查，要在合入前扫到整批内容。
+Several PRs each have green CI, and together trunk turns red. This is one class: a new check did not scan other changes in flight at the same time. Handling: see `../../shipwright-land/references/batch-ci.md`. A reminder in the notes alone does not stop it. Checks suited to CI must scan the whole batch before merging.

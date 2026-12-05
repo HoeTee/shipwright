@@ -1,40 +1,44 @@
 ---
 name: shipwright-trail
-description: "决策日志 TSV，交付前换一个模型复查。用于：长任务或无人值守。不要用于：短任务不用。"
+description: "Decision log TSV, rechecked by a different model before handoff. Use for: long or unattended tasks. Do not use for: short tasks."
 ---
 
 # shipwright-trail
 
 ## When to use
 
-何时用：长任务或无人值守，需要一份以后能核对的决策日志。
+When to use: long or unattended tasks that need a decision log you can check later.
 
-何时不用：短任务。不要为了几步操作另起一份日志。
+When not to use: short tasks. Do not start a separate log for a few steps.
 
 ## Log
 
-只保留一份 TSV。一行一个决定。单元格单行。evidence 列是指针，不是一段话。表头在 [decision-log-template.tsv](../../references/trail/decision-log-template.tsv)。列是 `ts`、`phase`、`decision`、`why`、`evidence`、`result`。
+Keep only one TSV. One decision per row. Cells are single-line. The evidence column is a pointer, not a paragraph. The header is in `../../references/trail/decision-log-template.tsv`. Columns are `ts`, `phase`, `decision`, `why`, `evidence`, `result`.
 
-用仓库里的脚本追加，它会写时间、补表头，并挡掉会被表格软件当成公式的开头：
+Append with the repo's script; it writes the time, adds the header, and blocks leading characters that spreadsheet software would treat as formulas:
 
 ```sh
 references/trail/log.sh <logfile> <phase> <decision> <why> <evidence> <result>
 ```
 
-路径相对 shipwright 仓库根目录。只记分叉、做完并验证的一步、转向或回退、阻塞、修好的门禁。循环一轮一行。显而易见的动作不记。
+The path is relative to the shipwright repo root. Record only forks, a step done and verified, turns or rollbacks, blocks, and gates fixed. One row per loop round. Obvious actions are not recorded.
 
-默认不提交。放在工作目录的 `decisions.tsv`，多件事并行时放 `.audit/<task-slug>.tsv`，并排除出 git。只有审阅者必须靠这份日志才能信任结果时才提交。截图不进 git，evidence 列指向 [Evidence](../../references/evidence.md) 里的路径或 PR 附件。
+Not committed by default. Put it at `decisions.tsv` in the working directory; with several things in parallel, at `.audit/<task-slug>.tsv`, excluded from git. Commit it only when reviewers must rely on this log to trust the result. Screenshots do not go into git; the evidence column points to paths per Evidence (`../../references/evidence.md`) or PR attachments.
 
-只追加。写错了就新加一行取代它，不改旧行。
+Append only. When a row is wrong, add a new row superseding it; do not edit old rows.
 
-一次对话是一轮。接手续做或新开会话是新的一轮。接到已有日志时，第一行的 phase 是 `start`，写明前面哪些时间范围不是本轮写的。`start` 不用于别的意思。
+One conversation is one round. Picking up to continue or opening a new session is a new round. When taking over an existing log, the first row's phase is `start`, stating which earlier time ranges were not written by this round. `start` is not used for anything else.
 
-格式、例子和会话目录在 [Decision log](../../references/trail/decision-log.md)。
+Format, examples, and session directories are in Decision log (`../../references/trail/decision-log.md`).
 
 ## Before handoff
 
-交回前对照本轮会话记录核对日志。只读本工作区的会话目录，不跨项目去翻。每一行对得上真实决定，证据打得开，而且确实证明那一行所说的。漏记的分叉补上一行。核对只追加，不删行。
+Before handing back, check the log against this round's session record. Read only this workspace's session directory; do not dig across projects. Every row matches a real decision, its evidence opens, and it actually proves what that row says. Add a row for any missed fork. Checking only appends; it does not delete rows.
 
-然后换一个不同模型家族的 worker 读日志和会话记录，标出证据弱、验证被跳过、事后看有风险的选择，以及扫一眼会漏掉的缺口。回复末尾用 Attention 一节：第一行是 `reviewed by <model>`，然后每条指向具体行。没有问题就写 No flags。模型名不能省。
+Then have a worker from a different model family read the log and the session record, and flag choices with weak evidence, skipped verification, or that look risky in hindsight, plus gaps a quick glance would miss. End the reply with an Attention section: the first line is `reviewed by <model>`, then each item points to a specific row. With no problems write No flags. The model name cannot be omitted.
 
-其他 skill 要决策日志时引用本 skill，不要另造列。
+Other skills needing a decision log reference this skill; do not invent other columns.
+
+## Resume checkpoint
+
+For a pause, handoff, or long-task milestone that needs a durable checkpoint, use the task-specific location and atomic update in `../../references/project-work.md`. Include the v1 brief, current state and pointers. A checkpoint can refer to this TSV. A short task can carry the brief in the conversation.

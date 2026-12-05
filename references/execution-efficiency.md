@@ -1,57 +1,67 @@
-# 执行效率、证据复用与结构迁移
+# Execution efficiency, evidence reuse, and structural migration
 
-审查多批修改、重命名或迁移目录，或出现反复验证与耗时异常时读取。减少的是重复准备、漏检返工和重复解释，不能削弱已确定的检查与验收。
+Read when reviewing several batches of changes, renaming or migrating directories, or when repeated verification or unusual time costs appear. What is reduced is repeated setup, rework from missed checks, and repeated explanation; established checks and acceptance cannot be weakened.
 
-## 从当前阶段继续
+## Continue from the current stage
 
-复用任务的仓库、平台入口、工具能力、授权范围、已读指令与下一动作。只有版本、指令或能力变化时补读相关部分；跨上下文恢复先读简短状态与必要证据，复用仍适用的审查上下文。
+Reuse the task's repo, platform entry points, tool capabilities, grant scope, instructions already read, and the next action. Reread relevant parts only when the version, instructions, or capabilities changed; when resuming across contexts, first read the short state and needed evidence, and reuse review context that still applies.
 
-连接器已满足操作时，不探测或安装另一个 CLI。调用前按当前工具描述核对参数；缺少某一能力时只补该能力。文件检索限定目录/类型，长日志先提取摘要、失败位置和计数，不向上下文倾倒完整日志、依赖目录或秘密。
+Keep the current task brief with its effective user amendments, matched method, scope, candidate, completion conditions, and existing check commands. A new phase does not require loading every skill again. At handoff, pass that brief and reachable, version-bound pointers to the relevant material. Transfer required uncommitted inputs too. Fix unavailable pointers rather than asking the receiver to infer missing requirements.
 
-正例：已有连接器能读取 PR 和 CI，就复用它；缺少 push 事件查询时只补相应只读入口。
-反例：每次恢复都重读全部参考、枚举全部工具或重新检查所有平台 CLI。
+When a connector already covers the operation, do not probe or install another CLI. Before calling, check parameters against the current tool description; when one capability is missing, add only that capability. Limit file searches by directory/type; for long logs, first extract a summary, failure locations, and counts; do not dump full logs, dependency directories, or secrets into context.
 
-## 结构迁移先核清执行入口
+Good: an existing connector can read the PR and CI, so reuse it; when push-event queries are missing, add only the matching read-only entry point.
+Bad: rereading all references, enumerating all tools, or rechecking every platform CLI on every resume.
 
-目录、模块、资源或测试发现路径变化时，建立简短的旧位置 → 新位置 → 消费方 → 验证入口映射，区分迁移、保留与薄兼容入口。核对当前 Git 跟踪材料，历史档案保留原始时间与含义。
+## Execute once through the trusted entry point
 
-| 入口类别 | 必查事项 | 对应验证 |
+Reuse the project's runnable native checks. Create a project verification skill only when the needed operation has no repeatable entry point. With lifecycle enforcement active, use `check --task TASK --spec -` for the first execution, supplying the actual argv, assertions, inputs, and verifiers. Use its returned check id for a necessary rerun. Do not run natively first and repeat unchanged work only to register it. Host output cannot be retrospectively promoted into canonical proof.
+
+The result gives the outcome, necessary diagnostics, evidence references, asset facts, and `maintenance.view_ref`. Read a full log when its conclusion or coverage needs investigation. Compact output must retain failures and unknown results. Submit asset decisions against that view with `complete --session SESSION --task TASK --review -` after the final relevant edits and checks. The program derives machine fields and runtime evidence. Reference its returned records and output files directly. Use a separate capture only for interface or external artifacts the runner did not collect. Do not copy internal snapshots or construct runtime paths. The contract and JSON examples are in `./verification-lifecycle.md`.
+
+Evidence reuse requires equivalent source and test inputs, verifier, command, task generation, and declared environment. A changed dependency, toolchain, PATH, configuration, or uncertain environment needs the affected checks again. Reviewers independently inspect the actual diff, assertions, and coverage while reusing valid execution evidence. New risk still requires new experiments.
+
+## Check execution entry points before structural migration
+
+When directories, modules, resources, or test discovery paths change, build a short old location → new location → consumers → verification entry point map, separating what is migrated, kept, and thin compatibility entry points. Check the material currently tracked by Git; historical archives keep their original times and meanings.
+
+| Entry category | Must check | Matching verification |
 |---|---|---|
-| 源码依赖 | import、动态模块名、相对资源根 | 实际安装/加载、相关调用方 |
-| 命令与进程 | CLI、后台任务、子进程、管理与验收脚本 | 原样命令；必要时从仓库外目录运行 |
-| 测试与 CI | 发现目录、注册列表、CI 路径 | 确认实际执行数量非零；不能只看退出码 |
-| 构建与交付 | 包发现、模块清单、资源复制、保护/打包选择 | 最终产物中实际内容与启动消费 |
-| 部署与配置 | 宿主路径、容器路径、配置消费方 | 脱敏夹具解析；必要的真实运行验证 |
-| 当前文档 | 链接、代码块、表格里的命令和前置条件 | 链接存在与命令可运行分别检查 |
+| Source dependencies | imports, dynamic module names, relative resource roots | Actual install/load, related callers |
+| Commands and processes | CLI, background jobs, subprocesses, management and acceptance scripts | The commands as written; run from outside the repo when needed |
+| Tests and CI | Discovery directories, registration lists, CI paths | Confirm the actual executed count is non-zero; the exit code alone is not enough |
+| Build and delivery | Package discovery, module lists, resource copying, protect/package choices | The actual content of the final artifact and startup consumption |
+| Deployment and config | Host paths, container paths, config consumers | Redacted fixture parsing; needed real-run verification |
+| Current docs | Commands and prerequisites in links, code blocks, and tables | Check link existence and command runnability separately |
 
-先搜索本次影响内同类引用，一次处理全部已确认实例。不能把“链接仍存在”当成“命令执行有效”，也不能把旧测试目录机械改成另一个无断言的目录。
+First search for references of the same class within this impact, and handle all confirmed instances at once. Do not treat "the link still exists" as "the command runs"; do not mechanically change an old test directory into another directory with no assertions.
 
-正例：测试搬到组件目录后，同时修正发现器、CI 和 README 命令，运行文档中的命令并记录数量。
-反例：第一轮改源码 import，第二轮才发现构建清单，第三轮又发现 README 运行零项；每轮仅修被点名的一行。
+Good: after tests move into the component directory, fix the discoverer, CI, and README commands together, run the commands in the docs, and record the counts.
+Bad: round one fixes source imports, round two only then finds the build list, round three finds the README runs zero items; each round fixes only the one line that was pointed out.
 
-## 先说明哪些证据失效
+## First state which evidence is invalidated
 
-每次返修先列出：改了什么 → 哪些检查输入改变 → 必须重跑什么 → 哪些原证据仍成立。依据实际调用/输入关系判断，不单靠文件后缀或改动行数。
+Every fix round first lists: what changed → which check inputs changed → what must be rerun → which original evidence still holds. Judge by actual call/input relations, not just file extensions or lines changed.
 
-| 实际变化 | 优先补验证 | 可复用条件 |
+| Actual change | Verification to add first | Reuse condition |
 |---|---|---|
-| 解释文字或文档命令 | 链接、原样命令、声明的前置条件 | 产品/构建输入未变，可复用已有运行证明 |
-| 生产逻辑、状态或协议 | 相关正常/失败/并发用例，再按项目规则跑回归 | 未受影响的独立组件证据仍可保留 |
-| 构建、部署或资源输入 | 产物内容、配置消费和受影响启动链路 | 不能只因业务源码未变就沿用旧产物 |
-| 仅增加合并提交且树相同 | 核对组合、目标基线及必需合并检查 | 不重建相同镜像；平台要求的 CI 仍必须满足 |
+| Explanatory text or doc commands | Links, the commands as written, the stated prerequisites | Product/build inputs unchanged; existing run proofs can be reused |
+| Production logic, state, or protocol | Related normal/failure/concurrency cases, then regression per project rules | Evidence for unaffected independent components can be kept |
+| Build, deployment, or resource inputs | Artifact content, config consumption, and affected startup chains | Old artifacts cannot be kept just because business source did not change |
+| Only a merge commit added, with the same tree | Check the combination, target baseline, and required merge checks | Do not rebuild an identical image; platform-required CI must still be met |
 
-项目既定本地与 CI 检查照常执行。独立审查者可核对作者的确切版本证据，另运行关键针对性探针；无新风险时不为证明独立而复制完整回归。失败先定位，保留原结果；偶发用例可单独复查，但不能覆盖失败记录或宣称未跑的全量通过。
+The project's established local and CI checks run as usual. An independent reviewer may check the author's exact-version evidence and separately run key targeted probes; with no new risk, do not duplicate the full regression to prove independence. Locate failures first and keep the original results; a flaky case may be rechecked alone, but cannot overwrite the failure record or claim a full pass that was not run.
 
-正例：只修文档命令时，执行命令并核对新 CI，保留输入未变的已验证镜像。
-反例：每个讨论回合都重建同一镜像、再跑全部测试，或因为本地通过就省略必需 CI。
+Good: when only a doc command is fixed, run the command and check the new CI, keeping the verified image whose inputs did not change.
+Bad: rebuilding the same image and rerunning all tests every discussion round, or skipping required CI because it passed locally.
 
-## 并行与耗时归因
+## Parallelism and attributing time
 
-本地必需检查按项目安排执行。CI 与独立 AI 审查通常并行；任一失败由 Agent 处理，两者对当前版本通过后才进入最终人审。不为等待 CI 完成而让无依赖的材料准备停下。
+Required local checks run as the project arranges. CI and independent AI review usually run in parallel; the agent handles any failure, and only after both pass on the current version does final human review begin. Do not stop independent material preparation to wait for CI.
 
-在阶段开始/结束或关键工具返回时记录时间、责任人、版本和结果链接。区分执行、排队、等待业务决定、解释问答和现场结果；这些类别可能重叠，不能把各运行时长相加成墙钟耗时。缺少细分计时就标明区间与不确定性，不推算未经测量的节省百分比。
+Record time, owner, version, and result links at stage start/end or when key tools return. Separate execution, queueing, waiting for business decisions, explanation Q&A, and on-site results; these categories can overlap, so run durations cannot be summed into wall-clock time. When fine-grained timing is missing, state the interval and the uncertainty; do not extrapolate unmeasured savings percentages.
 
-某步骤明显超出本项目已观察到的正常范围时，说明卡在代码、依赖、排队还是编排，继续可独立工作；不要无依据地保证固定分钟内完成，也不要把普通技术排障交给用户。
+When a step clearly exceeds the normal range observed for this project, say whether it is stuck on code, dependencies, queueing, or orchestration, and keep doing independent work; do not promise completion within a fixed number of minutes without basis, and do not hand ordinary technical troubleshooting to the user.
 
-正例：报告 CI 的创建至结束区间，同时说明多个 PR 的 CI 有重叠；单列用户决策与说明材料耗时。
-反例：声称总共三小时都在跑测试，或把流程说明不清导致的反复追问全部归为用户等待。
+Good: report CI's create-to-finish interval while noting that several PRs' CI overlapped; list time for user decisions and explanation material separately.
+Bad: claiming the whole three hours were spent running tests, or attributing all repeated follow-up questions caused by an unclear process to user waiting.

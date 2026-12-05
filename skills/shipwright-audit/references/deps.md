@@ -1,6 +1,6 @@
 # Dependencies and migrations
 
-Source: improve audit playbook, category 6, plus the migration-entry table from lifecycle `execution-efficiency.md`. The rest of that lifecycle file belongs to shipwright-fix and shipwright-ship. Domain checklists for bugs, security, performance, tests, and structure are those skills, not this file.
+This file holds the dependency pass, plus the migration-entry table from `../../../references/execution-efficiency.md`. The rest of that file belongs to shipwright-fix and shipwright-ship. Domain checklists for bugs, security, performance, tests, and structure are those skills, not this file.
 
 ## What to look for
 
@@ -31,4 +31,4 @@ Negative: the first pass fixes source imports, the second discovers the build ma
 
 ## Hand off
 
-A migration plan is shipwright-plan. The plan estimates the surface and splits the work into verifiable steps. Principle [migrate-callers-then-delete-legacy-api](../../../references/principles/migrate-callers-then-delete-legacy-api.md) is in the shared principles directory: move callers, then delete the old API. This file does not implement the move.
+A migration plan is shipwright-plan. The plan estimates the surface and splits the work into verifiable steps. Principle migrate-callers-then-delete-legacy-api (`../../../references/principles/migrate-callers-then-delete-legacy-api.md`) is in the shared principles directory: move callers, then delete the old API. This file does not implement the move.

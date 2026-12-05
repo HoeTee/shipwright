@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from mine_questions import inject_bug, test_strength
-from stats import decide, summarize
+from stats import decide, summarize, summarize_quality
 
 
 FIXTURE = """
@@ -48,10 +48,8 @@ def main() -> int:
     if strength["caught_rate"] != 1:
         print(f"selftest: injected bugs were not all caught: {strength}", file=sys.stderr)
         return 1
-    quality = summarize(
+    quality = summarize_quality(
         {"clamp": ([1, 1, 1, 1, 1], [1, 1, 1, 1, 1])},
-        lower_is_better=False,
-        seed=1,
     )
     hard = summarize(
         {"clamp": ([8, 9, 8, 8, 10], [16, 15, 17, 16, 16])},
@@ -66,8 +64,12 @@ def main() -> int:
         errors_checked=True,
         work_confirmed=True,
     )
-    if verdict != "improved":
-        print(f"selftest: expected improved, got {verdict}", file=sys.stderr)
+    if verdict != "inconclusive":
+        print(f"selftest: five identical scores do not prove noninferiority, got {verdict}", file=sys.stderr)
+        return 1
+    failed = summarize_quality({"clamp": ([0] * 5, [1] * 5)})
+    if failed["experiment"]["passes"] != 0 or failed["difference"] != -1:
+        print("selftest: binary failures were lost", file=sys.stderr)
         return 1
     missing = decide(
         quality=quality,

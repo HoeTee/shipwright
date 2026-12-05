@@ -17,7 +17,7 @@ Source text, with the host menu line rewritten:
 
 # Ponytail Help
 
-Source: [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT).
+Source: DietrichGebert/ponytail (`https://github.com/DietrichGebert/ponytail`) (MIT).
 
 Show this reference card, in the user's language. One-shot: change no mode and persist nothing.
 

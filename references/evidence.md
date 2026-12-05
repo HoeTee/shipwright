@@ -2,7 +2,7 @@
 
 shipwright-test owns this file. Other skills link here and do not restate it.
 
-The report and the progress page are HTML. Do not screenshot them. The product you changed (a page, a desktop window, a command's output) is run on the real surface, and that run leaves evidence. Raw files live in a temp directory until the task ends. Key screenshots and videos are uploaded as pull-request attachments. The links go in the plan's evidence appendix. Evidence never enters git history.
+Report the conclusion with direct evidence references. Use **shipwright-recap** when the user requests an HTML report or progress page, or a substantial visual review packet needs one. Check generated reports without screenshotting them. Run the changed product on its real surface and keep that run's evidence. Canonical records remain in the project evidence directory. Additional captures live in a temp directory until delivery. Keep raw evidence out of Git history. Secret values never enter evidence.
 
 ## Prove it on the real thing
 
@@ -18,7 +18,13 @@ Unverified work has unknown correctness. Indirect checks (file mtimes, output fr
 
 You skipped this when the only support is a proxy, when the screenshot is from another commit, or when a worker's summary is the whole proof.
 
-## Where raw files live
+## Canonical execution records
+
+For a tracked verification task, the runner stores records and stdout/stderr under `.shipwright/evidence/<task>/<snapshot-version>/`. Reference the paths returned by `check` directly. Those files already carry the command, result, candidate inputs, and verifier version. A separate copy or index is unnecessary for records the runner collected. The execution contract is in `./verification-lifecycle.md`.
+
+## Additional interface and external evidence
+
+For screenshots, response bodies, or other artifacts the runner did not collect, use this capture layout when a separate directory is needed.
 
 ```text
 /tmp/shipwright-<plan>/
@@ -41,7 +47,7 @@ You skipped this when the only support is a proxy, when the screenshot is from a
 
 `<slug>` is lowercase English words separated by hyphens. Kind is one of `before`, `after`, `variant-a`, `baseline`, `diff`, `lane01` through `lane10`, `review`.
 
-`index.md` has one line per file: the file, what it proves, the command or the action, and the time in UTC+8.
+When several additional captures need an index, `index.md` records each file, what it proves, the command or action, and the time in UTC+8. A single capture can carry those facts in the task's existing evidence reference.
 
 Pair a screenshot with a same-name `.aria.txt` snapshot. A terminal transcript is `.txt`. A response body, a log, or a database state is `.json`.
 
@@ -53,7 +59,7 @@ shipwright-ship uploads the key screenshots and videos to the pull-request descr
 
 shipwright-recap embeds the same frames in the HTML result, so the page still shows them after the temp directory is deleted. Embed the bytes. Do not depend on the temp path remaining.
 
-The plan's evidence appendix records the branch, the SHA, and each attachment link. It is a section of the plan, not a directory. With no pull request, copy the key frames to `.shipwright/evidence/<plan>/<commit7>/`, gitignore that directory, and write the local path in the appendix.
+The plan's evidence appendix records the branch, the candidate version, and each attachment or local evidence path. With no pull request, retain key captures in a gitignored evidence directory and reference them directly. Canonical runner records keep their original returned paths.
 
 GitHub stores attachments at `github.com/user-attachments/…`. They are not in the repository and not in git history. They remain after merge. A private repository's attachments follow the repository's permissions. Gitee and plain Git use that platform's attachment feature. When it has none, use the gitignored directory above.
 
@@ -78,7 +84,7 @@ A cloud session's `/tmp` disappears with the session. Upload and embed before th
 
 ## What counts
 
-- Shot on this commit, this run. A cached frame or a frame from an older head does not count. A new head needs new evidence, unless the patch-id rule says the patch is the same.
+- Record the candidate version and the inputs that actually ran. Reuse an earlier passing run only when the relevant inputs, verifier, command, task generation, and environment remain equivalent.
 - "Cannot tell" or "this is the wrong screen" is not a pass. Say so.
 - Prefer a script over an eyeball: an image diff, or a diff of old and new output.
 - A worker report with no evidence path or no SHA is sent back once. A second miss is a gap, not a pass.
@@ -88,7 +94,7 @@ A cloud session's `/tmp` disappears with the session. Upload and embed before th
 
 Each record names the candidate version and the version or artifact that actually ran, the environment, the sample id, the task id, the component that ran, the end state, and the business assertion. Also record the commit, the command, the dependencies, the input or fixture, the result, the artifact path, and the limit. A failure, a timeout, a run that did not start, and a pass are separate lines.
 
-An older artifact can be reused only when that run really passed, the inputs and the environment contract match, and the note says why they are equivalent and when the run happened. A new head still needs new evidence unless the patch-id rule says the patch is the same.
+An older artifact can be reused only when that run really passed, the required versions and environment contract match, and the note says why they are equivalent and when the run happened. Rerun the affected checks for changed inputs or unresolved coverage. Reviewers inspect the original record and output.
 
 ## Retention
 

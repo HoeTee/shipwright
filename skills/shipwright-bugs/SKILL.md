@@ -1,57 +1,57 @@
 ---
 name: shipwright-bugs
-description: "正确性和可靠性：每个阶段查什么、防什么。用于：任务带 bugs 标签。不要用于：流程问题找阶段 skill。"
+description: "Correctness and reliability: what to check and guard against at each stage. Use for: tasks tagged bugs. Do not use for: process questions, which go to the stage skills."
 ---
 
 # shipwright-bugs
 
-何时用：任务带 bugs 标签，或这一阶段要核对正确性、并发、重试和状态归属。
-何时不用：流程怎么推进找对应的阶段 skill。测得出来的慢找 shipwright-perf。权限、注入和密钥找 shipwright-security。
+When to use: the task is tagged bugs, or this stage must check correctness, concurrency, retries, and state ownership.
+When not to use: how the process moves forward belongs to the matching stage skill. Measurable slowness goes to shipwright-perf. Permissions, injection, and secrets go to shipwright-security.
 
-本 skill 只提供知识。它不路由，不改代码，不写计划，不出审查结论。
+This skill only supplies knowledge. It does not route, change code, write plans, or give review verdicts.
 
 ## Rules
 
-1. 每条发现都要有具体输入和错误结果，并指到 `file:line`。没有案例就不是发现。
-2. 先修共享根因，再核对调用方。症状处打补丁会把证据盖住（原则 [fix-root-causes](../../references/principles/fix-root-causes.md)）。
-3. 会重试的写操作，重复执行和中途崩溃都要收敛到同一终态（原则 [make-operations-idempotent](../../references/principles/make-operations-idempotent.md)）。
-4. 多个执行者可能写同一份状态时，先去掉共享写（原则 [separate-before-serializing-shared-state](../../references/principles/separate-before-serializing-shared-state.md)）。
-5. 两次修复共享同一个前提、又没通过同一道检查：先把前提写下来并直接验证（原则 [attack-the-premise](../../references/principles/attack-the-premise.md)）。
-6. 密钥只写位置和类型。界面证据的路径和遮挡规则在共享 [evidence.md](../../references/evidence.md)。
+1. Every finding needs a concrete input and a wrong result, pointing at `file:line`. No case, no finding.
+2. Fix the shared root cause first, then check the callers. Patching at the symptom covers up the evidence (principle fix-root-causes (`../../references/principles/fix-root-causes.md`)).
+3. Writes that can be retried must converge to the same end state on repeated runs and on a mid-way crash (principle make-operations-idempotent (`../../references/principles/make-operations-idempotent.md`)).
+4. When several actors may write the same state, remove the shared write first (principle separate-before-serializing-shared-state (`../../references/principles/separate-before-serializing-shared-state.md`)).
+5. Two fixes share one premise and both fail the same check: write the premise down and verify it directly (principle attack-the-premise (`../../references/principles/attack-the-premise.md`)).
+6. For secrets write only the location and type. Paths and masking rules for UI evidence are in the shared `../../references/evidence.md`.
 
-原则正文在共享目录，见 [principles](../../references/principles/README.md)。这里不复述。
+The principle texts live in the shared directory, see principles (`../../references/principles/README.md`). They are not repeated here.
 
 ## Stage checks
 
 ### Stage 0 — Understand
 
-追调用链和状态归属：数据从哪进、存在哪、从哪出，谁可以写。重启后才出现的失败，先看持久化状态（配置、缓存、锁、序列化结果）。
+Trace the call chain and state ownership: where data comes in, where it is stored, where it goes out, and who may write it. For failures that only appear after a restart, look at persisted state first (config, caches, locks, serialized results).
 
 ### Stage 1 — Discover
 
-全仓或指定范围按 [Correctness checks](references/correctness.md) 查。改动或仓库的行为按 [Bug and scale](references/bug-and-scale.md) 的 Bug 与 Scale 两条给具体案例。诊断在真实界面复现，这一阶段只读。
+For the whole repo or a given scope, check per Correctness checks (`references/correctness.md`). For the behavior of a change or repo, give concrete cases under the Bug and Scale items of Bug and scale (`references/bug-and-scale.md`). Diagnosis reproduces on the real interface; this stage is read-only.
 
 ### Stage 2 — Plan
 
-计划写明停止条件：哪条命令、哪种界面状态算修好。先定数据形状，让不该出现的状态写不出来。队列、webhook 和多步写入写清幂等三问。
+The plan states the stop condition: which command, which UI state counts as fixed. Fix the data shape first so states that must not occur cannot be written. For queues, webhooks, and multi-step writes, answer the three idempotency questions.
 
 ### Stage 3 — Build
 
-先改共享代码里的根因，再改被带坏的调用方。保留原有的错误处理和失败断言。用户能看到的缺陷，修复前后在同一界面、同一步骤留证。
+Fix the root cause in shared code first, then the callers it broke. Keep existing error handling and failure assertions. For defects users can see, leave evidence before and after the fix on the same interface, at the same step.
 
 ### Stage 4 — Review
 
-按 Bug 与 Scale 核对这次改动。签名、返回值或行为变了，核对接得到的每一个调用方。一个人没问题、预期负载下会错的，记在 Scale，并写明你假定的负载。
+Check this change against Bug and Scale. When a signature, return value, or behavior changed, check every caller that receives it. Something fine for one user but wrong under expected load goes under Scale, with the load you assumed written down.
 
 ### Stage 5 — Pull request
 
-阻断项的审查次数和上限只在 shipwright-fix 里定义。CI 失败先分类再重跑，分类在 shipwright-ship。本 skill 只要求：失败日志能对上 Bug 或 Scale 里的哪一条。
+The number of review rounds and the cap for blockers are defined only in shipwright-fix. On CI failure, classify before rerunning; classification lives in shipwright-ship. This skill only requires that the failure log maps to an item under Bug or Scale.
 
 ### Stage 6 — After merge
 
-运行日志按原因分流（shipwright-recover 的知识）。同一类错误第二次出现，按 shipwright-prevent 改结构。同一前提的修复再次失败，先验证前提。
+Route runtime logs by cause (shipwright-recover's knowledge). When the same class of error appears a second time, change the structure per shipwright-prevent. When a fix on the same premise fails again, verify the premise first.
 
 ## Read next
 
-- [Correctness checks](references/correctness.md)：improve 第 1 类清单全文。
-- [Bug and scale](references/bug-and-scale.md)：Ponytail 的 Bug 与 Scale，含改动和全仓两种表述。
+- Correctness checks (`references/correctness.md`): the full category 1 checklist.
+- Bug and scale (`references/bug-and-scale.md`): Ponytail's Bug and Scale, in both the change and whole-repo wording.

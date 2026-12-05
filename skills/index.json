@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "shipwright-architect",
-      "version": "8b0e50375702",
+      "version": "2ba53b3f881f",
       "files": [
         "SKILL.md",
         "references/design-red-flags.md",
@@ -13,14 +13,14 @@
     },
     {
       "name": "shipwright-arena",
-      "version": "f476cb2993e8",
+      "version": "07d9485ffa0e",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "shipwright-audit",
-      "version": "8c6d6d768be5",
+      "version": "864334c32413",
       "files": [
         "SKILL.md",
         "references/deps.md",
@@ -36,7 +36,7 @@
     },
     {
       "name": "shipwright-autopilot",
-      "version": "008503065527",
+      "version": "9cfba255ec6a",
       "files": [
         "SKILL.md",
         "references/autonomous-run.md",
@@ -53,7 +53,7 @@
     },
     {
       "name": "shipwright-bugs",
-      "version": "6662ef8c2f18",
+      "version": "5e0e99f62cc3",
       "files": [
         "SKILL.md",
         "references/bug-and-scale.md",
@@ -62,7 +62,7 @@
     },
     {
       "name": "shipwright-build",
-      "version": "4a3c9f012db4",
+      "version": "d3cb6078e3b8",
       "files": [
         "SKILL.md",
         "references/bugfix.md",
@@ -76,15 +76,25 @@
       ]
     },
     {
+      "name": "shipwright-clarify",
+      "version": "ae7ae4807dbf",
+      "files": [
+        "SKILL.md",
+        "references/ask-others.md",
+        "references/glossary.md",
+        "references/round.md"
+      ]
+    },
+    {
       "name": "shipwright-cleanup",
-      "version": "06ecde0d46e1",
+      "version": "691dd07d7c31",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "shipwright-comments",
-      "version": "225ccaeb3aae",
+      "version": "b21ca66bde84",
       "files": [
         "SKILL.md",
         "references/comment-sicko.md",
@@ -93,7 +103,7 @@
     },
     {
       "name": "shipwright-debt",
-      "version": "e11620f658b3",
+      "version": "fac10a187104",
       "files": [
         "SKILL.md",
         "references/ledger.md",
@@ -102,7 +112,7 @@
     },
     {
       "name": "shipwright-deploy",
-      "version": "ab3338478d00",
+      "version": "aacfd27e6e44",
       "files": [
         "SKILL.md",
         "references/delivery.md",
@@ -111,7 +121,7 @@
     },
     {
       "name": "shipwright-diagnose",
-      "version": "41c081cc4eb3",
+      "version": "28f6a0c96e1b",
       "files": [
         "SKILL.md",
         "references/reproduce.md",
@@ -123,7 +133,7 @@
     },
     {
       "name": "shipwright-eval",
-      "version": "7de92cd7db1f",
+      "version": "a22f7428339f",
       "files": [
         "SKILL.md",
         "references/blinding.md",
@@ -142,34 +152,58 @@
     },
     {
       "name": "shipwright-fix",
-      "version": "b97b061d3dcf",
+      "version": "f7115e52e3d3",
       "files": [
         "SKILL.md",
         "references/loop.md",
         "references/stale-evidence.md",
         "references/verdict.md",
+        "scripts/check_scope.py",
         "scripts/review_count.py",
-        "scripts/test_review_count.py"
+        "scripts/test_review_count.py",
+        "scripts/test_scope.py"
       ]
     },
     {
       "name": "shipwright-flow",
-      "version": "3d2e015a1652",
+      "version": "ce528ae8b018",
       "files": [
         "SKILL.md",
-        "references/clarify.md"
+        "playbooks/attribution.md",
+        "playbooks/authoring-a-skill.md",
+        "playbooks/autonomous-run.md",
+        "playbooks/autopilot-full.md",
+        "playbooks/autopilot-stack.md",
+        "playbooks/babysit.md",
+        "playbooks/bug-fix.md",
+        "playbooks/eval.md",
+        "playbooks/feature.md",
+        "playbooks/hillclimb.md",
+        "playbooks/investigation.md",
+        "playbooks/multi-phase-plan.md",
+        "playbooks/opening-a-pr.md",
+        "playbooks/pause-safely.md",
+        "playbooks/perf-issue.md",
+        "playbooks/prototype.md",
+        "playbooks/refactoring.md",
+        "playbooks/runtime-forensics.md",
+        "playbooks/session-pickup.md",
+        "playbooks/shipping.md",
+        "playbooks/trace-forensics.md",
+        "playbooks/visual-parity.md",
+        "playbooks/worktree-cleanup.md"
       ]
     },
     {
       "name": "shipwright-help",
-      "version": "937fa9714a74",
+      "version": "72fb35ae5beb",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "shipwright-how",
-      "version": "9f41494f7852",
+      "version": "386d9e775385",
       "files": [
         "SKILL.md",
         "references/architecture-facts.md",
@@ -182,7 +216,7 @@
     },
     {
       "name": "shipwright-impact",
-      "version": "edcd166574b1",
+      "version": "35f2b54117e2",
       "files": [
         "SKILL.md",
         "references/method.md",
@@ -191,7 +225,7 @@
     },
     {
       "name": "shipwright-interrogate",
-      "version": "46f841711a69",
+      "version": "0b5493f622d4",
       "files": [
         "SKILL.md",
         "references/brief.md",
@@ -200,7 +234,7 @@
     },
     {
       "name": "shipwright-land",
-      "version": "8045c942569b",
+      "version": "98242e72702b",
       "files": [
         "SKILL.md",
         "references/after-review.md",
@@ -212,17 +246,16 @@
     },
     {
       "name": "shipwright-lean",
-      "version": "d5834534c2b7",
+      "version": "82f07461541c",
       "files": [
         "SKILL.md",
         "references/lean-checks.md",
-        "references/smallest-change.md",
-        "references/worker-contract.md"
+        "references/smallest-change.md"
       ]
     },
     {
       "name": "shipwright-perf",
-      "version": "a0c508eb0cd5",
+      "version": "44d0ac405665",
       "files": [
         "SKILL.md",
         "references/benchmark-checklist.md",
@@ -235,7 +268,7 @@
     },
     {
       "name": "shipwright-plan",
-      "version": "0c19eda71281",
+      "version": "626660a4e3b7",
       "files": [
         "SKILL.md",
         "references/example.md",
@@ -249,7 +282,7 @@
     },
     {
       "name": "shipwright-prevent",
-      "version": "5e30cb1c01cb",
+      "version": "1973f6748d6d",
       "files": [
         "SKILL.md",
         "references/correct.md",
@@ -259,7 +292,7 @@
     },
     {
       "name": "shipwright-prototype",
-      "version": "3c208d1db876",
+      "version": "1eb6e0016893",
       "files": [
         "SKILL.md",
         "references/procedure.md"
@@ -267,7 +300,7 @@
     },
     {
       "name": "shipwright-prove-create",
-      "version": "30578f073ea0",
+      "version": "c05f1289e8f2",
       "files": [
         "SKILL.md",
         "references/procedure.md",
@@ -326,7 +359,7 @@
     },
     {
       "name": "shipwright-prove-maintain",
-      "version": "3f86a66f9578",
+      "version": "97730002d98e",
       "files": [
         "SKILL.md",
         "references/procedure.md"
@@ -334,7 +367,7 @@
     },
     {
       "name": "shipwright-readme",
-      "version": "865872de6d92",
+      "version": "023d5f28afc5",
       "files": [
         "SKILL.md",
         "references/checklist.md"
@@ -342,7 +375,7 @@
     },
     {
       "name": "shipwright-recall",
-      "version": "c8e9e5657dd4",
+      "version": "ab9eb8e877df",
       "files": [
         "SKILL.md",
         "references/method.md",
@@ -354,14 +387,14 @@
     },
     {
       "name": "shipwright-recap",
-      "version": "ef4216c48e76",
+      "version": "b8dc366d7678",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "shipwright-reconcile",
-      "version": "ea5957b9598a",
+      "version": "2b04214b2235",
       "files": [
         "SKILL.md",
         "references/reconcile.md",
@@ -371,7 +404,7 @@
     },
     {
       "name": "shipwright-recover",
-      "version": "e157164cfba5",
+      "version": "046c3fb25f5b",
       "files": [
         "SKILL.md",
         "references/triage.md"
@@ -379,7 +412,7 @@
     },
     {
       "name": "shipwright-reflect",
-      "version": "cba2f6c13c7f",
+      "version": "7ed45a9c5ea3",
       "files": [
         "SKILL.md",
         "references/divergent-reviewer.md",
@@ -392,19 +425,20 @@
     },
     {
       "name": "shipwright-review",
-      "version": "4252ff3ad168",
+      "version": "0eb7f63fdb9f",
       "files": [
         "SKILL.md",
         "references/adversarial.md",
         "references/branch.md",
         "references/ponytail-review.md",
         "references/rules-baseline.md",
+        "references/spec-axis.md",
         "references/vet.md"
       ]
     },
     {
       "name": "shipwright-roadmap",
-      "version": "54224e82d2e6",
+      "version": "19b132afb6be",
       "files": [
         "SKILL.md",
         "references/direction.md"
@@ -412,14 +446,14 @@
     },
     {
       "name": "shipwright-rules",
-      "version": "8ea12dfdfbc5",
+      "version": "babd3c9741b7",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "shipwright-security",
-      "version": "39193b586978",
+      "version": "251a8bbf0143",
       "files": [
         "SKILL.md",
         "references/risk.md",
@@ -429,14 +463,15 @@
     },
     {
       "name": "shipwright-setup",
-      "version": "82f8293705a9",
+      "version": "197f23914f5e",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "resolve_models.py"
       ]
     },
     {
       "name": "shipwright-ship",
-      "version": "4952b4475866",
+      "version": "f2826fae9d09",
       "files": [
         "SKILL.md",
         "assets/github-review-threads.graphql",
@@ -473,7 +508,7 @@
     },
     {
       "name": "shipwright-signoff",
-      "version": "3a21cce25dea",
+      "version": "4d267ec26a47",
       "files": [
         "SKILL.md",
         "references/business-tasks.md",
@@ -486,14 +521,22 @@
     },
     {
       "name": "shipwright-skillsmith",
-      "version": "bfad808f8b39",
+      "version": "79ecd4196b5c",
       "files": [
         "SKILL.md"
       ]
     },
     {
+      "name": "shipwright-statechart",
+      "version": "4500b064f4b8",
+      "files": [
+        "SKILL.md",
+        "scripts/check_model.py"
+      ]
+    },
+    {
       "name": "shipwright-structure",
-      "version": "ac43d8c1bf9f",
+      "version": "4a82cb607af6",
       "files": [
         "SKILL.md",
         "references/tech-debt.md"
@@ -501,14 +544,14 @@
     },
     {
       "name": "shipwright-swarm",
-      "version": "abee8dfd36f9",
+      "version": "b3eea7339959",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "shipwright-teach",
-      "version": "9d8aa35a229d",
+      "version": "6c502bdfd362",
       "files": [
         "SKILL.md",
         "references/procedure.md"
@@ -516,7 +559,7 @@
     },
     {
       "name": "shipwright-test",
-      "version": "218f66b6eb84",
+      "version": "e0ce700b7306",
       "files": [
         "SKILL.md",
         "references/coverage.md",
@@ -528,26 +571,27 @@
     },
     {
       "name": "shipwright-trail",
-      "version": "6628cafcd58f",
+      "version": "749ee5297dfc",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "shipwright-verify-create",
-      "version": "835efe3c89c8",
+      "version": "3b6343000eeb",
       "files": [
         "SKILL.md",
         "references/feature-map-example/README.md",
         "references/feature-map-example/create-note.md",
         "references/feature-map-example/search.md",
         "references/lifecycle.md",
-        "references/procedure.md"
+        "references/procedure.md",
+        "references/verification-quality.md"
       ]
     },
     {
       "name": "shipwright-verify-maintain",
-      "version": "122bd13f6736",
+      "version": "f11109324d46",
       "files": [
         "SKILL.md",
         "references/lifecycle.md",
@@ -555,8 +599,21 @@
       ]
     },
     {
+      "name": "shipwright-watch",
+      "version": "765b3b10460e",
+      "files": [
+        "SKILL.md",
+        "references/brief.md",
+        "references/defaults.md",
+        "references/intake.md",
+        "references/schedule.md",
+        "scripts/run_watch.py",
+        "scripts/test_run_watch.py"
+      ]
+    },
+    {
       "name": "shipwright-why",
-      "version": "c5213ea83dcb",
+      "version": "20bc34ef16cb",
       "files": [
         "SKILL.md",
         "references/epistemics.md",
@@ -579,7 +636,7 @@
     },
     {
       "name": "shipwright-write",
-      "version": "ff72073472ba",
+      "version": "c90d969d2033",
       "files": [
         "SKILL.md"
       ]

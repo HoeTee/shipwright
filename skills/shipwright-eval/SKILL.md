@@ -1,46 +1,46 @@
 ---
 name: shipwright-eval
-description: "按需评测 skill 效果：带与不带 skill，或新版与上一版；同一题库、同一盲评评委、同一评分表，只换对照组；出 HTML 报告和判定。用于：想知道 skill 到底有没有用；改了 skill 准备发布；趋势指标变差。不要用于：不在每次改代码或每个 issue 上跑；日常只在 Run record 记趋势指标。"
+description: "On-demand evaluation of skill effect: with vs without the skill, or new vs previous version; same question bank, same blinded judge, same rubric, only the control arm changes; produces an HTML report and a verdict. Use for: finding out whether a skill really helps; a changed skill about to ship; a trend metric getting worse. Do not use for: running on every code change or issue; day to day, only record trend metrics in the Run record."
 ---
 
 # shipwright-eval
 
 ## When to use
 
-想知道 skill 到底有没有用，改了 skill 准备发布，或趋势指标变差。人触发才跑。
+You want to know whether a skill really helps, a changed skill is about to ship, or a trend metric is getting worse. Runs only when a human triggers it.
 
 ## When not to use
 
-不在每次改代码或每个 issue 上跑。日常 AI 审查只在计划的 Run record 记趋势指标：改动行数、tokens、用时、AI 审查轮次、P0/P1/P2 数、合并后是否返工。这行只提示该不该评测，不说 skill 省了多少。
+Do not run on every code change or every issue. Day-to-day AI review only records trend metrics in the plan's Run record: lines changed, tokens, time, AI review rounds, P0/P1/P2 counts, and whether there was rework after merge. That line only hints whether an eval is due; it does not say how much the skill saved.
 
-该跑的信号：同一类问题合并后反复返工；AI 审查经常用满上限；改了 skill 之后 tokens 或用时明显上升；P0/P1 到人审或上线后才被发现。
+Signals that an eval is due: the same class of problem keeps getting reworked after merge; AI review often hits the cap; tokens or time rise clearly after a skill change; P0/P1 are found only at human review or after release.
 
 ## Modes
 
-两种主模式共用一个题库、一个盲评评委、一张评分表，只换对照组。各组在同一次评测里按题交替，每题每组默认 5 次。
+The two main modes share one question bank, one blinded judge, and one rubric; only the control arm changes. Arms alternate by question within the same eval, 5 runs per question per arm by default.
 
-| 模式 | 实验组 | 对照组 | 何时 |
+| Mode | Treatment arm | Control arm | When |
 | --- | --- | --- | --- |
-| 有无对比 | 装 shipwright | 同一 agent、同一模型和设置，不装任何 skill | 第一次上线、定期复核 |
-| 版本对比 | 新版 skill | 上一个发布版 | 改了 skill、准备发布 |
-| 一句话对照（可选） | 装 shipwright | 只加一句提示，例如「保持改动最小」 | 怀疑 skill 太重 |
-| 多个版本（可选） | 2–4 个改法 | 上一个发布版 | 几种改法同时比 |
+| With vs without | shipwright installed | Same agent, same model and settings, no skills installed | First release, periodic recheck |
+| Version comparison | New skill version | Previous released version | Skill changed, about to ship |
+| One-line control (optional) | shipwright installed | Only one added prompt line, e.g. "keep the change minimal" | Suspect the skill is too heavy |
+| Several versions (optional) | 2–4 variants | Previous released version | Compare several variants at once |
 
-发布前用全量题库同时跑新版、上一版、不装 skill 三组。做法见 [iterate.md](references/iterate.md)。
+Before a release, run new version, previous version, and no skill together on the full bank. See `references/iterate.md`.
 
 ## Steps
 
-1. 先写希望能说的那句话，例如「装 shipwright 后，修 bug 题的隐藏检查通过率不低于不装，tokens 少 20%」。再写什么结果会发布、回退或继续改。
-2. 选模式和对照组。写下每题每组次数 N（默认 5）和停止条件。停止条件带最少尝试次数，中途不放宽。
-3. 准备题库。第一次用 `scripts/mine_questions.py` 从仓库 git 历史挖题，把 `candidates.md` 给人看一次，删减后冻成 `plans/eval/bank/bank.json`。之后直接复用。规则见 [question-bank.md](references/question-bank.md)。
-4. 先校准量具。跑 `scripts/selftest.py`。每题参考答案必须通过隐藏检查，已知坏答案必须被抓住。评委用一好一坏样例自测通过才开始。
-5. 搭隔离环境。每次运行一个全新临时目录，用 `scripts/export_workspace.py` 导出修复前的代码。目录里没有 `.git`、`plans/` 和隐藏测试，名字像普通项目。对照组确认没有加载任何 skill。隔离规则见 [blinding.md](references/blinding.md)。
-6. 交替跑 N 次。超时、崩溃、没交付照实计入，不丢掉。
-7. 盲评并跑隐藏检查。评委来自另一模型家族，只看匿名标签，一次给各组在同一尺度上打分。评分表 3 到 6 条，只给评委。
-8. 查运行记录。从实际打开的文件判断有没有按 skill 做，不信自述。只读这次运行的记录，不跨项目翻。
-9. 主控读完全部输出，和评委对照。不一致就先查评委或评分表，再下结论。
-10. 用 `scripts/stats.py` 按题取中位数，算比值、区间、赢了几题，并过 [numbers.md](references/numbers.md) 的七问。判定为 `improved`、`regressed`、`no-measurable-difference` 或 `inconclusive`。
-11. 用 `scripts/render_report.py` 生成 HTML 报告，写到 `plans/reports/<plan-id>-eval-<topic>.html`。判定写进 `plans/<plan-id>-eval-<topic>.md`，`Category` 写 `eval`，并记下结论句、模式、对照组、N 和判定。临时目录交给 shipwright-cleanup。
+1. First write the sentence you hope to be able to say, e.g. "With shipwright, the hidden-check pass rate on bug-fix questions is no lower than without, with 20% fewer tokens." Then write which results mean ship, roll back, or keep changing. Predeclare the acceptable absolute quality-loss margin per `references/numbers.md`; no significant loss alone does not prove noninferiority.
+2. Pick the mode and control arm. Write down the runs per question per arm N (default 5) and the stop condition. The stop condition includes a minimum number of attempts and is not loosened midway.
+3. Prepare the question bank. The first time, mine questions from the repo's git history with `scripts/mine_questions.py`, show `candidates.md` to a human once, prune it, and freeze it as `plans/eval/bank/bank.json`. Reuse it after that. Rules in `references/question-bank.md`.
+4. Calibrate the instruments first. Run `scripts/selftest.py`. Each question's reference answer must pass the hidden checks, and known bad answers must be caught. Start only after the judge passes a self-test on one good and one bad sample.
+5. Build isolated environments. Each run gets a brand-new temp directory, with the pre-fix code exported by `scripts/export_workspace.py`. The directory has no `.git`, `plans/`, or hidden tests, and is named like an ordinary project. Confirm the control arm loaded no skills. Isolation rules in `references/blinding.md`.
+6. Run N times, alternating. Timeouts, crashes, and no delivery are counted as they are, never dropped.
+7. Blinded judging plus hidden checks. The judge comes from another model family, sees only anonymous labels, and scores all arms on the same scale in one pass. The rubric has 3 to 6 items and goes only to the judge.
+8. Check the run logs. Decide whether the skill was followed from the files actually opened, not from self-reports. Read only this run's logs; do not browse across projects.
+9. The lead reads all outputs and compares with the judge. On disagreement, check the judge or rubric first, then conclude.
+10. With `scripts/stats.py`, use `summarize_quality` for binary pass rates or explicitly bounded judge scores; report counts, equal-task means, absolute differences and uncertainty. Use `summarize` only for continuous costs/time. Declare the independence design before the run and pass the seven questions in `references/numbers.md`. The verdict is `improved`, `regressed`, `no-measurable-difference`, or `inconclusive`.
+11. Generate the HTML report with `scripts/render_report.py` into `plans/reports/<plan-id>-eval-<topic>.html`. Write the verdict into `plans/<plan-id>-eval-<topic>.md` with `Category` set to `eval`, recording the claim sentence, mode, control arm, N, and verdict. Hand the temp directory to shipwright-cleanup.
 
 ## Store
 
@@ -52,8 +52,8 @@ plans/reports/<plan-id>-eval-<topic>.html
 /tmp/shipwright-eval-<plan-id>/decision.tsv
 ```
 
-质量没变差且硬指标下降才算赢。tokens 更少但质量更低，不算赢。两组都满分的题单列，不证明差异。
+It is a win only if quality did not get worse and the hard metrics went down. Fewer tokens with lower quality is not a win. Questions where both arms score full marks are listed separately and do not prove a difference.
 
 ## Hosts
 
-Claude Code、Codex、OpenCode 共用这份说明。派执行组和评委时不写工具名。候选的提示里不出现 eval、test、judge、experiment、rubric、score、compare、benchmark、candidate、arena。
+Claude Code, Codex, and OpenCode share these instructions. Do not write tool names when dispatching the arms and the judge. Candidate prompts never contain eval, test, judge, experiment, rubric, score, compare, benchmark, candidate, or arena.

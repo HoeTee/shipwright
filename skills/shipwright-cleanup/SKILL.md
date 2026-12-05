@@ -1,41 +1,41 @@
 ---
 name: shipwright-cleanup
-description: "清理已合并的 worktree、分支、临时实例和草稿；任务结束（PR 合并或关闭）后再清截图临时目录。删除 worktree 和分支前列清单等你确认。用于：任务结束，或工作区堆积。不要用于：任务没结束时不删证据；计划文件永不删。"
+description: "Clean up merged worktrees, branches, temporary instances, and drafts; clear screenshot temp dirs only after the task ends (PR merged or closed). Before deleting worktrees and branches, list them and wait for your confirmation. Use for: the task ended, or the workspace has piled up. Do not use for: deleting evidence before the task ends; plan files are never deleted."
 ---
 
 # shipwright-cleanup
 
 ## When to use
 
-何时用：任务已经结束，或工作区里堆了 worktree、模拟器和缓存。
+When to use: the task has ended, or worktrees, simulators, and caches have piled up in the workspace.
 
-何时不用：任务还没结束。那时不删证据。`plans/` 里的计划永远不删，做完也不删。
+When not to use: the task has not ended. Do not delete evidence then. Plans in `plans/` are never deleted, not even when done.
 
 ## Worktrees
 
-先审计，再给人确认，然后才删。步骤全文在 [Worktree cleanup](../../references/cleanup/worktree-cleanup.md)。脚本只读，自己不删东西：
+Audit first, get human confirmation, and only then delete. Full steps in Worktree cleanup (`../../references/cleanup/worktree-cleanup.md`). The script is read-only and deletes nothing itself:
 
 ```sh
 references/cleanup/worktree-audit.sh [-b <pr-base-ref>] [repo-path]
 ```
 
-路径相对 shipwright 仓库根目录。PR 不是合进默认分支时加上 `-b`。
+The path is relative to the shipwright repo root. Add `-b` when PRs do not merge into the default branch.
 
-1. 记下 `df -h /`，跑脚本。分类来自 `git worktree list`，不要手打路径。
-2. 桶只是建议。用户钉住的和还在进行的会话优先。脚本把仍被钉住的 worktree 标成 safe 时，以钉住的为准。
-3. `verify-recent-chat` 和拿不准的，派独立 worker 读会话记录，确认是否还在用。
-4. `wip:N` 先给 diff，等决定。未提交的改动删了就没了。`scratch:N` 可以丢，但要说出文件名。
-5. 删除 worktree 和分支之前，列出清单，等用户确认。确认后 `git worktree remove --force <path>`，目录还在就清掉忽略的构建产物，再 `git worktree prune`。分支引用还在，提交不会丢。删分支是另一次确认。
-6. 用户点名的模拟器克隆和包缓存可以清。没点名的缓存不动。
+1. Record `df -h /`, run the script. Categories come from `git worktree list`; do not type paths by hand.
+2. Buckets are only suggestions. User-pinned worktrees and sessions still in progress take priority. When the script marks a still-pinned worktree as safe, the pin wins.
+3. For `verify-recent-chat` and anything uncertain, dispatch an independent worker to read the session logs and confirm whether it is still in use.
+4. For `wip:N` show the diff first and wait for a decision. Uncommitted changes are gone once deleted. `scratch:N` may be discarded, but name the files.
+5. Before deleting worktrees and branches, list them and wait for user confirmation. After confirmation, `git worktree remove --force <path>`; if the directory remains, clear ignored build output, then `git worktree prune`. Branch refs remain, so commits are not lost. Deleting branches is a separate confirmation.
+6. Simulator clones and package caches the user named may be cleared. Caches not named are left alone.
 
-回复写清清理前后的磁盘、收回多少、删了哪些、每个留下的一行原因。
+The reply states disk usage before and after, how much was reclaimed, what was deleted, and a one-line reason for each item kept.
 
 ## Evidence
 
-任务进行中，验证用的清理只删这次拉起的实例和草稿。按进程名乱杀不行。删完要确认证据还在。规则在 [Evidence retention](../../references/cleanup/evidence-retention.md)。
+While the task is in progress, verification cleanup deletes only the instances and drafts started this time. Killing by process name is not allowed. After deleting, confirm the evidence is still there. Rules in Evidence retention (`../../references/cleanup/evidence-retention.md`).
 
-任务结束是 PR 合并，或任务关闭。那时删除整个 `/tmp/shipwright-<plan-id>/`，以及评测的 `/tmp/shipwright-eval-<plan-id>/`。
+The task ends when the PR is merged or the task is closed. Then delete the whole `/tmp/shipwright-<plan-id>/`, and the eval's `/tmp/shipwright-eval-<plan-id>/`.
 
-不删 PR 附件，不删没有 PR 时放在 `.shipwright/evidence/` 里的关键截图，不删 `plans/` 和已经内嵌了截图的 HTML 结果页。
+Do not delete PR attachments, key screenshots kept in `.shipwright/evidence/` when there is no PR, `plans/`, or HTML result pages that already embed screenshots.
 
-云端会话的 `/tmp` 会随会话消失。关键截图要在那之前上传并内嵌。这不改变「任务没结束不主动删」的规则。
+A cloud session's `/tmp` disappears with the session. Upload and embed key screenshots before that. This does not change the rule "do not proactively delete before the task ends".

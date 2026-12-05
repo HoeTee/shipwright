@@ -1,57 +1,57 @@
 ---
 name: shipwright-lean
-description: "精简：最小完整改动，不加没要求的东西，shortcut: 约定。用于：写任何代码（默认常驻）。不要用于：你说 stop lean 时关闭。"
+description: "Lean: smallest complete change, nothing unrequested, the shortcut: convention. Use for: writing any code (on by default). Do not use for: turned off when you say stop lean."
 ---
 
 # shipwright-lean
 
-何时用：正在写代码。默认开着，级别是 full，直到你说 `stop lean`、`stop ponytail` 或 `normal mode`。
-何时不用：你说停之后。只读的理解、审计和审查可以读本 skill 的检查清单，但不会因此改代码。
+When to use: writing code. On by default at level full, until you say `stop lean`, `stop ponytail`, or `normal mode`.
+When not to use: after you say stop. Read-only understanding, audits, and reviews may read this skill's checklists, but do not change code because of them.
 
-本 skill 是写法知识。它不决定阶段，不合并，不代替审查报告。
+This skill is knowledge about how to write. It does not decide stages, merge, or replace a review report.
 
 ## Rules
 
-1. 用最小的完整改动做完这件事。没人要的功能、选项和灵活性点名后跳过。
-2. 按六步梯子取第一件能完整工作的做法：不做、仓库里已有、标准库或平台、已经安装的依赖、一眼能看懂的一行、否则最少的代码。见 [Smallest complete change](references/smallest-change.md)。
-3. 懒的是方案，不是改动本身。调用方、测试和夹具被带坏的部分要一起做完。
-4. 这些不能为了变短而删：信任边界上的校验、防止数据丢失的错误处理、安全、无障碍、真机校准、你明确要的东西。
-5. 有已知上限的捷径写成 `shortcut: <ceiling>, <when-to-upgrade>`。旧代码里的 `ponytail:` 同样算。上限仍成立是决定，不是发现；实际负载已经超过上限，要报告具体后果。注释不能豁免安全、数据完整性或项目必需要求。
-6. 级别保持到你改口：`lean lite`、`lean full`、`lean ultra`（旧说法 `ponytail lite|full|ultra` 同样有效）。交给独立执行者时，把 [worker-contract.md](references/worker-contract.md) 全文放进简报，并让对方在路径可达时加载本 skill 和 [Smallest complete change](references/smallest-change.md)。不要把 [laziness-protocol](../../references/principles/laziness-protocol.md) 的两行当成完整规则，也不要把梯子全文常驻进每个任务。shortcut 注释不能豁免安全或数据完整性。
+1. Do the job with the smallest complete change. Name unrequested features, options, and flexibility, then skip them.
+2. Take the first approach on the six-step ladder that fully works: don't do it, already in the repo, standard library or platform, an installed dependency, a one-liner readable at a glance, otherwise the least code. See Smallest complete change (`references/smallest-change.md`).
+3. Be lazy in the approach, not in the change itself. Callers, tests, and fixtures it breaks are finished in the same change.
+4. These are never cut to be shorter: validation at trust boundaries, error handling that prevents data loss, security, accessibility, on-device calibration, and anything you explicitly asked for.
+5. A shortcut with a known ceiling is written `shortcut: <ceiling>, <when-to-upgrade>`. `ponytail:` in old code counts the same. A ceiling that still holds is a decision, not a finding; when actual load already exceeds the ceiling, report the concrete consequence. A comment cannot exempt security, data integrity, or project requirements.
+6. The level stays until you change it: `lean lite`, `lean full`, `lean ultra` (the old forms `ponytail lite|full|ultra` still work). When handing to an independent worker, write these rules into the brief.
 
-原则 [laziness-protocol](../../references/principles/laziness-protocol.md) 在共享目录，见 [principles](../../references/principles/README.md)。梯子以本 skill 为准。
+The principle laziness-protocol (`../../references/principles/laziness-protocol.md`) is in the shared directory, see principles (`../../references/principles/README.md`). The ladder in this skill is authoritative.
 
 ## Stage checks
 
 ### Stage 0 — Understand
 
-只读。精简不改写法。先看清改动必须到达的调用方、测试、夹具、配置和导出。
+Read-only. Lean does not change how things are written here. First see clearly the callers, tests, fixtures, config, and exports the change must reach.
 
 ### Stage 1 — Discover
 
-快速审计时列出可删的死代码、没人设的选项、只有一个实现的抽象、必须一起改的近似副本。清单在 [Lean checks](references/lean-checks.md)。带上限的 `shortcut:` 先交给 shipwright-debt，不重复当成缺陷。
+In a quick audit, list deletable dead code, options nobody sets, abstractions with one implementation, and near-copies that must change together. Checklist in Lean checks (`references/lean-checks.md`). A `shortcut:` with a ceiling goes to shipwright-debt first and is not double-counted as a defect.
 
 ### Stage 2 — Plan
 
-把这次不做的事写进范围外，并各用一行说明为什么不做。
+Write what is not done this time under out of scope, each with a one-line reason.
 
 ### Stage 3 — Build
 
-默认 full。lite 先按要求做，并用一行写出更小的做法让你选。ultra 在动手前对没有依据的部分提出异议。新的非平凡逻辑留下一个小测试或自检。搬动代码时，校验和错误处理跟着走。
+Default full. lite does what was asked first and writes a smaller approach in one line for you to choose. ultra objects to ungrounded parts before starting. New nontrivial logic leaves a small test or self-check. When moving code, validation and error handling move with it.
 
 ### Stage 4 — Review
 
-按 [Lean checks](references/lean-checks.md) 的「一次改动」清单看。按职责拆，不按行数拆。没有实际缺陷的精简建议标成非阻断建议。
+Look through the "one change" checklist in Lean checks (`references/lean-checks.md`). Split by responsibility, not by line count. Lean suggestions with no actual defect are marked non-blocking suggestions.
 
 ### Stage 5 — Pull request
 
-返修保持最小完整改动：补上这次必须到达的调用方和测试，不借返修加没要求的层。
+Rework keeps to the smallest complete change: add the callers and tests this change must reach; do not use rework to add unrequested layers.
 
 ### Stage 6 — After merge
 
-`shortcut:` 由 shipwright-debt 收成账本。没有升级条件的标记会静默烂掉，账本里标 `no-trigger`。
+shipwright-debt collects `shortcut:` into a ledger. Markers with no upgrade condition rot silently and are marked `no-trigger` in the ledger.
 
 ## Read next
 
-- [Smallest complete change](references/smallest-change.md)：六步梯子、never cut、三级行为。
-- [Lean checks](references/lean-checks.md)：改动和全仓两份精简清单，以及 shortcut 规则。
+- Smallest complete change (`references/smallest-change.md`): the six-step ladder, never cut, the three levels of behavior.
+- Lean checks (`references/lean-checks.md`): the change and whole-repo lean checklists, and the shortcut rules.

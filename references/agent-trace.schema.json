@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shipwright.local/schemas/agent-trace-v1.json",
+  "title": "Shipwright observable agent trace event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "trace_id", "event_id", "span_id", "event", "timestamp", "writer_id", "integrity"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "run_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$"},
+    "trace_id": {"$ref": "#/$defs/text"},
+    "event_id": {"$ref": "#/$defs/text"},
+    "span_id": {"$ref": "#/$defs/text"},
+    "parent_span_id": {"$ref": "#/$defs/text"},
+    "session_id": {"$ref": "#/$defs/text"},
+    "turn_id": {"$ref": "#/$defs/text"},
+    "role": {"$ref": "#/$defs/text"},
+    "phase": {"$ref": "#/$defs/text"},
+    "status": {"$ref": "#/$defs/text"},
+    "tool_call_id": {"$ref": "#/$defs/text"},
+    "provider_request_id": {"$ref": "#/$defs/text"},
+    "execution_id": {"$ref": "#/$defs/text"},
+    "tool": {"$ref": "#/$defs/text"},
+    "model": {"$ref": "#/$defs/text"},
+    "generation": {"type": "number", "minimum": 0},
+    "duration_ms": {"type": "number", "minimum": 0},
+    "event": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,63}$"},
+    "timestamp": {"type": "string", "format": "date-time", "pattern": "Z$", "maxLength": 512},
+    "writer_id": {"$ref": "#/$defs/text"},
+    "usage": {
+      "type": "object", "additionalProperties": false, "required": ["observed", "source"],
+      "properties": {
+        "observed": {"const": true},
+        "source": {"enum": ["provider", "host", "gateway", "import"]},
+        "source_ref": {"$ref": "#/$defs/text"},
+        "input_tokens": {"$ref": "#/$defs/tokens"},
+        "output_tokens": {"$ref": "#/$defs/tokens"},
+        "cache_read_input_tokens": {"$ref": "#/$defs/tokens"},
+        "cache_write_input_tokens": {"$ref": "#/$defs/tokens"}
+      }
+    },
+    "evidence_refs": {
+      "type": "array", "maxItems": 32,
+      "items": {
+        "oneOf": [
+          {"$ref": "#/$defs/text"},
+          {"type": "object", "additionalProperties": false, "properties": {"path": {"$ref": "#/$defs/text"}, "sha256": {"$ref": "#/$defs/text"}}}
+        ]
+      }
+    },
+    "input_refs": {
+      "type": "array", "maxItems": 32,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "kind": {"$ref": "#/$defs/text"}, "ref": {"$ref": "#/$defs/text"},
+          "digest": {"$ref": "#/$defs/text"}, "bytes": {"type": "integer", "minimum": 0},
+          "first_event_id": {"$ref": "#/$defs/text"}, "tool_call_id": {"$ref": "#/$defs/text"},
+          "source_version": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "metadata": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "command_digest": {"$ref": "#/$defs/metadataValue"}, "command_ref": {"$ref": "#/$defs/metadataValue"},
+        "cwd_ref": {"$ref": "#/$defs/metadataValue"}, "skill_path": {"$ref": "#/$defs/metadataValue"},
+        "source_path": {"$ref": "#/$defs/metadataValue"}, "source_version": {"$ref": "#/$defs/metadataValue"},
+        "input_digest": {"$ref": "#/$defs/metadataValue"}, "content_digest": {"$ref": "#/$defs/metadataValue"},
+        "content_bytes": {"$ref": "#/$defs/metadataValue"}, "exit_code": {"$ref": "#/$defs/metadataValue"},
+        "tests_total": {"$ref": "#/$defs/metadataValue"}, "tests_passed": {"$ref": "#/$defs/metadataValue"},
+        "tests_failed": {"$ref": "#/$defs/metadataValue"}, "tests_skipped": {"$ref": "#/$defs/metadataValue"},
+        "outcome": {"$ref": "#/$defs/metadataValue"}, "reason_code": {"$ref": "#/$defs/metadataValue"},
+        "missing": {"$ref": "#/$defs/metadataValue"}, "retry_of": {"$ref": "#/$defs/metadataValue"},
+        "attempt": {"$ref": "#/$defs/metadataValue"}, "budget_remaining": {"type": ["number", "null"], "minimum": 0},
+        "coverage": {"$ref": "#/$defs/metadataValue"}, "collection_error": {"$ref": "#/$defs/metadataValue"},
+        "lost_events": {"$ref": "#/$defs/metadataValue"}, "record_limit": {"$ref": "#/$defs/metadataValue"},
+        "byte_limit": {"$ref": "#/$defs/metadataValue"}, "provider": {"$ref": "#/$defs/metadataValue"},
+        "request_digest": {"$ref": "#/$defs/metadataValue"}, "response_digest": {"$ref": "#/$defs/metadataValue"},
+        "task_id": {"$ref": "#/$defs/metadataValue"}
+      }
+    },
+    "integrity": {
+      "type": "object", "additionalProperties": false, "required": ["status", "errors", "lost_events"],
+      "properties": {
+        "status": {"enum": ["complete", "partial"]},
+        "errors": {"type": "array", "items": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,63}$"}},
+        "lost_events": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "maxLength": 512},
+    "tokens": {"type": ["integer", "null"], "minimum": 0},
+    "metadataValue": {
+      "oneOf": [
+        {"$ref": "#/$defs/text"}, {"type": ["integer", "boolean", "null"]},
+        {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/text"}}
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Vet, prioritize, confirm
 
-Source: improve, Phase 3. Workers over-report. The main agent opens the cited code.
+Workers over-report. The main agent opens the cited code.
 
 ## Three failure classes
 
@@ -10,7 +10,7 @@ For every finding that will make the table, open the cited code yourself and con
 - **Mis-attributed evidence.** The finding is real and the file or line is wrong.
 - **Duplicates** across workers.
 
-Downgrade, correct, or reject. Record rejections in the index's "Findings considered and rejected" section so they are not re-audited next run. The index shape is shipwright-plan's [index template](../../shipwright-plan/references/index.md).
+Downgrade, correct, or reject. Record rejections in the index's "Findings considered and rejected" section so they are not re-audited next run. The index shape is shipwright-plan's index template (`../../shipwright-plan/references/index.md`).
 
 ## Ordering
 
@@ -21,7 +21,7 @@ Present the vetted findings ordered by leverage: impact ÷ effort, discounted by
 3. Prefer findings whose fix has a clean verification story.
 4. "Not worth doing" is a valid verdict. Record it with one line of reasoning.
 
-Severity in the table is only P0, P1, or P2. The canonical record is [finding.md](../../../references/finding.md). Workers return the shape in [subagent-brief.md](subagent-brief.md). P0 is a disaster in normal use. P1 breaks a core function, permission, or data on a reachable path. P2 is a real defect with limited impact. P0 and P1 block by default. Whether P2 blocks depends on the project's rules. A suggestion with no actual defect is a non-blocking note. Do not force it into P2.
+Severity in the table is only P0, P1, or P2. The canonical record is `../../../references/finding.md`. Workers return the shape in `subagent-brief.md`. P0 is a disaster in normal use. P1 breaks a core function, permission, or data on a reachable path. P2 is a real defect with limited impact. P0 and P1 block by default. Whether P2 blocks depends on the project's rules. A suggestion with no actual defect is a non-blocking note. Do not force it into P2.
 
 ## Direction is not a row in this table
 
@@ -31,8 +31,8 @@ Direction findings are options for the maintainer. Do not rank "build a plugin s
 
 Ask which findings become plans. Default suggestion: the top 3–5, plus anything they flag. Also surface dependency ordering, for example "characterization tests for module X must land before the refactor of X."
 
-Wait for the selection. Do not write 30 plans nobody asked for. If nobody is available to choose, shipwright-plan writes plans for the top 3–5 by leverage and records that default in `plans/README.md`.
+In confirm, wait for the selection. Do not write 30 plans nobody asked for. In own or watch, or when nobody is available to choose, shipwright-plan writes plans for the top 3–5 by leverage and records that default in `plans/README.md`.
 
 ## Plain-language rendering
 
-When a person will read the report, render each vetted finding in the four parts from [quick.md](quick.md): what this is, the problem, the fix, and what happens if we skip it. Keep the P0/P1/P2 record. The four parts are the rendering, not a second severity scale. Empty groups are omitted.
+When a person will read the report, render each vetted finding in the four parts from `quick.md`: what this is, the problem, the fix, and what happens if we skip it. Keep the P0/P1/P2 record. The four parts are the rendering, not a second severity scale. Empty groups are omitted.

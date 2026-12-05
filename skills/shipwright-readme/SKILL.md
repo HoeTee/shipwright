@@ -1,73 +1,73 @@
 ---
 name: shipwright-readme
-description: "按仓库里的真实文件和实测写项目 README。用于：新写或改写项目 README 及其译文。不要用于：PR 描述和 commit 信息找 write。不要去别的仓库找参考。"
+description: "Write a project README from the repo's real files and measurements. Use for: writing or rewriting a project README and its translations. Do not use for: PR descriptions and commit messages, which go to write. Do not look in other repos for references."
 ---
 
 # shipwright-readme
 
 ## When to use
 
-何时用：新写或改写项目 README，包括同一结构的译文。shipwright-flow 把这类任务交到这里。shipwright-write 发现整页是项目 README 时也交到这里。
+When to use: writing or rewriting a project README, including translations with the same structure. shipwright-flow routes such tasks here. shipwright-write also hands off here when the whole page is a project README.
 
-何时不用：PR 描述、commit 信息、代码注释。那些用 shipwright-write 或 shipwright-comments。本 skill 不合并。
+When not to use: PR descriptions, commit messages, code comments. Those use shipwright-write or shipwright-comments. This skill does not merge.
 
-规则在这一页里，是完整的。不要打开别的仓库去抄 README。开 PR 前的核对清单在 [checklist](references/checklist.md)。清单和本页冲突时，以本页为准。
+The rules on this page are complete. Do not open other repos to copy a README. The pre-PR checklist is in checklist (`references/checklist.md`). When the checklist and this page conflict, this page wins.
 
 ## Procedure
 
 ### Truth
 
-1. 每条说法对得上一个仓库文件，或你这次测到的结果。对不上就删。
-2. README 写了支持某个平台，安装就必须真能用。环境允许就跑一遍。跑不通就改到能用，或删掉这句支持。
-3. 仓库缺这个平台要的文件时，补上那个文件，或删掉这句话。不要编造 manifest。
-4. 不写 pending。不留占位。
+1. Every claim maps to a repo file or a result you measured this time. If it does not, delete it.
+2. When the README says a platform is supported, the install must really work. Run it when the environment allows. If it fails, fix it until it works, or delete the support claim.
+3. When the repo lacks a file the platform needs, add that file or delete the sentence. Do not invent a manifest.
+4. No pending. No placeholders.
 
 ### Layout
 
-自上而下，只按这个顺序。
+Top to bottom, in this order only.
 
-1. Header。居中。方图 logo 放在大标题旁边。一句短口号。徽章用 flat-square。
-2. Hero。宽而矮。关键数字写在图上，字号大。图上的字垂直居中。少留空。手机上能读。
-3. Workflow。横向卡片。一行挤不下就折成两行，不要挤在一行。每个阶段只出现一次。回路画成 `Review ⇄ Fix`。可以加一条短的循环 GIF，并放一张静态 PNG。GIF 不播时，图仍然能读。
-4. 核心表。三列：你在做什么、哪条命令或哪个 skill、核心原则。表题用这篇 README 的语言，例如 `Core skills`。不要写成 `main path`。
-5. Anatomy。放进一个代码块。先画一个方框，表示一份单元：frontmatter、各节、`references/`、`scripts/`。再画这个仓库的真实树，带数量。每一行都对得上一个真实文件。每行保持窄，手机上能读完。
-6. Quick start。最先写一条最快的安装命令。然后每个其他平台单独一节，步骤写全。全文不要 `<details>`。
-7. 证据节。英文标题用 `Evidence`。不要用 `Numbers`。译文用该语言里表示证据的词。
-8. FAQ。用 Markdown 列表。每条是 `- **Question?** answer`。问题和回答用 README 的语言，写在同一条上。不要给每个问题单独标题。不要折叠。
-9. Philosophy。最多 3 到 5 个主题。主题名用粗体。下面几句短的口语，带态度。译文也用口语。只写原则。不写出处，不点名谁说过。
-10. 对照。用表代替空泛的 `Credits`。每一行写那个项目做什么、本项目多做什么。本项目放在最后一行。没法公平对照时，标题改成 `Built on`，一行一个项目。
-11. 许可证一行。仓库是 MIT 时写成 `MIT © owner/repo`。`owner/repo` 换成这个仓库的所有者和仓库名。许可证文件不是 MIT 时，用文件里的名字，仍然一行。
-12. 不要 `Repository guide`。不要 mermaid。
+1. Header. Centered. Square logo next to the big title. One short tagline. Badges in flat-square.
+2. Hero. Wide and short. Key numbers on the image, in a large font. Text on the image vertically centered. Little empty space. Readable on a phone.
+3. Workflow. Horizontal cards. If they do not fit on one row, wrap to two; do not cram them into one. Each stage appears once. Loops are drawn as `Review ⇄ Fix`. A short looping GIF is fine, with a static PNG too. When the GIF does not play, the image is still readable.
+4. Core table. Three columns: what you are doing, which command or skill, core principle. The table title is in this README's language, e.g. `Core skills`. Do not write `main path`.
+5. Anatomy. In one code block. First draw a box for one unit: frontmatter, sections, `references/`, `scripts/`. Then draw this repo's real tree, with counts. Every line maps to a real file. Keep each line narrow so it reads fully on a phone.
+6. Quick start. First the single fastest install command. Then one section per other platform, with full steps. No `<details>` anywhere.
+7. Evidence section. The English title is `Evidence`. Do not use `Numbers`. Translations use that language's word for evidence.
+8. FAQ. A Markdown list. Each item is `- **Question?** answer`. Question and answer in the README's language, on the same item. No heading per question. No folding.
+9. Philosophy. At most 3 to 5 themes. Theme names in bold. A few short, colloquial sentences under each, with attitude. Translations are colloquial too. Principles only. No sources, no naming who said it.
+10. Comparison. Use a table instead of a vague `Credits`. Each row states what that project does and what this project adds. This project goes in the last row. When a fair comparison is not possible, retitle it `Built on`, one project per line.
+11. License in one line. For an MIT repo write `MIT © owner/repo`, with `owner/repo` replaced by this repo's owner and name. When the license file is not MIT, use the name in the file, still one line.
+12. No `Repository guide`. No mermaid.
 
 ### Evidence
 
-1. 只用这个仓库的真实数据。README 里放少数几个关键数字，和一两张主图。方法和每个任务的细节放进链接的报告。
-2. 图上有一个大数字，再加一行，说明测的是什么。
-3. 主图之外，可以再放一张交付了测试的运行占比图，以及一个真实的改前和改后。后者标明这是一个例子。没有这份数据就不放。
-4. 样本量撑不住的统计删掉。一句实话能说清，就不要留一个难懂的原始分数。不要用别的项目的数字。
+1. Use only this repo's real data. The README holds a few key numbers and one or two hero images. Methods and per-task details go in the linked report.
+2. An image has one big number plus one line stating what was measured.
+3. Besides the hero images, you may add a chart of the share of runs that delivered tests, and one real before-and-after. Label the latter as one example. Without that data, leave them out.
+4. Delete statistics the sample size cannot support. When one honest sentence can say it, do not keep an obscure raw score. Do not use other projects' numbers.
 
 ### Images
 
-1. 图先写成 HTML，再用无头 Chromium 渲染成 PNG。本机已经装了 garden-skills 的 web-design-engineer 时，可以用它做设计。没装就自己写 HTML。不要把那个 skill 当成前提。
-2. GIF 用 ffmpeg。所有图用同一套配色。
-3. 字要大，空要少。alt 写上图里的数字。HTML 源文件留在图片旁边。
+1. Write images as HTML first, then render to PNG with headless Chromium. When garden-skills' web-design-engineer is installed locally, you may use it for design. If not, write the HTML yourself. Do not treat that skill as a prerequisite.
+2. GIFs use ffmpeg. All images use one color scheme.
+3. Large text, little empty space. alt text states the numbers in the image. Keep the HTML source next to the image.
 
 ### Writing
 
-1. 句子短，按字面写。写法按 ASD-STE100。Philosophy 除外，那一节用口语。
-2. 每种译文用那种语言重写，结构和图与原文相同。路径、命令、文件名保持英文。
-3. 删掉宣传和填充句。
+1. Short, literal sentences. Write per ASD-STE100. Except Philosophy, which is colloquial.
+2. Each translation is rewritten in that language, with the same structure and images as the original. Paths, commands, and file names stay English.
+3. Delete promotional and filler sentences.
 
 ### Deliver
 
-1. 每一轮反馈一个 PR。CI 变绿之后由仓库所有者合并。
-2. PR 描述列出改了什么、用了哪些数字、每个数字来自哪个文件。图片当产物附上。
-3. 合并之后检查图片和链接在页面上能渲染。打不开就另开一轮修复，仍然一个 PR。
+1. One PR per round of feedback. The repo owner merges after CI turns green.
+2. The PR description lists what changed, which numbers were used, and which file each number came from. Images are attached as artifacts.
+3. After merge, check that images and links render on the page. If something does not open, start another fix round, still one PR.
 
 ## Handoff
 
-README 正文在这里写完。PR 描述和 commit 信息交给 shipwright-write。开 PR 交给 shipwright-ship。合并交给 shipwright-land，而且要有单独的合并授权。合并之后回到本 skill 做渲染检查。
+The README body is finished here. PR descriptions and commit messages go to shipwright-write. Opening the PR goes to shipwright-ship. Merging goes to shipwright-land, with a separate merge grant. After merge, come back to this skill for the render check.
 
 ## Stop
 
-不打开别的仓库找 README 参考。不编造平台、manifest 或数字。不写 pending。不合并。
+Do not open other repos for README references. Do not invent platforms, manifests, or numbers. No pending. Do not merge.

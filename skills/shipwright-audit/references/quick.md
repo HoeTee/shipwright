@@ -2,7 +2,7 @@
 
 Source: ponytail-audit (MIT, DietrichGebert/ponytail). This is the `quick` effort level, and it is also the plain-language rendering for any vetted audit. It changes no code.
 
-Audit what the user names: a folder, a package, or the whole repo. Nothing named means the whole repo, still limited by the effort table in [effort.md](effort.md). `quick` stays on hotspots and on bugs, security, and test, and it keeps about six HIGH-confidence findings. The lean deletion list below is part of this pass. Lean's ongoing rules live in shipwright-lean.
+Audit what the user names: a folder, a package, or the whole repo. Nothing named means the whole repo, still limited by the effort table in `effort.md`. `quick` stays on hotspots and on bugs, security, and test, and it keeps about six HIGH-confidence findings. The lean deletion list below is part of this pass. Lean's ongoing rules live in shipwright-lean.
 
 Reply in the user's language. Very simple language: short sentences, everyday words. Explain a technical term the first time you use it. The reader may never have seen this code.
 
@@ -30,7 +30,7 @@ Order of importance: correct, safe, holds under load, tested, fast, lean. Lean s
    - merge: near-copies that must change together
    - split: one function or class doing several unrelated jobs, so it is hard to read or test. Split by job, never by line count, and never into helpers that exist only to make a function shorter.
 
-The deeper category checklists for a `standard` or `deep` audit are the domain skills plus [deps.md](deps.md) and [dx.md](dx.md). Do not paste them into a quick pass.
+The deeper category checklists for a `standard` or `deep` audit are the domain skills plus `deps.md` and `dx.md`. Do not paste them into a quick pass.
 
 ## Check before you report
 
@@ -69,4 +69,4 @@ End with:
 
 Nothing found: `What this repo does:`, then `Healthy. Nothing to fix.` and one line on what you checked.
 
-One-shot report. Changes no code. The P0/P1/P2 record for anything that will become a plan still uses the shape in [subagent-brief.md](subagent-brief.md).
+One-shot report. Changes no code. The P0/P1/P2 record for anything that will become a plan still uses the shape in `subagent-brief.md`.

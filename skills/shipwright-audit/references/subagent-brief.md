@@ -1,11 +1,11 @@
 # Worker brief
 
-Source: improve, the subagent prompt contract, plus the finding format those workers must return. Workers do not inherit the conversation. Paste this brief. Point at files instead of pasting whole checklists, and paste only if the path will not resolve in the worker's environment.
+This is the subagent prompt contract, plus the finding format those workers must return. Workers do not inherit the conversation. Paste this brief. Point at files instead of pasting whole checklists, and paste only if the path will not resolve in the worker's environment.
 
 ## What every brief contains
 
-- The absolute path of the checklist to read, and the exact section headings. For bugs, security, performance, tests, and structure, that path is the domain skill (shipwright-bugs, shipwright-security, shipwright-perf, shipwright-test, shipwright-structure). For dependencies it is [deps.md](deps.md). For DX it is [dx.md](dx.md). For docs it is shipwright-write. For direction it is shipwright-roadmap. Always also include this file's "Finding format" section.
-- The recon facts that scope the search: languages, frameworks, key directories, what to skip. Recon itself is the shared [recon.md](../../../references/recon.md). Carry its facts; do not invent a second recon checklist here.
+- The absolute path of the checklist to read, and the exact section headings. For bugs, security, performance, tests, and structure, that path is the domain skill (shipwright-bugs, shipwright-security, shipwright-perf, shipwright-test, shipwright-structure). For dependencies it is `deps.md`. For DX it is `dx.md`. For docs it is shipwright-write. For direction it is shipwright-roadmap. Always also include this file's "Finding format" section.
+- The recon facts that scope the search: languages, frameworks, key directories, what to skip. Recon itself is the shared `../../../references/recon.md`. Carry its facts; do not invent a second recon checklist here.
 - Domain-specific risk hints from recon. Example: a CLI that writes user files should pay attention to path traversal and command injection.
 - Decided tradeoffs from the intent docs that would otherwise read as findings. Example: "the sync-over-async write in `store.ts` is a documented ADR decision — don't report it."
 - An explicit instruction to return findings only. No fixes, no file dumps. The worker confirms it could read the checklist file.
@@ -20,7 +20,7 @@ Also copy the four host rules from `skills/shipwright-how/references/hosts.md`.
 
 ## Finding format
 
-Every finding, from every category and every worker, comes back in this shape. The original improve heading used a category number. Shipwright severity is P0, P1, or P2 (decision 4). Keep the category word so the table can be filtered. Map a real defect onto P0/P1/P2 in Vet. Do not drop the other fields.
+Every finding, from every category and every worker, comes back in this shape. Shipwright severity is P0, P1, or P2 (decision 4). Keep the category word so the table can be filtered. Map a real defect onto P0/P1/P2 in Vet. Do not drop the other fields.
 
 ```markdown
 ### [P1][security] Short imperative title

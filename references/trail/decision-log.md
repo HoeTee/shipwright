@@ -6,13 +6,13 @@ Keep one canonical log for a long or unattended task. A short task does not need
 
 A single TSV file, one row per decision. Cells stay single-line. Evidence is a pointer, not prose.
 
-Copy [decision-log-template.tsv](decision-log-template.tsv) (the header row) to start a clean log. Columns:
+Copy `decision-log-template.tsv` (the header row) to start a clean log. Columns:
 
 - **ts.** ISO8601 timestamp.
 - **phase.** The phase or workstream.
 - **decision.** What was chosen or done, one line.
 - **why.** The reason in plain words. If a principle drove it, say it plainly, not as a jargon tag.
-- **evidence.** A link or path that proves it: commit SHA, pull-request number, `file:line`, or an artifact, trace, or screenshot path. Never a paragraph. Point at the evidence directory in [evidence](../evidence.md), or at the pull-request attachment, not at a pasted image.
+- **evidence.** A link or path that proves it: commit SHA, pull-request number, `file:line`, or an artifact, trace, or screenshot path. Never a paragraph. Point at the evidence directory in evidence (`../evidence.md`), or at the pull-request attachment, not at a pasted image.
 - **result.** The outcome or predicate state: `tests green`, `reverted`, `pixel-diff 0`, `INCONCLUSIVE`, `open`.
 
 An example, plain-spoken so a reviewer reads it at a glance.
@@ -50,7 +50,7 @@ Commit it only when the work is ambitious enough that a reviewer needs the trail
 ## Rules
 
 - Append-only. A wrong call gets a new row that supersedes it. Never edit or delete history.
-- Prefer evidence produced by a committed script over a hand-made one-off. See [encode lessons in structure](../principles/encode-lessons-in-structure.md).
+- Prefer evidence produced by a committed script over a hand-made one-off. See encode lessons in structure (`../principles/encode-lessons-in-structure.md`).
 
 ## Audit the log against the transcript
 
