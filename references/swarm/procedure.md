@@ -18,6 +18,8 @@ Open a checklist with one entry per phase before launching anything.
 3. Resolve each `implementation` worker with the `swarm workers` preference line and the arm's actual capabilities per `../setup/models.md`. Set the comparison role and family requirement when the arm calls for one.
 4. Give each worker its own writable output when it writes. When workers verify or measure commits, each brief names the exact SHAs. A measurement brief also names the method (sample count, what one sample is, order). The worker records both in its result. Evidence files go under `/tmp/shipwright-<plan>/<commit7>/worker-<n>/` as evidence (`../evidence.md`) names them. The report includes that path and the SHA.
 
+If the workers deliver changes into a named local checkout, record that destination before dispatch. At aggregation, account for the accepted changes and complete the authorized delivery through `../local-landing.md`.
+
 ## Phase B: Fan out
 
 Start all N workers in one turn so they run together. Use the [shared dispatch method](../../adapters/dispatch.md). Keep tool names out of the brief. Workers that must touch the user's computer run on that computer. Pin each starting revision and verify it in the actual workspace.

@@ -1,11 +1,11 @@
 ---
 name: shipwright-land
-description: "Check merge readiness against independent verification and the actual PR head. Land an exact reviewed candidate when separately authorized and required approvals are current."
+description: "Check merge readiness or land an exact verified candidate in an explicitly named local checkout or PR when authorized."
 ---
 
 # shipwright-land
 
-Use for readiness or explicitly granted landing. Record what the user requested and any human stop before proceeding. Apply `../../references/delivery.md` to the current candidate and observations.
+Use for readiness or explicitly granted landing. Record what the user requested and any human stop before proceeding. Apply `../../references/delivery.md` to the current candidate and observations. For a local checkout, use `../../references/local-landing.md`. Use the procedure below for PRs.
 
 ## Procedure
 
