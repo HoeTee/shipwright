@@ -16,7 +16,6 @@ from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 HOSTS = ("codex", "claude-code", "cursor", "opencode")
-BASELINE = "131a211f61cdbf64f14cbecf66841f3643708eeb"
 PRODUCT = "c86d34b1c25d2061181b98cf43819a3c96ad8a31"
 PAYLOAD = ("adapters", "agents", "assets", "references", "scripts", "skills", "LICENSE", "README.md")
 SKILL_PATH = re.compile(r"skills/([^/]+)/SKILL\.md")
@@ -136,17 +135,16 @@ def build(commit, output):
         raise ValueError("--commit requires the full lowercase Git SHA")
     if git("rev-parse", f"{commit}^{{commit}}").decode().strip() != commit:
         raise ValueError("--commit must identify a commit")
-    git("merge-base", "--is-ancestor", PRODUCT, commit)
     pinned_recipe = git("show", f"{commit}:packaging/build.py").replace(b"\r\n", b"\n")
     if pinned_recipe != Path(__file__).read_bytes().replace(b"\r\n", b"\n"):
         raise ValueError("Run the build recipe from the pinned commit")
     version = json.loads(git("show", f"{commit}:distribution.json"))["version"]
     if not re.fullmatch(r"\d+\.\d+\.\d+-local\.\d+", version):
         raise ValueError("Invalid local release version")
-    expected = public_names(git("ls-tree", "-r", "--name-only", BASELINE, "skills").decode().splitlines())
-    if len(expected) != 51:
-        raise ValueError("Unexpected baseline skill set")
-    expected.add("shipwright-statechart")
+    catalog = json.loads(git("show", f"{commit}:skills/index.json"))["skills"]
+    expected = {entry["name"] for entry in catalog}
+    if not expected or len(expected) != len(catalog):
+        raise ValueError("The committed public skill catalog is empty or contains duplicates")
     if output.exists():
         raise FileExistsError(f"Choose a new output directory: {output}")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -157,7 +155,7 @@ def build(commit, output):
         with ZipFile(BytesIO(git("archive", "--format=zip", commit, *PAYLOAD))) as tracked:
             tracked.extractall(source)
         if public_names(p.relative_to(source).as_posix() for p in files(source)) != expected:
-            raise ValueError("The public skill set differs from the baseline plus statechart")
+            raise ValueError("The public skill set differs from the committed catalog")
 
         metadata = {}
         for name in HOSTS:

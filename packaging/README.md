@@ -10,7 +10,7 @@ The build exports tracked files from the requested commit. It emits four extract
 
 ## Provenance
 
-The accepted product starts at `c86d34b1c25d2061181b98cf43819a3c96ad8a31`, descended from recovered Codex package `131a211f61cdbf64f14cbecf66841f3643708eeb`. The release input is a descendant of the accepted product. The Orders fixture changes remain acceptance evidence outside this release lineage. The build compares its public skill names to the 51 recovered entries plus `shipwright-statechart`. It packages the retained runtime and documentation, with public discovery confined to `skills/`.
+The accepted product starts at `c86d34b1c25d2061181b98cf43819a3c96ad8a31`, descended from recovered Codex package `131a211f61cdbf64f14cbecf66841f3643708eeb`. The package manifests retain the accepted product SHA as historical provenance and record the exact input as `source_commit`. The build checks the public skill directories against the input commit catalog at `skills/index.json`. A shallow checkout of the input commit is enough to build all four packages. It packages the retained runtime and documentation, with public discovery confined to `skills/`.
 
 The recovered baseline omitted its original multi-host build recipe. This recipe reconstructs Codex marketplace wiring from the registered local market and uses the archived Shipwright `1.1.1-local.1` Claude Code and Cursor manifests as reference for their host-specific wiring. Claude uses its default `skills/` scan. Cursor declares the public skills path and uses the retained icon. The reconstruction excludes retired hook declarations, old bootstrap material, and the old Cursor flow-first rule. OpenCode reuses the accepted index builder and packages the complete payload with a local skills path.
 
