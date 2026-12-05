@@ -157,6 +157,8 @@ def build(commit, output):
         if public_names(p.relative_to(source).as_posix() for p in files(source)) != expected:
             raise ValueError("The public skill set differs from the committed catalog")
 
+        script(source, "scripts/build_opencode_index.py", "--check")
+
         metadata = {}
         for name in HOSTS:
             release, plugin = build_host(stage, name, source, commit, version, expected)
