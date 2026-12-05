@@ -12,10 +12,11 @@ import sys
 SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 
 
-def check(destination, branch, before, candidate, landed):
+def check(destination, branch, before, candidate, landed, required_commits=()):
     if not destination.is_absolute() or not branch:
         return {"verified": False, "reason": "explicit_destination_required"}
-    if not all(SHA.fullmatch(pin) for pin in (before, candidate, landed)):
+    required_commits = list(dict.fromkeys(required_commits))
+    if not all(SHA.fullmatch(pin) for pin in (before, candidate, landed, *required_commits)):
         return {"verified": False, "reason": "full_commit_pins_required"}
     destination = destination.resolve(strict=True)
 
@@ -40,6 +41,15 @@ def check(destination, branch, before, candidate, landed):
         git("merge-base", "--is-ancestor", candidate, head)
     except subprocess.CalledProcessError:
         return {"verified": False, "reason": "destination_lineage_mismatch", "head": head}
+
+    missing = []
+    for commit in required_commits:
+        try:
+            git("merge-base", "--is-ancestor", commit, head)
+        except subprocess.CalledProcessError:
+            missing.append(commit)
+    if missing:
+        return {"verified": False, "reason": "required_commits_missing", "head": head, "missing_commits": missing}
 
     common_base = git("merge-base", before, candidate).decode("ascii").strip()
     changed = paths("diff", "--no-renames", "--name-only", "-z", before, head)
@@ -68,7 +78,7 @@ def check(destination, branch, before, candidate, landed):
     if mismatches:
         return {"verified": False, "reason": "destination_files_mismatch", "paths": sorted(mismatches)}
     return {"verified": True, "worktree": str(destination), "branch": branch, "before": before,
-            "candidate": candidate, "head": head, "checked_paths": len(changed)}
+            "candidate": candidate, "head": head, "checked_paths": len(changed), "required_commits": required_commits}
 
 
 def main():
@@ -78,9 +88,12 @@ def main():
     parser.add_argument("--before", required=True)
     parser.add_argument("--candidate", required=True)
     parser.add_argument("--landed", help="Independently verified merge result when it differs from candidate")
+    parser.add_argument("--require-ancestor", action="append", default=[], metavar="SHA",
+                        help="Full SHA of an expected delivered commit. Repeat for each commit.")
     args = parser.parse_args()
     try:
-        result = check(args.destination, args.branch, args.before, args.candidate, args.landed or args.candidate)
+        result = check(args.destination, args.branch, args.before, args.candidate,
+                       args.landed or args.candidate, args.require_ancestor)
     except (OSError, ValueError, subprocess.CalledProcessError):
         result = {"verified": False, "reason": "destination_could_not_be_checked"}
     print(json.dumps(result))

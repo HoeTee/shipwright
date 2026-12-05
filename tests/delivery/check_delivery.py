@@ -158,10 +158,14 @@ def check_local_landing(stage):
     (destination / "settings.txt").write_text("user edit\n", encoding="utf-8")
     (destination / "notes.txt").write_text("user notes\n", encoding="utf-8")
 
-    def verify(worktree, reason=None):
-        result = json.loads(run(sys.executable, str(ROOT / "scripts/check_local_landing.py"),
-                                "--destination", str(worktree), "--branch", "main", "--before", before,
-                                "--candidate", candidate, code=1 if reason else 0))
+    def verify(worktree, reason=None, *, required=(), landed=None):
+        argv = [sys.executable, str(ROOT / "scripts/check_local_landing.py"),
+                "--destination", str(worktree), "--branch", "main", "--before", before, "--candidate", candidate]
+        for commit in required:
+            argv.extend(("--require-ancestor", commit))
+        if landed:
+            argv.extend(("--landed", landed))
+        result = json.loads(run(*argv, code=1 if reason else 0))
         assert result["verified"] is (reason is None) and result.get("reason") == reason, result
         return result
 
@@ -182,6 +186,28 @@ def check_local_landing(stage):
     git(destination, "add", "product.txt")
     (destination / "product.txt").write_text("combined\n", encoding="utf-8")
     verify(destination, "destination_files_mismatch")
+
+    git(destination, "restore", "--staged", "product.txt")
+    extra = stage / "parallel worker"
+    git(destination, "worktree", "add", "-b", "parallel-worker", str(extra), before)
+    (extra / "extra.txt").write_text("parallel result\n", encoding="utf-8")
+    git(extra, "add", "extra.txt")
+    git(extra, "commit", "-m", "Complete parallel result")
+    parallel = git(extra, "rev-parse", "HEAD")
+    assert verify(destination, required=(candidate,))["required_commits"] == [candidate]
+    required = (candidate, parallel)
+    result = verify(destination, "required_commits_missing", required=required)
+    assert result["missing_commits"] == [parallel], result
+    verify(destination, "full_commit_pins_required", required=(parallel[:8],))
+
+    git(integration, "merge", "--no-edit", parallel)
+    combined = git(integration, "rev-parse", "HEAD")
+    git(destination, "merge", "--ff-only", combined)
+    result = verify(destination, required=required, landed=combined)
+    assert result["head"] == combined and result["required_commits"] == list(required), result
+    assert (destination / "extra.txt").read_text(encoding="utf-8") == "parallel result\n"
+    assert git(destination, "show", ":settings.txt") == "staged user edit"
+    assert (destination / "settings.txt").read_text(encoding="utf-8") == "user edit\n"
 
 
 def check_migration(stage):
