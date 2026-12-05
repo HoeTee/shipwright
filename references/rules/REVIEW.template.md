@@ -1,37 +1,37 @@
 # Project review notes
 
-> 这是输出结构模板。按本项目契约、代码和风险写出完整初稿；没有代码时先写验收与失效标准，形成模块后补路径。移除此提示，不把占位表格当作审查标准。
+> This is an output structure template. Write a complete first draft from this project's contracts, code, and risks; when there is no code yet, write the acceptance and failure criteria first, and add paths once modules form. Remove this note; do not treat placeholder tables as review standards.
 
 ## Failures and the blocking bar
 
-用业务后果说明什么算失败，区分功能、数据、权限、状态与产物问题。列明确阻断条件及建议处理方式，避免模糊“关注质量”。
+State in terms of business consequences what counts as failure, separating functional, data, permission, state, and artifact problems. List explicit blocking conditions and suggested handling; avoid a vague "mind the quality".
 
 ## Review scope
 
-检查当前完整 diff 和相关使用方。列有理由的排除路径；不要因内网不可达跳过可离线验证的请求契约或共享模块。详细事实引用项目工作说明。
+Check the current full diff and related consumers. List exclusion paths with reasons; do not skip request contracts or shared modules that can be verified offline because the intranet is unreachable. Detailed facts cite the project working notes.
 
 ## Module check matrix
 
 | Module or path, with the source | Condition that must hold | Observable failure | Verification entry and evidence | What a person must decide |
 |---|---|---|---|---|
-| 根据实际模块填写 | 正常、边界和失败承诺 | 写具体触发条件和后果 | 链接实际测试或执行步骤并标状态 | 写具体业务或架构决定 |
+| Fill from actual modules | Normal, boundary, and failure promises | Write the concrete trigger and consequence | Link the actual tests or execution steps and mark status | Write the concrete business or architecture decision |
 
-按变更影响与调用关系选择对应条目，发现跨模块影响时扩大范围，不机械把所有模块每次读完。
+Choose the matching entries by change impact and call relations, widen the scope when cross-module impact is found, and do not mechanically read every module every time.
 
 ## Finding format and summary
 
-摘要分别报告 P0/P1/P2 未解决数量，逐项按级别排序；无发现也明确各级为零。每项包含 `[P1] 标题`、是否阻断、文件/行号/commit、触发条件、后果、证据与执行状态、建议修复及处理状态。等级采用当前审查标准；项目已有级别时说明映射，不能降低原门槛。分清新增、既有、被激活旧问题、疑点与误报，已修复项另列。风格建议由现有工具处理并限制噪声。
+The summary reports the unresolved P0/P1/P2 counts separately and sorts items by level; with no findings, state each level is zero. Each item includes `[P1] title`, whether it blocks, file/line/commit, trigger condition, consequence, evidence and execution status, suggested fix, and handling status. Levels follow the current review standard; when the project has its own levels, state the mapping and do not lower the original bar. Separate new, pre-existing, reactivated old problems, doubts, and false positives; list fixed items separately. Style suggestions are handled by existing tools, with noise limited.
 
 ## Comment handling and re-review
 
-真实问题复现或核证后修复，误报附理由；同类检查其他受影响实例。同一问题复用原线程，无新证据不重复报告。复核原问题、新 diff 和关联上下文，不无限引入无关存量修改。
+Fix real problems after reproducing or verifying them; give reasons for false positives; check other affected instances of the same class. Reuse the original thread for the same problem, and do not re-report without new evidence. Re-check the original problem, the new diff, and related context, without endlessly pulling in unrelated existing changes.
 
-记录开 PR 之后的 AI 审查次数和对应版本。开 PR 前的执行和修改不计入。轮次上限的数字只定义在 shipwright-fix，不写进本文件，也不写进 AGENTS.md。阻断项清除就结束。达到上限仍有阻断项时暂停自动返修，交付证据和方案给用户。CI 重跑和人工反馈不计轮。创建 PR 或换方法不把已计数清零。需求冲突或重要取舍立即交给用户。
+Record the number of AI reviews after the PR opened and the matching versions. Runs and changes before the PR opened do not count. The round cap number is defined only in shipwright-fix, not written into this file or into AGENTS.md. The loop ends when blockers are cleared. When the cap is reached with blockers remaining, pause automatic fixing and deliver the evidence and options to the user. CI reruns and human feedback do not count as rounds. Creating a PR or switching methods does not reset the count. Requirement conflicts or important trade-offs go to the user immediately.
 
 ## Human review and version
 
-链接本项目人工审核包要求：分级发现摘要与逐项处理、关键片段、explainer、调用/数据关系、实际检查、产物与待判断项。结论绑定 PR/commit；影响结论的新提交重新核对。AI 结论不冒充人类批准。
+Link this project's human review packet requirements: graded finding summary and per-item handling, key excerpts, explainer, call/data relations, actual checks, artifacts, and items to judge. The verdict is bound to the PR/commit; new commits that affect the verdict are rechecked. AI conclusions do not impersonate human approval.
 
 ## Missed findings and false positives
 
-确认的事故补程序回归；审查漏检或误报补坏改动/干净改动样例，校准规则和审查器，不能只增加评论数量。
+Confirmed incidents get a program regression; review misses or false positives get bad-change / clean-change samples to calibrate the rules and reviewers; just adding more comments is not enough.

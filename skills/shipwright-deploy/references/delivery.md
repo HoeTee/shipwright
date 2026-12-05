@@ -1,8 +1,8 @@
 ## Merge and release
 
-- 记录 PR、合并 commit、对应检查、人工结论及风险/恢复说明。
-- 核对实际合并组合的检查证据；新组合未验证则补所需检查，不机械把一切测试再跑一遍。
-- 需要发布时才进入当前项目发布方式，关联确切 commit、版本、产物及配置。不是每个 PR 都必须发布。
-- 回读 [deployment profile](deployment.md)，核对目标与方式。首次采用或变化需用户确认，必要代码适配先回 PR。
-- 目标实际版本、关键业务路径及产物验收分别留证。开发通过、Git 平台发布、交付包传递不等于目标已部署或验收。
-- 合并队列、功能开关、分批发布只在真实风险与需求需要时接入，不照搬团队全部设施。
+- Record the PR, merge commit, matching checks, human verdict, and risk / recovery notes.
+- Check the check evidence for the actual merged combination; if the new combination is unverified, add the needed checks instead of mechanically rerunning every test.
+- Enter the project's release process only when a release is needed, tied to the exact commit, version, artifact, and config. Not every PR must be released.
+- Reread the deployment profile (`deployment.md`) and check the target and method. First adoption or a change needs user confirmation; necessary code adaptation goes back to a PR first.
+- Keep separate evidence for the target's actual version, key business paths, and artifact acceptance. Passing in development, a Git platform release, or passing on a delivery package is not the same as deployed or accepted on the target.
+- Merge queues, feature flags, and staged rollouts are added only when real risk and need call for them; do not copy a team's whole setup.

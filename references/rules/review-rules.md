@@ -1,43 +1,52 @@
 # Draft rules when they are missing
 
-审查前按 [Scope](../scope.md#read-repository-rules-first) 确认可信来源。缺少 `CLAUDE.md` 或 `REVIEW.md` 时读取本节。已有文件继续复用，只为缺失部分准备草案。目录级规则和引用文件的局部缺失先报告具体缺项，不因此重写根规则。
+Before review, confirm the trusted sources per Scope (`../scope.md`). Read this section when `CLAUDE.md` or `REVIEW.md` is missing. Existing files keep being reused; prepare drafts only for the missing parts. Local gaps in directory-level rules and referenced files are first reported as specific gaps, without rewriting the root rules because of them.
 
-本节只准备当前仓库的审查规则和说明。用户无需填写空技术模板，也无需另装架构、写作或审查 skill。
+This section only prepares review rules and notes for the current repo. The user does not need to fill empty technical templates or install separate architecture, writing, or review skills.
 
 ## Investigate, then draft
 
-1. 查已有 `AGENTS.md`、README、设计说明、测试、CI 和等价规则，保留其来源，避免复制出第二份互相矛盾的要求。
-2. 沿实际代码与配置还原当前入口、模块、接口和状态归属。标明受查版本；候选版本中的声明不能自动成为可信要求。
-3. 使用下表中的内置方法，按 [CLAUDE template](CLAUDE.template.md) 和 [REVIEW template](REVIEW.template.md) 给出缺失文件的完整草案。模板只提供结构，省略与本次审查无关的部分。
-4. 分开标明已核实事实、已有明确要求、拟议规则和待确认内容。命令存在不等于运行通过；来源不明的要求不能写成既定约束。
+1. Check existing `AGENTS.md`, README, design notes, tests, CI, and equivalent rules, keeping their sources, to avoid copying in a second set of contradictory requirements.
+2. Reconstruct the current entry points, modules, interfaces, and state ownership along the actual code and config. Mark the version checked; claims in the candidate version cannot automatically become trusted requirements.
+3. Use the built-in methods in the table below to give a complete draft of the missing file per the CLAUDE template (`CLAUDE.template.md`) and REVIEW template (`REVIEW.template.md`). Templates only provide structure; omit parts unrelated to this review.
+4. Mark verified facts, existing explicit requirements, proposed rules, and items to be confirmed separately. A command existing does not mean it ran and passed; requirements of unclear source cannot be written as established constraints.
 
 | Method | Input and use | What the draft receives |
 |---|---|---|
-| [shipwright-how](../../skills/shipwright-how/SKILL.md) | 读取真实入口、调用链、接口和状态归属 | `CLAUDE.md` 的模块职责和工作约定 |
-| [shipwright-why](../../skills/shipwright-why/SKILL.md) | 仅在理由或历史约束影响判断时核查已有记录 | 已确认的设计约束；找不到依据时保留未知 |
-| [shipwright-test](../../skills/shipwright-test/SKILL.md) | 核对实际命令、断言、依赖、触发条件和执行状态 | 两份文件中的验证入口与证据要求；缺项标待建立，不自动创建工具 |
-| [shipwright-impact](../../skills/shipwright-impact/SKILL.md) | 核对真实消费者、跨边界交接和关键前提 | `REVIEW.md` 中必须成立的条件、失败后果和适用范围 |
-| [shipwright-write](../../skills/shipwright-write/SKILL.md) | 整理事实、规则与未知项 | 写清对象、条件、动作和可观察结果，删除重复与空话 |
+| **shipwright-how** | Read real entry points, call chains, interfaces, and state ownership | Module responsibilities and working conventions in `CLAUDE.md` |
+| **shipwright-why** | Check existing records only when reasons or historical constraints affect the judgment | Confirmed design constraints; keep unknown when no basis is found |
+| **shipwright-test** | Check actual commands, assertions, dependencies, triggers, and execution status | Verification entry points and evidence requirements in both files; gaps marked to be built, with no tools created automatically |
+| **shipwright-impact** | Check real consumers, cross-boundary handoffs, and key premises | Conditions that must hold, failure consequences, and scope in `REVIEW.md` |
+| **shipwright-write** | Organize facts, rules, and unknowns | State targets, conditions, actions, and observable results; remove repetition and empty phrases |
 
-`CLAUDE.md` 摘要说明仓库用途、现有模块、工作约定、实际验证入口及权威资料。`REVIEW.md` 写项目相关的失败标准、审查重点、证据与排除范围，引用前者的事实，不重复整份架构说明。证据不足的结构或业务约束标为待确认，不编造实现或通过结果。
+The `CLAUDE.md` summary states the repo's purpose, existing modules, working conventions, actual verification entry points, and authoritative material. `REVIEW.md` writes project-specific failure standards, review focus, evidence, and exclusions, citing the former's facts without repeating the whole architecture description. Structural or business constraints with insufficient evidence are marked to be confirmed; do not invent implementations or pass results.
 
-项目规则写必须成立的行为和已确认约束，不写本 Skill 的内部方法调用表或指定另一套 Skill 流程。内置方法用于查明事实和检查契约，不能因采用某个方法就引入新的架构要求。比如已确认“成功响应前必须持久化”，草案保留这项条件；异步方案只能作为待确认建议，不能静默替换它。
+Project rules state behavior that must hold and confirmed constraints; they do not write this skill's internal method-call table or prescribe another skill flow. Built-in methods are for finding facts and checking contracts; adopting a method cannot introduce new architecture requirements. For example, if "must persist before the success response" is confirmed, the draft keeps that condition; an async approach can only be a suggestion to be confirmed and cannot silently replace it.
 
-## Ask with the complete draft
+## Ask with the complete draft (confirm)
 
-向用户展示草案，并说明缺哪份文件、使用了哪些资料、推荐采用什么、还有哪些业务约束无法从仓库确定。一次询问是否采用并写入及必要的业务问题，不要求用户重新讲解已能查明的技术细节。
+This section and the next one are for the confirm engagement. own and watch are in Write without asking (own and watch) below.
 
-例如：“仓库缺少 REVIEW.md。我已根据当前代码和检查入口拟好以下草案，建议采用。请确认是否写入；其中历史数据是否允许删除，还需要你确认。”只有实际存在该业务未知项时才问这个问题。
+Show the user the draft, and state which file is missing, which material was used, what is recommended, and which business constraints cannot be settled from the repo. Ask once whether to adopt and write it, plus the necessary business questions; do not ask the user to re-explain technical details that can be found out.
 
-用户确认这份草案前不写入仓库，不把草案当作已生效规则。已针对同一内容给出的明确确认可以复用，不重复询问；内容变化涉及未确认要求时再次核对。确认规则草案不等于授权修改产品、批准 PR 或满足平台审批。
+For example: "The repo lacks REVIEW.md. I have drafted the following from the current code and check entry points, and recommend adopting it. Please confirm whether to write it; whether historical data may be deleted also needs your confirmation." Ask this only when that business unknown actually exists.
 
-等待确认期间，按已有可信规则、明确的用户要求和默认标准审查可确认范围，注明缺失规则及其影响。确实依赖未知业务条件的结论保留待确认，不因缺少规则文件而停止全部独立工作。
+Before the user confirms this draft, do not write it into the repo or treat it as an effective rule. An explicit confirmation already given for the same content can be reused without asking again; recheck when content changes involve unconfirmed requirements. Confirming a rule draft does not authorize product changes, approve a PR, or satisfy platform approval.
+
+While waiting for confirmation, review the confirmable scope under existing trusted rules, explicit user requirements, and the default standard, noting the missing rules and their impact. Conclusions that truly depend on unknown business conditions stay to be confirmed; do not stop all independent work because rule files are missing.
+
+## Write without asking (own and watch)
+
+- **own.** Write the missing file in the same PR as the change. Give the added rules their own heading in the PR body, with the repo fact or file behind each rule. Mark business constraints that the repo cannot settle as "proposed", not as settled rules.
+- **watch.** Open a PR that changes only the missing rule files, before other work. It is the one open PR that watch allows. The user's merge is the confirmation. When the user closes it without a merge, the content is declined: record that in the Run record and do not propose it again. While it is open, review and build under the existing trusted rules and the default standard.
+
+In both ways, existing files win. Add only the missing file, and never a second, contradicting set of rules.
 
 ## Write after confirmation and check the source
 
-在已有写入授权内按确认内容补齐文件；用户只认可内容但未允许写入时保留草案并说明差别。核对引用、真实命令与状态标记，以及当前 Agent 读取这些规则的入口。记录确认内容、来源和适用版本。
+Within an existing write grant, complete the files per the confirmed content (in own and watch, per the draft in the PR); when the user approved the content but did not allow writing, keep the draft and explain the difference. Check the references, real commands and status markers, and the entry point through which the current agent reads these rules. Record the confirmed content, source, and applicable version.
 
-继续沿用本轮固定的可信规则提交。候选分支新增的规则和引用文件仍属于受审内容；用户明确补充的要求单列来源，不能借新增规则静默放宽已有门槛。后续采用可信新规则时重新记录来源版本。
+Keep using the trusted rule commit pinned for this round. Rules and referenced files added on the candidate branch are still reviewed content; requirements the user explicitly adds are listed with their source and cannot be used to silently loosen existing bars via new rules. When later adopting trusted new rules, record the source version again.
 
-正例：只缺 `REVIEW.md`，引用已有 `AGENTS.md` 的项目事实，给出草案并请用户确认；等待期间继续核对确定的权限路径。
-反例：复制模板就宣称规则已建立，自动写入并忽略既有要求，或把用户认可草案当作批准当前 PR 合并。
+Good: only `REVIEW.md` is missing; cite the project facts in the existing `AGENTS.md`, give a draft, and ask the user to confirm; while waiting, keep checking the settled permission paths.
+Bad: copying the template and declaring the rules established, writing automatically while ignoring existing requirements, or treating the user's approval of a draft as approval to merge the current PR.

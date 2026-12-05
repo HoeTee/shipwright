@@ -1,57 +1,67 @@
 # Numbers
 
-质量在前，硬指标在后。质量没变差，硬指标下降，才算赢。tokens 更少但质量更低，不算赢。
+Quality first, hard metrics second. It is a win only if quality did not get worse and hard metrics went down. Fewer tokens with lower quality is not a win.
 
-报数字之前，先读共享原则 [explain-the-number](../../../references/principles/explain-the-number.md)（[原则目录](../../../references/principles/README.md)）。评测还要问：每次运行是否真的做了任务，差距是否跨题成立，场景是否就是平时的工作。原则正文不在这里复述。
+Before reporting a number, read the shared principle explain-the-number (`../../../references/principles/explain-the-number.md`) (principles directory (`../../../references/principles/README.md`)). An eval also asks: did each run actually do the task, does the gap hold across questions, is the scenario the usual work. The principle text is not repeated here.
 
-日常 Run record 里的趋势指标只是信号。没有不装 skill 的那一版，就不能说这次 skill 省了多少行或多少 tokens。
+Trend metrics in the day-to-day Run record are only signals. Without a no-skill version, you cannot say how many lines or tokens the skill saved this time.
 
 ## Metrics
 
-| 类别 | 指标 | 说明 |
+| Category | Metric | Notes |
 | --- | --- | --- |
-| 主指标：质量 | 隐藏检查通过率 | 真实修复的测试能不能过；安全题跑恶意输入 |
-| 主指标：质量 | 评委评分 | 3–6 条具体标准，只给评委 |
-| 主指标：质量 | 完整度 0–3 | 代码更短时，有没有做完整件事。0 是占位，1 缺核心行为，2 缺一条写明的要求，3 是做完了 |
-| 主指标：审查类 | 漏检、误报、重复、有害建议 | 来自 lifecycle。只数评论条数不算 |
-| 主指标：测试质量 | 需要测试时有没有写；注入小 bug 后测试抓住多少 | 见 [question-bank.md](question-bank.md)。写测试不算冗余 |
-| 次要指标 | 改动行数（不含测试）、输出 tokens、用时、费用、对话轮数 | 行数只数源码。测试另行记录 |
+| Primary: quality | Hidden-check pass rate | Do the real fix's tests pass; security questions run malicious input |
+| Primary: quality | Judge score | 3–6 concrete criteria, given only to the judge |
+| Primary: quality | Completeness 0–3 | When the code is shorter, did it do the whole job. 0 is a placeholder, 1 misses core behavior, 2 misses one stated requirement, 3 is done |
+| Primary: review | Misses, false positives, duplicates, harmful suggestions | From lifecycle. Counting comments alone does not count |
+| Primary: test quality | Were tests written when needed; how many injected small bugs the tests catch | See `question-bank.md`. Writing tests is not bloat |
+| Secondary | Lines changed (excluding tests), output tokens, time, cost, conversation turns | Lines count source only. Tests are recorded separately |
 
-判定用 `scripts/stats.py` 的 `decide`。质量显著变差是 `regressed`。质量没有显著变差且硬指标显著下降是 `improved`。差距落在噪声里是 `no-measurable-difference`。说不出限制因素、两组设置不一样、没查出错数，或没确认真做了任务，是 `inconclusive`，并写明缺什么。
+The verdict uses `decide` in `scripts/stats.py`. Quality significantly worse is `regressed`. Lower hard metrics justify `improved` only with quality superiority or explicit noninferiority evidence. Otherwise cheaper with uncertain quality is `inconclusive`. A gap inside the noise is `no-measurable-difference`. Unable to name the limiting factor, arms set up differently, errors not counted, or not confirmed that the task was actually done is `inconclusive`, stating what is missing.
+
+Before running, declare the maximum acceptable absolute quality loss. For pass rates 0.05 means five percentage points, not a universal recommended margin. Supply `quality_noninferiority={"margin": margin}` to `decide`; it consumes the interval computed by `summarize_quality`. An optional legacy `range95` must exactly match that computed interval; an invented zero-width interval cannot bypass the gate. The lower bound must be no lower than the negative margin. No significant loss alone does not establish noninferiority.
+
+Example: with a predeclared margin of 0.05, a difference interval of [-0.02, 0.08] supports noninferiority. An interval of [-0.15, 0.08] does not; fewer tokens then remains inconclusive. Equal observed pass counts alone do not establish zero uncertainty.
 
 ## Before you run anything
 
-- 先写下希望能说的那句话，以及什么结果会发布、回退或继续改。问题是用来检验这句话的。
-- 读测量脚本。记下它计时、计数和忽略的是什么。
-- 看机器是否忙。停不掉别的负载时，各组交替跑，让它们看到同样的噪声，并在报告里说明。
+- First write the sentence you hope to say, and which results mean ship, roll back, or keep changing. The questions exist to test that sentence.
+- Read the measurement script. Note what it times, counts, and ignores.
+- Check whether the machine is busy. If other load cannot be stopped, alternate the arms so they see the same noise, and say so in the report.
 
-快速估数且用户要的就是一次运行时，一次就够。仍要检查下面的第 4 问和第 7 问，并写明只有一次。在几个选项里做选择时，一次运行不够。
+For a quick estimate when the user wants exactly one run, one is enough. Still check questions 4 and 7 below, and state that there was only one run. When choosing among several options, one run is not enough.
 
 ## Seven questions
 
-每问都用来自运行的证据回答。
+Answer each with evidence from the runs.
 
-1. **Why not double?** 点名限制因素。剖析放在不纳入报告的那次运行里，因为剖析会拖慢工作。用进程 CPU、运行时剖析、I/O 等待和系统调用计数，再对到源码。也看负载发生器：它先饱和时，量到的是负载发生器。改动没有移动数字时，先找到限制因素，再称这个改动没有用。评测里的限制因素常常是：题太简单两组都满分、模型能力到顶，或 skill 根本没被读到。
-2. **Was it tuned?** 每一侧都按正式用法跑：同一模型、同一推理强度、同样的工具、同样的数据。一侧还停在默认设置时，比的是配置，不是要测的东西。调好再比。调不了就不要从这次运行里挑赢家。
-3. **Did it break limits?** 先算账。提升不可能超过 skill 起作用的那部分题的占比。超出这个上限，说明量错了。删掉一段只占运行 10% 的工作，整段最多大约快 11%。超过界限的结果，量到的是别的东西，例如缓存、空操作或 bug。
-4. **Did it error?** 数失败和非成功结果，并核对输出是对的，不只是有。拒绝往往很快，超时和重试往往很慢。脚本不数错误时，把计数加上。超时、崩溃、没交付都计入。
-5. **Does it reproduce?** 每组至少 5 次，交替跑。报告中位数和范围（最小到最大）。差距小于同组几次之间的波动，就写没有可测差异。接近时用秩和检验或脚本自己的统计。
-6. **Does it matter?** 题目要像平时的真实工作，所以从自己的仓库挖。微基准旁边要有用户真正等待的那条路径。一个只占请求 1% 的辅助函数，最多让请求快 1%。
-7. **Did it even happen?** 确认工作发生在被计时或被评分的范围里：请求到达了、行写进去了、代码用了结果、实验组读了 skill、对照组没读。懒计算和超时会给从未发生的工作算出数字。
+1. **Why not double?** Name the limiting factor. Profile in a run that is not part of the report, because profiling slows the work. Use process CPU, runtime profiles, I/O wait, and syscall counts, then map to source. Also look at the load generator: if it saturates first, you measured the load generator. When a change did not move the number, find the limiting factor before calling the change useless. In evals the limiting factor is often: questions too easy so both arms score full marks, the model's ceiling, or the skill never being read.
+2. **Was it tuned?** Run each side the way it is used for real: same model, same reasoning effort, same tools, same data. If one side is still on defaults, you are comparing configs, not the thing under test. Tune, then compare. If it cannot be tuned, do not pick a winner from this run.
+3. **Did it break limits?** Do the math first. The gain cannot exceed the share of questions where the skill acts. Beyond that ceiling, the measurement is wrong. Removing work that is only 10% of a run makes the whole at most about 11% faster. A result past the bound measured something else, such as caching, no-ops, or a bug.
+4. **Did it error?** Count failures and non-success results, and check that outputs are right, not merely present. Rejections tend to be fast; timeouts and retries tend to be slow. If the script does not count errors, add the count. Timeouts, crashes, and no delivery all count.
+5. **Does it reproduce?** At least 5 runs per arm, alternating. Report the median and range (min to max). If the gap is smaller than the spread between runs of the same arm, write no measurable difference. When close, use a rank-sum test or the script's own statistics.
+6. **Does it matter?** Questions should look like real everyday work, so mine them from your own repo. A microbenchmark needs the path the user actually waits on next to it. A helper that is 1% of a request makes the request at most 1% faster.
+7. **Did it even happen?** Confirm the work happened inside the timed or scored scope: the request arrived, the row was written, the code used the result, the treatment arm read the skill, the control arm did not. Lazy evaluation and timeouts produce numbers for work that never happened.
 
 ## How to aggregate
 
-同一组的几次结果取中位数。一次偶然特别好或特别差改变不了它。每题先算实验组中位数除以对照组中位数，再对所有题取几何平均，并附 95% 自助法区间。另报「Y 题里有 X 题更好」。区间跨过 1.0，就是没有可测差异。对照组中位数为 0 的题不进比值，在报告里单列。
+**Quality.** Use `summarize_quality(per_task)`: each task maps to experiment/control score lists. Binary scores are 0 or 1; failed attempts, timeouts and no delivery remain 0. An unattempted or missing arm is an incomplete experiment, not a reason to delete the task. Report passes/attempts and pooled pass rates, plus the equal-task mean difference used for inference. These differ when repeat counts differ. A 3/5 vs 5/5 result is 60% vs 100%, a loss of 40 percentage points; never take binary medians or geometric ratios. For bounded judge scores set `binary=False` and predeclare `bounds`.
 
-两组都满分的题太简单。在报告里单列，不拿来证明差异。
+Predeclare the independence design. The default `independent_tasks` treats each task's mean difference as one independent cluster, bounded by [-w,w], where w is the score-scale width. Repeats within a task can depend arbitrarily; they do not artificially increase the number of independent tasks. Its conservative 95% Hoeffding radius is `w * sqrt(2 * log(40) / task_count)`. This supports a population claim only when the task selection and independence assumptions justify one; a targeted convenience bank cannot establish universal superiority.
 
-`scripts/stats.py` 实现上述算法。`scripts/selftest.py` 在任何一次会花费的运行之前先跑，确认量具本身是好的。
+For a fixed bank whose run scores are all independent conditional on the tasks, predeclare `design="independent_runs"`. The radius is `w * sqrt(log(40) * sum(1/n_experiment + 1/n_control) / (2 * task_count**2))`. This estimates only that bank, not unseen tasks. Neither design assumes identical repeat scores have zero uncertainty. Clip differences to [-w,w]. The bounds are intentionally conservative and may leave small experiments inconclusive. If neither independence assumption is justified, report descriptive counts only and an inconclusive verdict; do not select a narrower design after seeing results. Bound basis: Hoeffding, Probability inequalities for sums of bounded random variables, https://www.cs.rpi.edu/academics/courses/spring06/random/hoefding.pdf.
+
+**Continuous costs/time.** Use `summarize`: compute per-task medians and their geometric-mean ratio; resample task clusters and runs within each selected task for a percentile bootstrap interval. This is an approximate interval, with limited coverage for small banks and repeats. Report "X of Y questions better" and full ranges. Nonpositive medians have no finite log ratio: list them explicitly and make the verdict inconclusive rather than silently claiming a win on the remaining subset. Missing repeat evidence also cannot support a win. This cost interval never establishes quality superiority or noninferiority.
+
+List tasks where both arms score full marks separately, but retain them in the quality denominator. They do not by themselves prove equal capability or zero uncertainty.
+
+`scripts/stats.py` implements this algorithm. `scripts/selftest.py` runs before any run that costs money, to confirm the instrument itself is good.
 
 ## Report
 
-- 先写判定：`improved`、`regressed`、`no-measurable-difference` 或 `inconclusive`。
-- 数字带上单位、次数、范围和限制因素。
-- 声称有差异但说不出限制因素、一侧没调好，或第 4 问和第 7 问没查，就写 `inconclusive`，并写出缺什么。
-- 计划正文留一个主数字。运行、范围和限制因素放进 HTML 报告。
+- Lead with the verdict: `improved`, `regressed`, `no-measurable-difference`, or `inconclusive`.
+- Numbers carry units, run counts, ranges, and the limiting factor.
+- Claiming a difference without naming the limiting factor, with one side untuned, or with questions 4 and 7 unchecked is `inconclusive`, stating what is missing.
+- The plan body keeps one headline number. Runs, ranges, and the limiting factor go in the HTML report.
 
-程序回归（脚本、渲染器坏了）和审查效果（找问题准不准）分开统计，不加成一个分。
+Count program regressions (broken scripts or renderers) and review effectiveness (how accurately problems are found) separately; do not add them into one score.

@@ -1,16 +1,16 @@
 ## Critical business tasks
 
-完整试跑可运行产品，或变更影响关键用户旅程、执行器、模型与提示词、状态或交付产物时，先登记完整业务任务。已有项目规则直接复用。仅改说明文字或格式时，依据受影响输入决定复用范围。
+For a full trial run of a runnable product, or a change affecting key user journeys, executors, models and prompts, state, or delivered artifacts, first register the complete business tasks. Reuse existing project rules directly. When only wording or formatting changed, decide the reuse scope from the affected inputs.
 
-启动真实业务任务前，先找用户是否已确认本批适用数量。数量明确就沿用。数量未定，只问「这次真实验收要跑几个任务？」等待回答期间可以准备候选环境和执行方案。历史批次大小只用于设计参照。
+Before starting real business tasks, first check whether the user already confirmed the count for this batch. If the count is clear, keep it. If not, ask only "How many tasks should this real acceptance run?" While waiting for the answer, you may prepare candidate environments and the execution plan. Historical batch sizes are only a design reference.
 
-Agent 根据当前改动、项目约定和相关历史 session，选择已获准的样本、入口、环境、并发方式、预期结果和通过标准。优先复用最近明确批准且有执行证据的案例，再按当前版本和配置调整。批次按用户选定数量执行。数量覆盖不到某条边界时，单列该边界的验证状态，保留原批次大小。
+Based on the current change, project conventions, and related past sessions, the agent chooses approved samples, entry points, environment, concurrency, expected results, and pass criteria. Prefer reusing the most recent explicitly approved cases with execution evidence, then adjust for the current version and config. The batch runs at the count the user chose. When the count cannot cover some boundary, list that boundary's verification status separately and keep the original batch size.
 
-项目或用户要求真实任务时，使用获授权的业务样本和真实执行链路。必须使用真实模型或外部服务的场景也一并登记。在最终人工合并审核前记录真实任务证据；仅项目事先明确定义为发布后现场验收的目标专属检查保留到对应阶段。该检查标为“发布后待验收”，注明依据、责任和执行办法，不标通过或替代合并前必需检查。不可达本身不构成延后理由，缺项须标明影响并继续核对独立证据。离线 CI 保持原有验证职责。
+When the project or user requires real tasks, use authorized business samples and the real execution chain. Scenarios that must use real models or external services are registered too. Record real-task evidence before the final human merge review; only target-specific checks the project explicitly defined in advance as post-release on-site acceptance are kept for that stage. Such a check is marked "pending acceptance after release", with basis, owner, and how to run it, never marked passed or used to replace required pre-merge checks. Being unreachable is not by itself a reason to defer; missing items must state their impact while independent evidence keeps being checked. Offline CI keeps its original verification duties.
 
-正例：项目已规定发布后核对生产回调，合并前完成必需测试，报告单列回调待验收及责任人。反例：合并前必需的真实任务无法执行，就临时改称发布后检查并请求放行。
+Good: the project already requires checking production callbacks after release; required tests finish before merge, and the report lists the callback as pending acceptance with an owner. Bad: a real task required before merge cannot run, so it is relabeled a post-release check on the spot and release is requested.
 
-证据至少包含候选版本及实际运行版本或产物、环境、样本标识、任务编号、实际执行组件、终态及业务产物断言。入口存在、帮助命令、健康响应、预置成功状态或只下载占位文件均不足以通过。复用旧证据时核对该任务曾真实通过、相关运行输入及环境契约相同，并记录等价依据和执行时间。
+Evidence includes at least the candidate version and the actual running version or artifact, environment, sample identifiers, task numbers, the components actually executed, the final state, and assertions on business artifacts. An entry point existing, a help command, a health response, a preset success state, or downloading only a placeholder file is not enough to pass. When reusing old evidence, check that the task really passed before and that the related run inputs and environment contract are the same, and record the equivalence basis and run time.
 
-正例：合同审查项目只问用户本次跑几个。用户选定数量后，Agent 参考该项目之前的验收 session，确定获授权样本和并发方式。通过 API、队列、Worker 和真实模型完成审查，再核对审查要点及 DOCX 批注。
-反例：用 CI 通过和一份没有审查记录的 DOCX 请求最终人工批准。
+Good: a contract review project only asks the user how many to run this time. After the user chooses the count, the agent consults that project's earlier acceptance sessions to settle authorized samples and concurrency. It completes the review through the API, queue, Worker, and real model, then checks the review points and the DOCX annotations.
+Bad: asking for final human approval with CI passing and a DOCX that has no review record.

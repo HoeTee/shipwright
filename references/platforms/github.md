@@ -1,37 +1,37 @@
-# GitHub 分支：只在选定 GitHub 后读取
+# GitHub branch: read only after GitHub is chosen
 
-先沿用用户明确指定的操作方式。
-已有满足当前任务需要且已验证可用的连接时，直接复用。
-采用 CLI 路径时，才检查并准备本机 `git` 和 `gh`。
-不把 CLI 二进制放进 skill 或项目仓库。
+First follow the operating method the user explicitly specified.
+When a connection already exists that meets the current task's needs and is verified to work, reuse it directly.
+Only when taking the CLI path, check and prepare local `git` and `gh`.
+Do not put CLI binaries into the skill or the project repo.
 
-## 工具与认证
+## Tool and auth
 
 ```powershell
 git --version
 gh --version
 ```
 
-缺少 Git 时，先按 [Git 安装分支](git.md)选择当前系统的步骤。
-仅在缺少 `gh` 且采用 CLI 路径时，执行下面适用的一组安装命令。
-已有版本满足任务要求时复用，不主动升级。
+When Git is missing, first pick the current system's steps from the Git install branch (`git.md`).
+Only when `gh` is missing and the CLI path is taken, run the applicable set of install commands below.
+When an existing version meets the task's needs, reuse it and do not upgrade proactively.
 
 ### Windows / PowerShell
 
-前置条件：WinGet 可用；没有时按官方页面选对应架构的安装器。
+Prerequisite: WinGet is available; without it, pick the installer for your architecture from the official page.
 
 ```powershell
 winget --version
 winget install --id GitHub.cli --source winget
 ```
 
-安装后打开新的终端窗口，再运行 `gh --version`。
-[GitHub CLI 官方 Windows 安装说明](https://github.com/cli/cli/blob/trunk/docs/install_windows.md)
+After installing, open a new terminal window, then run `gh --version`.
+GitHub CLI official Windows install guide (`https://github.com/cli/cli/blob/trunk/docs/install_windows.md`)
 
 ### Linux / shell
 
-先读取 `/etc/os-release`、架构及所需包管理器版本，只执行对应分支。
-Debian / Ubuntu：以下步骤使用官方软件源，前提是能使用 sudo 和访问该源。
+First read `/etc/os-release`, the architecture, and the needed package manager version, and run only the matching branch.
+Debian / Ubuntu: the steps below use the official package source, assuming sudo is available and the source is reachable.
 
 ```sh
 sudo apt-get update
@@ -46,10 +46,10 @@ sudo apt-get update
 sudo apt-get install -y gh
 ```
 
-逐步执行，任何一步失败都停止后续安装并处理原因。
-复用该源前核对现有配置；不覆盖用户有意指定的其他来源。
+Run step by step; if any step fails, stop the rest of the install and deal with the cause.
+Before reusing this source, check the existing config; do not overwrite other sources the user deliberately set.
 
-Fedora / RPM，先运行 `dnf --version`。DNF5 分支：
+Fedora / RPM: first run `dnf --version`. DNF5 branch:
 
 ```sh
 sudo dnf install dnf5-plugins
@@ -57,7 +57,7 @@ sudo dnf config-manager addrepo --from-repofile=https://cli.github.com/packages/
 sudo dnf install gh
 ```
 
-DNF4 分支：
+DNF4 branch:
 
 ```sh
 sudo dnf install 'dnf-command(config-manager)'
@@ -65,32 +65,32 @@ sudo dnf config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.re
 sudo dnf install gh
 ```
 
-其他发行版按 [GitHub CLI 官方 Linux 安装说明](https://github.com/cli/cli/blob/trunk/docs/install_linux.md)补齐。
-执行时核对官方源与签名说明，安装后运行 `gh --version`。
-本资料提供常用系统分支，不把所有 Linux 发行版当成相同环境。
+Other distributions: complete per the GitHub CLI official Linux install guide (`https://github.com/cli/cli/blob/trunk/docs/install_linux.md`).
+When running, check the official source and signature notes; after installing, run `gh --version`.
+This document covers common system branches and does not treat every Linux distribution as the same environment.
 
-### 身份与仓库验证
+### Identity and repository verification
 
-需要登录时执行 `gh auth login --hostname HOST`。
-已有登录先执行 `gh auth status --hostname HOST`，不重复登录。
-用 `gh repo view HOST/OWNER/REPO` 验证目标仓库访问。
-HOST、仓库和目标分支由项目事实确定；GitHub.com 的 HOST 是 github.com。
-下文 R 代表已确定的 HOST/OWNER/REPO，NUMBER 等大写占位符执行前替换，不当作默认 main。
+When login is needed, run `gh auth login --hostname HOST`.
+With an existing login, first run `gh auth status --hostname HOST`; do not log in again.
+Verify access to the target repo with `gh repo view HOST/OWNER/REPO`.
+HOST, repo, and target branch are set by project facts; for GitHub.com the HOST is github.com.
+Below, R stands for the settled HOST/OWNER/REPO; uppercase placeholders such as NUMBER are replaced before running and are not a default main.
 
-版本与认证命令适用于 Windows 和 Linux；占位符按实际平台填写。
+The version and auth commands apply to both Windows and Linux; fill placeholders for the actual platform.
 
-## 读取 PR、检查与意见
+## Read the PR, checks, and comments
 
-先读取 PR 的目标分支、base 和 head。核对本地 Git 仓库与 PR 的目标仓库一致后，用两个固定提交生成完整差异：
+First read the PR's target branch, base, and head. After checking that the local Git repo matches the PR's target repo, generate the full diff from the two pinned commits:
 
 ```sh
 gh pr view NUMBER --repo R --json number,url,state,baseRefName,baseRefOid,headRefName,headRefOid,reviewDecision,statusCheckRollup
 git diff --no-ext-diff --no-textconv BASE_SHA...HEAD_SHA --
 ```
 
-如果本地缺少对象，从已核对的目标远端获取目标分支和 `refs/pull/NUMBER/head`，再确认原 base 和 head 对象可用。若只能按编号取得平台差异，记录取证前的 base 和 head，执行 `gh pr diff NUMBER --repo R` 后立即再次查询两者。任一 SHA 变化时丢弃该差异，用新 SHA 重新取证。比如作者在查询后推送了新提交，应重新获取差异及对应检查。
+If objects are missing locally, fetch the target branch and `refs/pull/NUMBER/head` from the verified target remote, then confirm the original base and head objects are available. If the platform diff can only be obtained by number, record base and head before collecting it, run `gh pr diff NUMBER --repo R`, and query both again immediately. If either SHA changed, discard that diff and collect again with the new SHA. For example, if the author pushed a new commit after the query, fetch the diff and matching checks again.
 
-读取检查和意见：
+Read checks and comments:
 
 ```sh
 gh pr checks NUMBER --repo R --required
@@ -100,24 +100,24 @@ gh api --hostname HOST --paginate repos/OWNER/REPO/pulls/NUMBER/reviews
 gh api --hostname HOST --paginate repos/OWNER/REPO/pulls/NUMBER/comments
 ```
 
-评论列表和 review 不等于线程解决状态。需要线程状态时使用已选连接器，或执行随包只读 GraphQL 查询。
-[查询文件](../../assets/github-review-threads.graphql)的绝对路径由当前 skill 位置确定，替换 QUERY_FILE：
+Comment lists and reviews are not thread resolution status. When thread status is needed, use the chosen connector, or run the bundled read-only GraphQL query.
+The absolute path of the query file (`../../assets/github-review-threads.graphql`) is determined from the current skill location; replace QUERY_FILE:
 
 ```sh
 gh api graphql --hostname HOST --paginate -F owner=OWNER -F repo=REPO -F number=NUMBER -F "query=@QUERY_FILE"
 ```
 
-查询仅取每个线程首条评论用于定位；完整行内意见用上面的分页接口读取。
-实例缺少所需能力时说明缺项，不能默认线程全部已处理。
-必需检查未设置或结果列表为空，不等于自动满足项目验证清单。
-有等待中的任务按任务状态等待或回报，不通过无限重跑消耗轮次。
+The query fetches only each thread's first comment for locating; read full inline comments with the paginated endpoints above.
+When the instance lacks a needed capability, state what is missing; do not assume every thread is handled.
+Required checks being unset or an empty result list does not automatically satisfy the project's verification list.
+For pending jobs, wait or report per job status; do not burn rounds by rerunning endlessly.
 
-经授权发布技术意见时，将正文写入 UTF-8 文件后使用：
+When authorized to post a technical comment, write the body into a UTF-8 file, then use:
 
 ```sh
 gh pr comment NUMBER --repo R --body-file REVIEW_FILE
 ```
 
-标明技术意见来源和受审版本。读取当前合并门槛和审批状态；要求人工审批时由有资格的人在平台完成。
+State the source of the technical comment and the version under review. Read the current merge bars and approval status; when human approval is required, a qualified person completes it on the platform.
 
-官方参考：[gh api](https://cli.github.com/manual/gh_api) · [gh pr view](https://cli.github.com/manual/gh_pr_view) · [gh pr diff](https://cli.github.com/manual/gh_pr_diff)。
+Official references: gh api (`https://cli.github.com/manual/gh_api`) · gh pr view (`https://cli.github.com/manual/gh_pr_view`) · gh pr diff (`https://cli.github.com/manual/gh_pr_diff`).

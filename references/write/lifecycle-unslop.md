@@ -1,22 +1,22 @@
 # Calibrate the wording
 
-在起草用户回答、Agent 指令或审核材料时使用。目标是让动作、对象、条件和证据容易理解，不改变原有判断。
+Use when drafting user answers, agent instructions, or review materials. The goal is to make actions, targets, conditions, and evidence easy to understand without changing the original judgment.
 
 ## Input and output
 
-输入为待表达的信息及其事实状态。输出保留同一含义、范围和不确定性的文本。检查可以与写作同时完成，不要求重复加载本文件。
+Input is the information to express and its factual status. Output is text with the same meaning, scope, and uncertainty. The check can be done while writing; reloading this file is not required.
 
 ## Checks
 
-- 句子说明谁对什么做了什么。把抽象进展改成可核对的动作或结果。
-- 结论先行，随后给必要依据。相同对象使用一致术语。
-- 区分已完成、已验证、待确认、失败和未执行。
-- 保留否定、条件、例外、版本、权限与风险边界。简化不能削弱含义。
-- 删除重复铺垫和没有证据的强调，避免用篇幅或肯定语气制造可信度。
-- 按目标语言调整表达，不硬套另一种语言的句法、标点或禁词表。
-- 用户疲惫或要求明确决定时，给具体处理与实际状态，避免继续扩大备选清单。
+- Sentences say who did what to what. Turn abstract progress into checkable actions or results.
+- Conclusion first, followed by the needed basis. Use consistent terms for the same target.
+- Separate done, verified, to be confirmed, failed, and not run.
+- Keep negations, conditions, exceptions, versions, permissions, and risk boundaries. Simplifying cannot weaken the meaning.
+- Delete repeated preamble and unsupported emphasis; do not manufacture credibility with length or confident tone.
+- Adjust expression to the target language; do not force another language's syntax, punctuation, or banned-word list.
+- When the user is tired or asks for a clear decision, give the concrete handling and actual state; do not keep widening the list of options.
 
-正例：写“新增入口已经写入，尚未运行真实审查任务”。
-反例：只说“能力已全面接通”，却没有执行证据。
+Good: write "the new entry point is written; no real review task has run yet".
+Bad: saying only "the capability is fully connected" with no execution evidence.
 
-表达校准不授权改代码、修改结论或删掉未解决问题。
+Calibrating wording does not authorize changing code, changing conclusions, or deleting unresolved problems.

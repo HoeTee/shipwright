@@ -4,13 +4,15 @@
 
 Invoked at the end of every other playbook.
 
+Apply this procedure only when the task/session grant includes PR publication. Reuse that grant for necessary commits and feature-branch pushes without repeated questions. A local build or fix does not automatically enter this procedure; return its local evidence instead. Opening grants neither landing nor reviewer approval. Apply the external operation check in `../../../references/delivery.md` before push and PR creation.
+
 **Worktree.** Work from a git worktree off main. Subagents inherit it. Multiple workers on the same branch each get their own worktree, or `git fetch && git reset --hard origin/<branch>` between them. Dirty branch with unrelated work: patch out, fresh worktree, apply. Snarled worktree: reset from main, redo minimally.
 
 **Commits.** Commit liberally. Rebase into small, ordered commits before opening PRs. Each commit is a future PR: landable, ordered to tell the story. Amend when the fix belongs in a just-made commit. New commit when separable. Commit bodies don't restate the subject.
 
 **PRs.** Run shipwright-write from `cursor-team-kit` over the diff before commit and shipwright-comments before review. Write every PR title, description, and commit body with shipwright-write (every layer except Diátaxis, and apply the STE vocabulary rules: one word per action, keep articles, a plain verb over `-ing` where one works), then apply shipwright-write.
 
-**Titles.** Conventional Commits `type(scope): subject`, no trailing period. Type such as `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, or `perf`. Scope is the area, such as `pstack` or `poteto-mode`. Subject is short, imperative, and names a real symbol when one carries the change, for example `fix(pstack): retarget opening-a-pr babysit trigger`.
+**Titles.** Conventional Commits `type(scope): subject`, no trailing period. Type such as `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, or `perf`. Scope is the area, such as `cli` or `parser`. Subject is short, imperative, and names a real symbol when one carries the change, for example `fix(parser): reject an empty option name`.
 
 **Descriptions.** The PR body is a one-minute briefing, not a lab notebook, for a reviewer who has the diff. It says why the change exists, what it leaves out, what it could break, and how you proved it works. Write short, simple sentences with few identifiers, no walls of text. The body becomes the squash commit body, so keep that commit under about 40 lines. Use `##` headings, not bold lead-ins, in this order, and drop a section with nothing to say:
 

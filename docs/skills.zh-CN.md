@@ -1,3 +1,5 @@
+> 此为历史技能清单。当前入口见[简体中文 README](README.zh-CN.md)。
+
 # Skill 列表
 
 [English](skills.md) · [日本語](skills.ja.md) · [한국어](skills.ko.md)

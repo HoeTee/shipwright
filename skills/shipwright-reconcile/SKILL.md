@@ -1,30 +1,30 @@
 ---
 name: shipwright-reconcile
-description: "对账 plans/：复核 DONE、查 BLOCKED、刷新过期计划。用于：新会话开始、合并之后。不要用于：找新问题用 audit。"
+description: "Reconcile plans/: recheck DONE, look into BLOCKED, refresh stale plans. Use for: the start of a new session, after merges. Do not use for: finding new problems, which is audit."
 ---
 
 # shipwright-reconcile
 
-何时用：新会话开始，或一批变更合并之后，先看 `plans/` 还成不成立。
-何时不用：找新问题用 shipwright-audit。本 skill 不删计划文件。
+When to use: at the start of a new session, or after a batch of changes merged, first check whether `plans/` still holds.
+When not to use: finding new problems uses shipwright-audit. This skill does not delete plan files.
 
-`plans/` 已被别的用途占用时，目录是 `advisor-plans/`。编号只增不减。
+When `plans/` is used for something else, the directory is `advisor-plans/`. Numbers only increase.
 
 ## Procedure
 
-1. 读 `plans/README.md` 和每一份计划。用 [reconcile_plans.py](scripts/reconcile_plans.py) 列出状态。BLOCKED 和 IN PROGRESS 会标成需要处理。
-2. 按 [reconcile.md](references/reconcile.md) 处理：
-   - DONE：只抽查便宜的 done criteria 在当前 HEAD 上是否还成立。成立就在索引里标已复核。
-   - BLOCKED：读原因，在代码里看障碍还在不在。做法根本变了就新编号；只是刷新就改原文件。不再做就标 REJECTED，附一行理由。
-   - IN PROGRESS 且已经过期：告诉用户，执行者可能中途停了。有 worktree 就去看。
-   - TODO：跑 drift check。漂移了就先确认问题还在，再更新 Current state 摘录和 `Planned at`。问题已经没了就标 REJECTED，理由写 fixed independently。
-3. 摘录必须来自你自己打开的代码，不抄子代理报告里的行号。
-4. 趋势指标（行数、审查轮次、P0/P1/P2、合并后是否返工）有新事实就追加到 Run record。这只是趋势，不说明 skill 省了多少。AI 审查上限仍只由 shipwright-fix 定义，这里不改那个数。
+1. Read `plans/README.md` and every plan. List statuses with `scripts/reconcile_plans.py`. BLOCKED and IN PROGRESS are flagged as needing attention.
+2. Handle them per `references/reconcile.md`:
+   - DONE: spot-check only cheap done criteria on the current HEAD. If they hold, mark rechecked in the index.
+   - BLOCKED: read the reason and check in the code whether the obstacle is still there. If the approach fundamentally changed, take a new number; if it is just a refresh, edit the original file. If it will not be done, mark REJECTED with a one-line reason.
+   - IN PROGRESS and stale: tell the user the executor may have stopped midway. If there is a worktree, go look.
+   - TODO: run the drift check. If it drifted, first confirm the problem still exists, then update the Current state excerpt and `Planned at`. If the problem is gone, mark REJECTED with the reason fixed independently.
+3. Excerpts must come from code you opened yourself; do not copy line numbers from subagent reports.
+4. Trend metrics (lines, review rounds, P0/P1/P2, rework after merge) are appended to the Run record when there are new facts. They are only trends and do not say how much the skill saved. The AI review cap is still defined only by shipwright-fix; this does not change that number.
 
 ## Stop
 
-报告四件事：哪些 DONE 复核过，哪些计划刷新了，哪些 REJECTED，现在哪些可以执行。不写新的实现，也不开 PR。
+Report four things: which DONE items were rechecked, which plans were refreshed, which were REJECTED, and which can be executed now. Write no new implementation, and open no PR.
 
 ## Handoff
 
-下一份要执行的计划交给 shipwright-build。索引格式沿用 [index.md](../shipwright-plan/references/index.md)。
+The next plan to execute goes to shipwright-build. The index format follows `../shipwright-plan/references/index.md`.

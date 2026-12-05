@@ -1,6 +1,4 @@
 <!--
-Adapted from https://github.com/shadcn/improve (MIT).
-Copyright (c) 2026 shadcn
 Shipwright adds Category `review` and `eval`, Domains, Run record, and Evidence appendix.
 -->
 
@@ -139,7 +137,7 @@ Machine-checkable. ALL must hold:
 - [ ] `pnpm typecheck` exits 0
 - [ ] `pnpm test` exits 0; new tests for <X> exist and pass
 - [ ] `grep -rn "<old pattern>" src/` returns no matches
-- [ ] No files outside the in-scope list are modified (`git status`)
+- [ ] Complete scope check passes against the execution baseline and returned candidate, including committed/staged/unstaged/new files (`skills/shipwright-fix/scripts/check_scope.py` from the plugin root; repeat `--allow` for each scope entry). A bare `git status` cannot detect committed scope escapes.
 - [ ] `plans/README.md` status row updated
 
 ## STOP conditions
@@ -166,7 +164,11 @@ For the human/agent who owns this code after the change lands:
 Append rows while the work is in progress. Do not rewrite earlier rows.
 
 - **Mode**: read-only | plan | change | deliver
-- **Authorization**: each grant in the user's words (local edit, commit, push, comment, open PR, merge, deploy)
+- **Engagement**: confirm | own | watch, and why (the user's words, or "no person present")
+- **Agreed brief**: goal; each decision with its answer and who settled it (user, recommended, or repo fact); out of scope; the check that shows done
+- **Assumptions**: each recommended answer taken without the user, marked reversible or one-way
+- **Authorization**: the user's grant and authorized operations (local edit/checks, commit, push, comment, PR, deploy, deletion). Reuse existing grants without repeating permission questions. Own/change do not create remote grants; merge and approval remain human-only.
+- **Effective requirements**: original request and later amendments; identify superseded requirements; hand these to the reviewer even when no issue or plan exists
 - **Baseline**: `<merge-base SHA>`
 - **Candidate**: `<worktree or branch>` @ `<SHA>`
 - **Scope**: <paths>
@@ -192,7 +194,7 @@ Append rows while the work is in progress. Do not rewrite earlier rows.
 
 ## Index file
 
-The `plans/README.md` template is [index.md](index.md). Copy that file into the target repository. Do not store live plans in this plugin.
+The `plans/README.md` template is `index.md`. Copy that file into the target repository. Do not store live plans in this plugin.
 
 ## Quality bar — check before finishing each plan
 

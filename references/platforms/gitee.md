@@ -1,24 +1,24 @@
-# Gitee 分支：只在选择 Gitee 后读取
+# Gitee branch: read only after Gitee is chosen
 
-先读用户手册或该实例适用的说明，确定现有连接器、CLI、API 或网页入口。
-用户已指定的方式优先，已验证有效的连接复用；不假定必须存在统一官方 Gitee CLI。
-代码传输用 Git，缺 Git 时才读 [Git 安装](git.md)。Git 传输和 PR/CI 能力分别验证。
+First read the user's runbook or the notes that apply to this instance, and identify the existing connector, CLI, API, or web entry point.
+The user's specified method comes first, and a connection already verified to work is reused; do not assume a unified official Gitee CLI must exist.
+Code transfer uses Git; read Git install (`git.md`) only when Git is missing. Verify Git transfer and PR/CI capability separately.
 
-## 可选 Python API 执行器
+## Optional Python API runner
 
-只有采用兼容 Gitee API v5 的 HTTP 路径时，使用随包 [gitee_api.py](../../scripts/gitee_api.py)。
-它使用 Python 标准库；已有连接器或用户 CLI 能完成时不另装 Python。
-执行前从当前 SKILL.md 路径确定脚本绝对路径，下文 SCRIPT_FILE、OWNER、REPO、NUMBER、API_BASE 均由实际任务填写。
+Only when using an HTTP path compatible with Gitee API v5, use the bundled `../../scripts/gitee_api.py`.
+It uses the Python standard library; when an existing connector or the user's CLI can do the job, do not install Python separately.
+Before running, determine the script's absolute path from the current SKILL.md path; SCRIPT_FILE, OWNER, REPO, NUMBER, and API_BASE below are filled in from the actual task.
 
-检查已有 Python，优先复用当前项目兼容解释器。缺少独立工具运行环境才执行安装。
-Windows / PowerShell，WinGet 可用时的独立 Python 3.14 示例：
+Check for an existing Python and prefer reusing the current project's compatible interpreter. Install only when a standalone tool runtime is missing.
+Windows / PowerShell, example of a standalone Python 3.14 when WinGet is available:
 
 ```powershell
 winget install --id Python.Python.3.14 -e --source winget
 ```
 
-安装后打开新终端，运行 python --version。该版本不替代项目声明的运行版本。
-Linux / Debian、Ubuntu：
+After installing, open a new terminal and run python --version. This version does not replace the runtime version the project declares.
+Linux / Debian, Ubuntu:
 
 ```sh
 sudo apt-get update
@@ -26,18 +26,18 @@ sudo apt-get install -y python3
 python3 --version
 ```
 
-Fedora / dnf：
+Fedora / dnf:
 
 ```sh
 sudo dnf install python3
 python3 --version
 ```
 
-未覆盖环境按其 Python 手册补齐。Linux 下将后续 python 换为已确认的 python3 或解释器绝对路径。
-认证按所选手册通过环境变量 GITEE_TOKEN 注入，不放进命令参数、正文文件或输出。令牌未提供时只可预览，不能声称已连接。
-默认 API_BASE 为 https://gitee.com/api/v5；内网实例必须核对路径、网络、认证与协议兼容性。
+For environments not covered, complete the steps from their Python docs. On Linux, replace later python with the confirmed python3 or the interpreter's absolute path.
+Authentication is injected through the GITEE_TOKEN environment variable per the chosen runbook, never in command arguments, body files, or output. Without a token you can only preview, and cannot claim to be connected.
+The default API_BASE is https://gitee.com/api/v5; intranet instances must check path, network, authentication, and protocol compatibility.
 
-## 只读验证与反馈
+## Read-only checks and feedback
 
 ```sh
 python SCRIPT_FILE --api-base API_BASE --path user --select login,id
@@ -47,14 +47,14 @@ python SCRIPT_FILE --api-base API_BASE --path repos/OWNER/REPO/pulls/NUMBER/comm
 python SCRIPT_FILE --api-base API_BASE --path repos/OWNER/REPO/pulls/NUMBER/comments
 ```
 
-接口名称与返回字段须与当前实例手册一致；实际 diff、审查状态和 CI 若不是这些 API 提供，绑定其实际读取入口。
-helper 不自动分页；列表按实例支持的 page/per_page 用 JSON 参数文件传给 --body-file，持续读取到结束，不以第一页当完整。
-记录接口返回的源提交、目标基础以及本次检查关联。无法核对必需门槛时保留未验证。
+Endpoint names and response fields must match the current instance's docs; when the actual diff, review status, and CI do not come from these APIs, bind their actual read entry points.
+The helper does not paginate automatically; for lists, pass page/per_page as the instance supports through a JSON parameter file to --body-file, and keep reading to the end; do not treat the first page as complete.
+Record the source commit, target base, and how this check relates to them as returned by the API. When a required bar cannot be checked, keep it unverified.
 
-## 意见与 CI
+## Comments and CI
 
-经授权发表评论时，按实例手册向对应 PR 的评论接口提交。标明技术意见来源与受审版本。回读实际线程状态和审批要求。
+When authorized to post a comment, submit it to the matching PR's comment endpoint per the instance runbook. State the source of the technical comment and the version under review. Read back the actual thread state and approval requirements.
 
-读取已有流水线的必需检查、运行和日志。核对检查与受审版本的关系。仅能通过网页查看时，使用当前允许的浏览器入口。
+Read the existing pipeline's required checks, runs, and logs. Check how the checks relate to the version under review. When it can only be viewed on the web, use the currently allowed browser entry point.
 
-参考：[Gitee OpenAPI](https://gitee.com/api/v5/swagger)、[API 规范](https://gitee.com/api/v5/swagger_doc)、[流水线](https://help.gitee.com/enterprise/pipeline)、[Windows Python](https://learn.microsoft.com/en-us/windows/dev-environment/python)。
+References: Gitee OpenAPI (`https://gitee.com/api/v5/swagger`), API spec (`https://gitee.com/api/v5/swagger_doc`), Pipelines (`https://help.gitee.com/enterprise/pipeline`), Windows Python (`https://learn.microsoft.com/en-us/windows/dev-environment/python`).

@@ -38,6 +38,8 @@ def skill_files(skill: Path) -> list[str]:
     for path in skill.rglob("*"):
         if not path.is_file():
             continue
+        if any(part in ("__pycache__", "node_modules", ".pytest_cache") for part in path.parts) or path.suffix == ".pyc":
+            continue
         rel = path.relative_to(skill).as_posix()
         if rel.startswith("/") or rel.startswith("../") or "/../" in f"/{rel}/":
             raise SystemExit(f"unsafe catalog path: {skill.name}/{rel}")

@@ -1,38 +1,48 @@
 # TDD
 
-用户明确要求 TDD、先写失败测试，或在修 bug 之前先写回归测试，并且有一条清楚、便宜的测试路径时，用这一节。
+Use this section when the user explicitly asks for TDD, a failing test first, or a regression test before fixing a bug, and there is a clear, cheap test path.
 
-修这类 bug 时，先把坏行为变成可执行的检查，再改产品代码。目标是一条对准这条 bug 的回归测试：修之前失败，修之后通过。
+When fixing such a bug, first turn the bad behavior into an executable check, then change product code. The target is one regression test aimed at this bug: it fails before the fix and passes after.
 
-没有便宜路径时不要硬加测试。现有办法需要大套夹具、脆弱的替身、很慢的端到端设施、只有生产环境才有的状态、含糊的复现步骤，或大片无关夹具改动时，跳过新测试，改用最近的有用验证。
+When there is no cheap path, do not force a test. When the existing means need a big fixture setup, fragile doubles, very slow end-to-end infrastructure, production-only state, vague repro steps, or large unrelated fixture changes, skip the new test and use the nearest useful verification instead.
 
 ## Workflow
 
-1. **弄清 bug。** 写出预期行为、当前行为、受影响路径，以及最小的可观察复现。
-2. **选最窄的可执行检查。** 优先用这条路径上已经在用的单元、组件、集成或回归测试。看不出实用路径时，不要为了走完流程从零造一条。
-3. **先写失败测试。** 加最小的、对准这条 bug 的测试。测试写的是预期行为，不是当前实现的镜像。
-4. **先跑这条新测试，再改产品代码。** 确认它因预期的原因失败。它通过了，或因无关原因失败，就先改测试或复现，再动实现。
-5. **修 bug。** 用满足预期行为的最小产品改动，并保住旁边的契约。
-6. **再跑回归测试。** 确认它现在通过。
+1. **Understand the bug.** Write down the expected behavior, the current behavior, the affected path, and the smallest observable repro.
+2. **Pick the narrowest executable check.** Prefer unit, component, integration, or regression tests already used on this path. When no practical path is visible, do not build one from scratch just to complete the process.
+3. **Write the failing test first.** Add the smallest test aimed at this bug. The test states the expected behavior, not a mirror of the current implementation.
+4. **Run the new test before changing product code.** Confirm it fails for the expected reason. If it passes, or fails for an unrelated reason, fix the test or the repro first, before touching the implementation.
+5. **Fix the bug.** Use the smallest product change that meets the expected behavior, and keep the neighboring contracts intact.
+6. **Run the regression test again.** Confirm it now passes.
 
 ## When a failing test is impractical
 
-改用最近的可执行回归检查：对准的脚本、手工复现命令、浏览器自动化、快照比对、日志断言，或范围收窄的集成检查。
+Before another reproduction attempt, classify its last failure: did the affected behavior run and contradict the hypothesis, did the test setup fail first, or did the environment prevent execution? Repeated setup failures with no new business evidence call for a different setup or entry point, not more temporary infrastructure. Reuse an existing test, narrow the check, or use a lower-level executable path. Keep the original-interface coverage gap visible; a substitute passing does not prove the unavailable surface passed. Do not impose a fixed retry count on useful investigation.
 
-宁可没有新测试，也不要一条坏测试。坏测试主要在测替身，写死了实现细节，依赖时序或无关全局状态，为了一处小修去搭昂贵设施，或者证明完修复就该删掉。
+Example: a component repro repeatedly fails while compiling its temporary harness. Reuse the repository's working component fixture before adding another configuration. Counterexample: the fixture runs and reveals a different slot transition; that is new business evidence and warrants continued investigation. If symlink permissions block CLI integration tests, run reachable checks and report integration as unverified rather than changing expectations to make the substitute pass.
+
+Use the nearest executable regression check instead: a targeted script, a manual repro command, browser automation, a snapshot comparison, a log assertion, or a narrowed integration check.
+
+Better no new test than a bad one. A bad test mainly tests doubles, hard-codes implementation details, depends on timing or unrelated global state, builds expensive infrastructure for one small fix, or should be deleted once it has proven the fix.
+
+Three bad tests to catch in review:
+
+- **The expected value repeats the code.** The test computes its expected value the same way the product code does, so it passes by construction. Use a known literal instead: `assert total([10, 5]) == 15`, not `assert total(items) == sum(i.price for i in items)`.
+- **The test is tied to the inside.** It asserts which private helper was called, how often, or in what order. A refactor that keeps the behavior breaks it. Assert what a caller can observe.
+- **All tests first, all code later.** Writing every test before any code fixes the design before the first test has taught you anything. Write one failing test, make it pass, then write the next one.
 
 ## Guardrails
 
-- 不要把测试改成迁就错误的实现。
-- 不要放宽已有断言，除非预期行为确实变了，并且理由清楚。
-- 回归测试只锁这条 bug。不要大改夹具，也不要顺手扩大无关覆盖。
-- bug 不稳定时，尽量把测试做成确定的，并写明锁住的信号是什么。
-- bug 暴露的是一整类失败时，先落地这条对准的回归，再考虑同类的其他用例。
+- Do not change the test to accommodate a wrong implementation.
+- Do not loosen existing assertions unless the expected behavior really changed, with a clear reason.
+- The regression test locks only this bug. Do not overhaul fixtures or widen unrelated coverage along the way.
+- When the bug is flaky, make the test as deterministic as possible and state which signal it locks.
+- When the bug exposes a whole class of failures, land this targeted regression first, then consider other cases of the class.
 
 ## Report
 
-回复里写证据，不要只写结论：
+Write evidence in the reply, not just conclusions:
 
-- 写出修之前失败的测试或可执行检查，以及它产生的失败。
-- 写出修之后通过的测试运行，以及旁边做过的验证。
-- 拿不出修之前的失败证据时，写明原因，并写出用来代替的最近回归检查。
+- The test or executable check that failed before the fix, and the failure it produced.
+- The test run that passed after the fix, and the neighboring verification done.
+- When you cannot produce pre-fix failure evidence, say why, and name the nearest regression check used instead.

@@ -1,51 +1,51 @@
-# Git 安装分支：仅在本次需要 Git 且没有可用版本时读取
+# Git install branch: read only when this task needs Git and no usable version exists
 
-先运行 `git --version`；已有兼容版本时直接复用，不为本次任务强制升级。
-安装在实际执行 Git 的机器，不复制工具二进制进 skill 或仓库。
-以下是条件安装步骤，只有当前任务需要且工具缺失时才执行。
+First run `git --version`; when a compatible version exists, reuse it, and do not force an upgrade for this task.
+Install on the machine that actually runs Git; do not copy tool binaries into the skill or repo.
+The install steps below are conditional; run them only when the current task needs the tool and it is missing.
 
 ## Windows / PowerShell
 
-前置条件：WinGet 可用，且当前账号能按系统要求安装应用。
+Prerequisites: WinGet is available, and the current account can install apps as the system requires.
 
 ```powershell
 winget --version
 winget install --id Git.Git -e --source winget
 ```
 
-安装后打开新的终端窗口，再运行 `git --version`。
-没有 WinGet 时，按 [Git 官方 Windows 安装入口](https://git-scm.com/install/windows)选择适合架构的安装器。
-该入口列出的 WinGet 包不是 Git for Windows 项目维护的包。
-不为了安装一个工具而预先搭建整套其他包管理器。
+After installing, open a new terminal window, then run `git --version`.
+Without WinGet, pick the installer for your architecture from Git's official Windows install page (`https://git-scm.com/install/windows`).
+The WinGet package listed on that page is not maintained by the Git for Windows project.
+Do not set up a whole other package manager just to install one tool.
 
 ## Linux / shell
 
-先读取发行版，再选择唯一适用的命令分支。
+First read the distribution, then choose the one applicable command branch.
 
 ```sh
 cat /etc/os-release
 uname -m
 ```
 
-Debian / Ubuntu：
+Debian / Ubuntu:
 
 ```sh
 sudo apt-get update
 sudo apt-get install -y git
 ```
 
-Fedora / 使用 dnf 的发行版：
+Fedora / distributions using dnf:
 
 ```sh
 sudo dnf install git
 ```
 
-其他发行版按照 [Git 官方 Linux 安装入口](https://git-scm.com/install/linux)补齐命令。
-安装后运行 `git --version`。
-无 sudo 或网络受限时，按该机器管理方式准备用户态工具或请求必要协助，不宣称安装完成。
+Other distributions: complete the commands from Git's official Linux install page (`https://git-scm.com/install/linux`).
+After installing, run `git --version`.
+Without sudo or with restricted network, prepare user-space tools per how that machine is managed, or ask for the necessary help; do not claim the install is done.
 
-## 安装后的边界
+## Boundaries after install
 
-Git 能运行只证明本机工具可用。
-随后按目标仓库手册验证 remote、认证、仓库访问与所需操作。
-GitHub、Gitee 的 PR 与 CI 接入由各自分支处理。
+Git running only proves the local tool works.
+Then verify remote, authentication, repo access, and the needed operations per the target repo's runbook.
+PR and CI connection for GitHub and Gitee are handled by their own branches.

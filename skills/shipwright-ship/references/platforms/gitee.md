@@ -1,24 +1,24 @@
 # Gitee
 
-先读用户手册或该实例适用的说明，确定现有连接器、CLI、API 或网页入口。
-用户已指定的方式优先，已验证有效的连接复用；不假定必须存在统一官方 Gitee CLI。
-代码传输用 Git，缺 Git 时才读 [Git 安装](git.md)。Git 传输和 PR/CI 能力分别验证。
+First read the user's runbook or the notes that apply to this instance, and identify the existing connector, CLI, API, or web entry point.
+The user's specified method comes first, and a connection already verified to work is reused; do not assume a unified official Gitee CLI must exist.
+Code transfer uses Git; read Git install (`git.md`) only when Git is missing. Verify Git transfer and PR/CI capability separately.
 
 ## Optional API helper
 
-只有采用兼容 Gitee API v5 的 HTTP 路径时，使用随包 [gitee_api.py](../../scripts/gitee_api.py)。
-它使用 Python 标准库；已有连接器或用户 CLI 能完成时不另装 Python。
-执行前从当前 SKILL.md 路径确定脚本绝对路径，下文 SCRIPT_FILE、OWNER、REPO、NUMBER、API_BASE 均由实际任务填写。
+Only when using an HTTP path compatible with Gitee API v5, use the bundled `../../scripts/gitee_api.py`.
+It uses the Python standard library; when an existing connector or the user's CLI can do the job, do not install Python separately.
+Before running, determine the script's absolute path from the current SKILL.md path; SCRIPT_FILE, OWNER, REPO, NUMBER, and API_BASE below are filled in from the actual task.
 
-检查已有 Python，优先复用当前项目兼容解释器。缺少独立工具运行环境才执行安装。
-Windows / PowerShell，WinGet 可用时的独立 Python 3.14 示例：
+Check for an existing Python and prefer reusing the current project's compatible interpreter. Install only when a standalone tool runtime is missing.
+Windows / PowerShell, example of a standalone Python 3.14 when WinGet is available:
 
 ```powershell
 winget install --id Python.Python.3.14 -e --source winget
 ```
 
-安装后打开新终端，运行 python --version。该版本不替代项目声明的运行版本。
-Linux / Debian、Ubuntu：
+After installing, open a new terminal and run python --version. This version does not replace the runtime version the project declares.
+Linux / Debian, Ubuntu:
 
 ```sh
 sudo apt-get update
@@ -26,16 +26,16 @@ sudo apt-get install -y python3
 python3 --version
 ```
 
-Fedora / dnf：
+Fedora / dnf:
 
 ```sh
 sudo dnf install python3
 python3 --version
 ```
 
-未覆盖环境按其 Python 手册补齐。Linux 下将后续 python 换为已确认的 python3 或解释器绝对路径。
-认证按所选手册通过环境变量 GITEE_TOKEN 注入，不放进命令参数、正文文件或输出。令牌未提供时只可预览，不能声称已连接。
-默认 API_BASE 为 https://gitee.com/api/v5；内网实例必须核对路径、网络、认证与协议兼容性。
+For environments not covered, complete the steps from their Python docs. On Linux, replace later python with the confirmed python3 or the interpreter's absolute path.
+Authentication is injected through the GITEE_TOKEN environment variable per the chosen runbook, never in command arguments, body files, or output. Without a token you can only preview, and cannot claim to be connected.
+The default API_BASE is https://gitee.com/api/v5; intranet instances must check path, network, authentication, and protocol compatibility.
 
 ## Read-only checks
 
@@ -47,33 +47,33 @@ python SCRIPT_FILE --api-base API_BASE --path repos/OWNER/REPO/pulls/NUMBER/comm
 python SCRIPT_FILE --api-base API_BASE --path repos/OWNER/REPO/pulls/NUMBER/comments
 ```
 
-接口名称与返回字段须与当前实例手册一致；实际 diff、审查状态和 CI 若不是这些 API 提供，绑定其实际读取入口。
-helper 不自动分页；列表按实例支持的 page/per_page 用 JSON 参数文件传给 --body-file，持续读取到结束，不以第一页当完整。
-记录接口返回的源提交、目标基础以及本次检查关联。无法核对必需门槛时保留未验证。
+Endpoint names and response fields must match the current instance's docs; when the actual diff, review status, and CI do not come from these APIs, bind their actual read entry points.
+The helper does not paginate automatically; for lists, pass page/per_page as the instance supports through a JSON parameter file to --body-file, and keep reading to the end; do not treat the first page as complete.
+Record the source commit, target base, and how this check relates to them as returned by the API. When a required bar cannot be checked, keep it unverified.
 
 ## Authorized writes
 
-创建 PR 前，Agent 根据当前分支、目标分支及验证事实写 PR_JSON_FILE，字段为 title、head、base、body。
-先预览，再在已有授权内实际发送：
+Before creating a PR, the agent writes PR_JSON_FILE from the current branch, target branch, and verified facts, with fields title, head, base, body.
+Preview first, then actually send within the existing grant:
 
 ```sh
 python SCRIPT_FILE --api-base API_BASE --path repos/OWNER/REPO/pulls --method POST --body-file PR_JSON_FILE --select number,html_url --dry-run
 python SCRIPT_FILE --api-base API_BASE --path repos/OWNER/REPO/pulls --method POST --body-file PR_JSON_FILE --select number,html_url
 ```
 
-更新说明时按实例契约 PATCH repos/OWNER/REPO/pulls/NUMBER；评论按 POST repos/OWNER/REPO/pulls/NUMBER/comments，JSON 文件字段由该契约确定。
-评论与变更分别回读确认，AI 技术意见和代记的人类验收标明来源及对应版本。
-合并接口、审批限制和线程处理按该实例手册实施，不能从 GitHub 命令或一个 HTTP 成功推定。
-helper 未实现自动重试写请求、CI 配置或权限推断；失败后先核对远端状态，避免重复创建。
-默认 HTTPS，私有 CA 可用 --ca-file。只有手册明确的本地/内网 HTTP 才使用 --allow-http。
-query token 的要求来自 API v5 契约，避免记录含凭据的请求 URL；helper 输出会脱敏，不使用 verbose 导出原凭据。
+Updating the description uses PATCH repos/OWNER/REPO/pulls/NUMBER per the instance contract; comments use POST repos/OWNER/REPO/pulls/NUMBER/comments, with JSON file fields set by that contract.
+Read back comments and changes separately to confirm; AI technical comments and human acceptance recorded on someone's behalf state their source and matching version.
+Merge endpoints, approval limits, and thread handling follow that instance's runbook; they cannot be inferred from GitHub commands or one successful HTTP call.
+The helper does not implement automatic retries of write requests, CI configuration, or permission inference; after a failure, check the remote state first to avoid duplicate creation.
+HTTPS by default; a private CA can use --ca-file. Use --allow-http only for local / intranet HTTP the runbook explicitly names.
+The query token requirement comes from the API v5 contract; avoid logging request URLs that contain credentials; the helper's output is redacted, and do not use verbose to export raw credentials.
 
 ## CI binding
 
-识别实际使用的 Gitee 流水线或其他 CI，再只读所需手册。
-项目资料写明配置位置、触发、执行器、必需检查、运行和日志的实际查询工具/命令及账号能力。
-缺少 API/CLI 步骤时从官方或用户手册补齐并保存，不能只写“接入 CI”或声称 helper 自动设置了流水线。
-仅网页可操作时按当前允许的浏览器工具执行；工具缺失才准备。
-按实际操作回读记录：已认证、仓库可访问、PR 写入、CI 触发及规则有效分别确认。
+Identify the Gitee pipeline or other CI actually in use, then read only the needed runbook.
+Project docs state the config location, triggers, runners, required checks, the actual query tools / commands for runs and logs, and account capabilities.
+When API/CLI steps are missing, complete them from official or user runbooks and save them; do not just write "connect CI" or claim the helper set up the pipeline automatically.
+When only the web UI can do it, use the browser tools currently allowed; prepare tools only when missing.
+Read back records per actual operation: authenticated, repo accessible, PR write, CI trigger, and rules effective are each confirmed separately.
 
-参考：[Gitee OpenAPI](https://gitee.com/api/v5/swagger)、[API 规范](https://gitee.com/api/v5/swagger_doc)、[流水线](https://help.gitee.com/enterprise/pipeline)、[Windows Python](https://learn.microsoft.com/en-us/windows/dev-environment/python)。
+References: Gitee OpenAPI (`https://gitee.com/api/v5/swagger`), API spec (`https://gitee.com/api/v5/swagger_doc`), Pipelines (`https://help.gitee.com/enterprise/pipeline`), Windows Python (`https://learn.microsoft.com/en-us/windows/dev-environment/python`).

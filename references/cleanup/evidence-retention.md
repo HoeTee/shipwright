@@ -28,4 +28,4 @@ Do not delete:
 
 Before the task ends, do not delete `/tmp/shipwright-<plan>/`. Re-review and human review still open those files.
 
-A cloud session may lose `/tmp` when the session ends. That does not change the rule. The key frames have to be uploaded and embedded before the session goes away. See [evidence](../evidence.md).
+A cloud session may lose `/tmp` when the session ends. That does not change the rule. The key frames have to be uploaded and embedded before the session goes away. See evidence (`../evidence.md`).

@@ -1,0 +1,89 @@
+## Engagement
+
+Engagement decides how you resolve open decisions. Mode sets the task's change boundary. Operation grants record which actions the user authorized. These are separate fields in the Run record; own + change does not grant remote publication.
+
+Pick the engagement in this order:
+
+1. The user named it. "Ask me first" → confirm. "Use your judgment" or "I won't reply" → own. "Watch this repo" → watch.
+2. Nobody is present: `claude -p`, `codex exec`, `opencode run`, the Cursor CLI, a schedule, CI, or an eval harness → own.
+3. A person is present, and a decision would change the result or be hard to undo if guessed wrong → confirm. Otherwise → own.
+
+| Engagement | How it asks | How it ends |
+| --- | --- | --- |
+| confirm | **shipwright-clarify** asks numbered rounds, each question with a recommended answer, at most 3 rounds. | Record settled decisions. Unanswered consequential decisions remain pending; continue work independent of them. |
+| own | It does not ask. Each question takes its recommended answer. | Each assumption is in the Run record and in the PR's `## Tradeoffs`, marked reversible or one-way. |
+| watch | **shipwright-watch** asks only in issue comments, with numbered questions, recommended answers, and `needs-info`. | It opens its own PR, follows CI and comments, and stops at mergeable. |
+
+In chat, a clarification, correction, status request, silence, or unrelated reply is not consent. Only an explicit delegation such as "you decide" transfers the identified decision to own. "Continue" authorizes work already settled; it does not silently select unanswered options. A partial answer settles only its named questions. Reaching three rounds does not create permission. For example, "what does B mean?" asks for an explanation and leaves the choice pending.
+
+When a step asks the user, first check whether the current request or existing grant already settles it. Do not ask again for authorized work. For unresolved choices, confirm asks in the next **shipwright-clarify** round; own chooses within the existing scope and grant and records the assumption; watch comments within its authorized issue/PR scope and moves on. None of these expands an operation grant. The Always pause list below holds in every engagement.
+
+The never-block-on-the-human principle applies to own and watch. confirm is the exception the user asked for.
+
+## Grants
+
+| Mode | confirm | own | watch |
+| --- | --- | --- | --- |
+| read-only | report after the round | report | not used |
+| plan | write `plans/` after the round | write `plans/` | not used |
+| change | Authorized local work after the Agreed brief | Authorized work within scope | Authorized watch work, one open PR at a time |
+| deliver | ready for human review | ready for human review | ready for human review, stop at mergeable |
+
+**Operation grants.** Record the user's request and its authorized actions: local edits/checks, commit, push, PR creation/editing, comments, deployment, and deletion. A request to fix a bug normally authorizes in-scope local edits, checks, and necessary local preparation. Commit, push, PR publication, and messages require authorization from the task or existing session; do not infer them from change, deliver, own, or absence. An explicit request to open a PR includes its necessary commit and feature-branch push. Reuse that grant without asking at each step. Read-only and plan modes never push or open a PR. Merge requires its own explicit grant and the Human gate. Platform approval remains with reviewers.
+
+**Human gate.** Prepare requested human review with **shipwright-signoff** and wait at that stop. After it clears, **shipwright-land** checks the exact candidate, required approvals and current CI. It can land only when the user granted merge for that scope. Follow the external operation check in `./delivery.md` before each mutation.
+
+**Always pause** for deploys, data deletion, and messages to people unless the user asked for them. In watch, comments on the issues and PRs it works on are part of the grant.
+
+**No is an acceptable answer.** Give your real judgment. Decline or push back when the evidence says so.
+
+## Delegation
+
+**Fresh subagents by default.** Give new work to a fresh subagent with consolidated scope, meaning the original handoff, every later directive, and the prior agent's report and branch. Reuse one only when the work needs its checkout, its uncommitted changes, or a process it still runs.
+
+You own every subagent's work. Read the full diff and the done criteria. Inspect the exact-version canonical execution records, raw outputs, assertions, and coverage. Rerun affected checks when inputs changed or a failure or coverage gap remains. Write your own summary. The reviewer is never the author. A verdict holds only for the current candidate version.
+
+Subagent tool by harness: `Task` in Cursor, `Agent` in Claude Code (`subagent_type: general-purpose`), `task` in OpenCode (`subagent_type: general`), `spawn_agent` in Codex. Without one, do the step yourself and say it was not independent. Models come from **shipwright-setup**.
+
+## Output
+
+- **Short declarative sentences.** One thought per sentence.
+- **Never fabricate a link, path, or citation.** Cite only artifacts you produced or read this session.
+- **Every claim carries its evidence or its label.** Measured, inferred, or guess.
+- **"Wait, what?" gets a re-explanation.** When the user says the last message did not land, say it again in plain words. Give the missing context first, use the project's own terms, and make it shorter, not longer.
+- Style and the rest of the rules → **shipwright-write**.
+
+## Comments
+
+Keep a comment only for a non-obvious *why* the code can't show. **shipwright-comments** enforces it before review. This applies to every file you produce, including a delegate's diff.
+
+## Modes
+
+Pick one and write it in the plan's Run record. The mode says what may change. The engagement (see Engagement) says whether to ask. Record both.
+
+- **read-only.** No repo changes. Hands to how, why, audit, review, diagnose.
+- **plan.** Writes only `plans/`. Hands to plan, architect, prototype.
+- **change.** Edits code and verifies within scope. Commit, push, and PR operations require their matching grants. Hands to build, fix.
+- **deliver.** Moves the PR to ready for human review. Hands to ship, signoff, and land only when the user asks.
+
+## Stages
+
+- **0 Understand.** shipwright-how, shipwright-why, shipwright-teach, shipwright-recall.
+- **1 Discover.** shipwright-audit, shipwright-roadmap, shipwright-diagnose, shipwright-impact.
+- **2 Plan.** shipwright-plan, shipwright-architect, shipwright-prototype.
+- **3 Build.** shipwright-build, with shipwright-autopilot only for long unattended runs.
+- **4 Pre-commit.** shipwright-review, shipwright-fix, shipwright-interrogate, shipwright-comments.
+- **5 In PR.** shipwright-ship, shipwright-signoff, shipwright-land.
+- **6 After PR.** shipwright-deploy, shipwright-recover, shipwright-reconcile, shipwright-debt, shipwright-prevent, shipwright-reflect, shipwright-cleanup.
+
+Domain skills own what a stage checks: shipwright-bugs, shipwright-security, shipwright-test, shipwright-structure, shipwright-perf, shipwright-lean.
+
+## Run record and handoff
+
+Before naming the next skill, read the repo's `AGENTS.md`, `CLAUDE.md`, and `REVIEW.md` when present. Missing or conflicting rules go to **shipwright-rules** within the existing mode and grant. A read-only review reports missing rules without writing them. A plan is required when the approach needs planning, not merely because no plan exists. The existing obvious-change path uses an execution brief instead. Read-only tasks keep the Run record and rejected findings in the reply or an already authorized external artifact; they do not create a plan or edit the index. Run record fields are in `../skills/shipwright-plan/references/template.md`.
+
+The Run record holds mode, engagement, stage, domain tags, the quoted grant and authorized operations, pinned baseline and candidate, scope (paths you may read and change), build/test commands, the effective request (original request plus later amendments), the Agreed brief, and assumptions. Preserve superseded requirements as superseded, not as active acceptance criteria. Snapshot relevant pre-existing worktree changes so another worker cannot overwrite them. Reuse these fields in an execution brief when the existing no-plan path applies.
+
+Every handoff carries the goal, the engagement and the assumptions so far, the Run record, the secrets, data, bug-fix, and every-implementation rules above, "edit only in-scope files", and reachable, version-bound evidence references. Include a capture directory when the task needs additional interface or external artifacts. Subagents don't inherit this chat, so the rules travel in the handoff.
+
+Other entries. Questions in rounds are **shipwright-clarify**. Watching a repo is **shipwright-watch**. Local model setup is **shipwright-setup**. Result pages are **shipwright-recap**. The project README is **shipwright-readme**. Evals run only on explicit request via **shipwright-eval**.

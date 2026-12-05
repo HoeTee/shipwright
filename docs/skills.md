@@ -1,3 +1,5 @@
+> Historical skill inventory. See the [current README](../README.md) for the current entry points.
+
 # Skills
 
 [中文](skills.zh-CN.md) · [日本語](skills.ja.md) · [한국어](skills.ko.md)

@@ -80,7 +80,7 @@ def _commits(repo: str, limit: int) -> list[dict]:
 
 
 def mine_bugfix_tasks(repo: str, limit: int = 300):
-    """找出“修 bug 且改了测试”的提交，作为候选题。任务描述之后要改写成用户口吻。"""
+    """Find commits that fix a bug and change a test, as candidate questions. Rewrite each task description in the user's voice afterwards."""
     for task in mine_tasks(repo, limit):
         if task["kind"] == "bugfix":
             yield task
@@ -190,7 +190,7 @@ def render_bank_markdown(tasks: list[dict]) -> str:
     lines = [
         "# Question bank candidates",
         "",
-        "看一次。删掉敏感、过时或太简单的题，再冻成 bank.json。确认 CI 之前不要用 review-clean。",
+        "Read each one once. Drop sensitive, stale, or too-easy questions, then freeze the rest into bank.json. Do not use review-clean until CI is confirmed.",
         "",
     ]
     for index, task in enumerate(tasks, start=1):

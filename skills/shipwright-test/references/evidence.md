@@ -1,3 +1,3 @@
 # Evidence
 
-统一证据规则只写在共享的 [evidence.md](../../../references/evidence.md)。shipwright-test 维护那一份。本文件是指针，不另写一份。
+The unified evidence rules are written only in the shared `../../../references/evidence.md`. shipwright-test maintains that file. This file is a pointer and keeps no second copy.

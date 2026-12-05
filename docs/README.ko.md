@@ -1,3 +1,5 @@
+> 이 문서는 이전 버전의 안내입니다. 현재 설치 방법과 검증 결과는 [README](../README.md)를 참고하세요.
+
 <h1 align="center"><img src="media/shipwright-logo.png" width="64" height="64" alt="Shipwright" valign="middle"> Shipwright</h1>
 
 <p align="center">

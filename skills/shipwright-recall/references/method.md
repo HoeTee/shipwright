@@ -1,22 +1,22 @@
 # Restore the current task
 
-用于恢复会话、交接或解释当前进度。先有当前事实，再使用历史材料补上下文。
+Used for resuming a session, a handoff, or explaining current progress. Establish current facts first, then use historical material to fill in context.
 
 ## Input and output
 
-输入为目标仓库、任务或 PR 标识以及要恢复的范围。输出为目标、当前版本与阶段、已确认授权、仍有效的证据、未完成项和下一步。
+Input is the target repo, the task or PR identifier, and the scope to restore. Output is the goal, current version and stage, confirmed grant, evidence that is still valid, unfinished items, and the next step.
 
 ## Steps
 
-1. 核对当前仓库、分支、HEAD、工作树和已存在的任务记录。
-2. 按任务标识查相关历史与产物；仅调查本项目，不将其他项目的习惯当成事实。
-3. 逐项比对历史结论对应的版本、环境和输入。旧报告仅作为线索。
-4. 保留用户已确定的范围、审批和审查轮次。恢复会话不能重置计数或扩大授权。
-5. 给出当前状态摘要，证据失效或缺失时单列。未完成的原目标继续保留。
+1. Check the current repo, branch, HEAD, working tree, and existing task records.
+2. Look up related history and artifacts by task identifier; investigate only this project, and do not treat other projects' habits as facts.
+3. Compare each historical conclusion's version, environment, and inputs item by item. Old reports are only leads.
+4. Keep the scope, approvals, and review rounds the user already settled. Resuming a session cannot reset counts or widen the grant.
+5. Give a summary of the current state, listing invalid or missing evidence separately. Unfinished original goals remain.
 
 ## Checks and boundaries
 
-正例：说明旧报告针对旧提交，当前变更需要补验证哪些部分。
-反例：根据最近一条成功消息就声称当前 PR 已通过或目标环境已更新。
+Good: explain that the old report targeted an old commit, and which parts of the current change need added verification.
+Bad: claiming the current PR passed or the target environment was updated because of the latest success message.
 
-只问进度时回答进度；恢复执行时将该摘要交回原阶段。
+When only asked about progress, answer progress; when resuming execution, hand this summary back to the original stage.

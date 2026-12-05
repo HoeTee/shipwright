@@ -10,7 +10,7 @@ Give each adversary its own output directory: a git worktree when possible, othe
 
 ## Spawn
 
-Spawn all four in one step when the host allows parallel workers. Each prompt contains the scope, the intent, the output path, and the brief in [brief.md](brief.md). The brief replaces a design rationale. An adversary that returns nothing is a dropout. Continue with the rest and record the dropout.
+Spawn all four in one step when the host allows parallel workers. Each prompt contains the scope, the intent, the output path, and the brief in `brief.md`. The brief replaces a design rationale. An adversary that returns nothing is a dropout. Continue with the rest and record the dropout.
 
 ## Verify
 

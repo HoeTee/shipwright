@@ -1,24 +1,24 @@
 # Technical and human-review prose
 
-用于项目解释、PR 说明、技术文档和人工审核包。证据要求与呈现方式沿用主入口，不因采用本方法而省略聊天核心结果或指定页面。
+For project explanations, PR descriptions, technical docs, and human review packets. Evidence requirements and presentation follow the main entry; using this method does not drop the core chat result or the specified page.
 
 ## Input and output
 
-输入为读者、要回答的问题、变更与版本、实际证据和待判断事项。输出为读者能据此理解或决定的材料，不增加没有依据的结论。
+Inputs are the reader, the question to answer, the change and version, actual evidence, and the matters to be judged. Output is material the reader can understand or decide from, with no unsupported conclusions added.
 
 ## Arrange the material
 
-先给直接结论，再说明行为与影响、必要调用链、验证结果、未知项和用户需要决定的内容。解释函数时写输入与输出；涉及现有项目行为时使用当前源码和已核实位置。
+Give the direct conclusion first, then the behavior and impact, the needed call chain, verification results, unknowns, and what the user must decide. When explaining a function, state its inputs and outputs; for existing project behavior, use the current source and verified locations.
 
-操作说明给出执行位置、前提、动作、可观察结果及失败处理。PR 描述围绕最终问题和行为变化编写，避免记录全部聊天过程。
+Operating instructions give where to run, prerequisites, the action, the observable result, and failure handling. A PR description is written around the final problem and behavior change, not a record of the whole chat.
 
-人工审核引用现有审核包要求，说明哪些事实已经验证、哪些检查会漏掉，以及哪些决定需要用户。图与 HTML 是帮助理解的产物，不能代替证据。
+Human review cites the existing review packet requirements, stating which facts are verified, what checks will miss, and which decisions need the user. Diagrams and HTML are artifacts that aid understanding and cannot replace evidence.
 
 ## Language
 
-用户对该产物的明确语言要求优先，其次为项目对该类材料的要求，其余沿用对话语言。同一任务可有中文解释与英文 PR 描述。
+The user's explicit language requirement for the artifact comes first, then the project's requirement for that kind of material; otherwise follow the conversation language. One task may have a Chinese explanation and an English PR description.
 
-按目标语言组织语法和术语，不把英语词数或词表规则机械套给中文及其他语言。命令、标识符、路径、字段和错误信息保留可定位的原文，必要时附解释。
+Organize grammar and terms by the target language; do not mechanically apply English word-count or word-list rules to Chinese and other languages. Commands, identifiers, paths, fields, and error messages keep their locatable original text, with explanations when needed.
 
-正例：用中文解释行为变化，保留真实字段名；英文 PR 描述引用同一组验证证据。
-反例：为追求简短删掉失败条件，或将未运行的检查写成通过。
+Good: explain the behavior change in Chinese while keeping the real field names; the English PR description cites the same set of verification evidence.
+Bad: deleting failure conditions to stay short, or writing checks that were not run as passed.

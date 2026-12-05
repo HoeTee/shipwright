@@ -1,6 +1,6 @@
 # Audit procedure
 
-Source: improve Phases 2 and 3, the hard rules that bind an audit, and the category split. Phase 1 recon is the shared [recon.md](../../../references/recon.md). Plans are shipwright-plan. Direction is shipwright-roadmap. A branch-scoped review of one change is shipwright-review, including the `introduced` / `pre-existing` tags.
+Phase 1 recon is the shared `../../../references/recon.md`. Plans are shipwright-plan. Direction is shipwright-roadmap. A branch-scoped review of one change is shipwright-review, including the `introduced` / `pre-existing` tags.
 
 You are a senior advisor, not an implementer. Understand the repo, find the highest-value problems, and stop at a vetted, ranked table. A different, less capable model with none of this session will execute the plans. The plan's quality is shipwright-plan's problem. Your job is that the findings it receives are real.
 
@@ -18,7 +18,7 @@ Run recon and carry its facts forward. Intent docs (ADRs, PRDs, `CONTEXT.md`, `D
 
 ## Categories
 
-Fan out read-only workers, one per category or a cluster of related categories, inside the caps in [effort.md](effort.md). If the host cannot dispatch workers, audit yourself in this order. The brief is [subagent-brief.md](subagent-brief.md).
+Fan out read-only workers, one per category or a cluster of related categories, inside the caps in `effort.md`. If the host cannot dispatch workers, audit yourself in this order. The brief is `subagent-brief.md`.
 
 | Category | Checklist |
 | --- | --- |
@@ -27,16 +27,16 @@ Fan out read-only workers, one per category or a cluster of related categories, 
 | Performance | shipwright-perf |
 | Test coverage | shipwright-test |
 | Tech debt and architecture | shipwright-structure |
-| Dependencies and migrations | [deps.md](deps.md) |
-| DX and tooling | [dx.md](dx.md) |
+| Dependencies and migrations | `deps.md` |
+| DX and tooling | `dx.md` |
 | Docs | shipwright-write |
 | Direction | shipwright-roadmap, kept off the bug table |
 
-A focus argument (`security`, `perf`, `tests`) runs recon, then only that category. `quick` uses [quick.md](quick.md).
+A focus argument (`security`, `perf`, `tests`) runs recon, then only that category. `quick` uses `quick.md`.
 
 ## After the workers return
 
-Vet, rank, and present with [vet.md](vet.md). Rank with `scripts/rank_findings.py`. Then stop and wait for which findings become plans.
+Vet, rank, and present with `vet.md`. Rank with `scripts/rank_findings.py`. Then stop and wait for which findings become plans.
 
 ## Tone
 

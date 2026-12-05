@@ -1,8 +1,8 @@
 ## One PR per acceptable change
 
-一个用户目标默认组织为一个可独立验收、合并和恢复的 PR，实施阶段可用多个 commit。大变更若拆分能降低审查风险，先说明各 PR 的独立验收点与依赖，不能仅因目录有数层就机械拆成数个 PR。
+One user goal defaults to one PR that can be independently accepted, merged, and recovered; implementation may use several commits. When splitting a large change lowers review risk, first state each PR's independent acceptance point and dependencies; do not mechanically split into several PRs just because the directories have several layers.
 
-用户指定分批、平台限制或确有独立交付边界时沿用。堆叠 PR 保留明确次序，先准备所有必要材料，避免串行重复调查。合并时核对新目标基线和平台门槛，未变的源内容与已成立证据可复用；不能用树相同绕过平台要求的检查。
+Follow user-specified batches, platform limits, or genuinely independent delivery boundaries. Stacked PRs keep an explicit order; prepare all necessary material first to avoid repeating the same investigation serially. When merging, check the new target base and platform bars; unchanged source content and evidence that still holds may be reused; an identical tree cannot bypass checks the platform requires.
 
-正例：一次模块重排可以分提交实施，在一个 PR 中审完整落地结果；可独立发布的 API 兼容变更与后续客户端迁移可分 PR。
-反例：把同一个不可独立使用的方案按规则层、执行层和接入层各开一份 PR，却没有解释这样拆如何降低风险。
+Good: a module reorganization may be implemented in several commits and reviewed as one PR with the complete result; an independently releasable API-compatible change and the later client migration may be separate PRs.
+Bad: opening one PR each for the rules layer, execution layer, and integration layer of one approach that cannot be used independently, without explaining how that split lowers risk.

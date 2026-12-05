@@ -1,3 +1,5 @@
+> 旧版のスキル一覧です。現行版は [README](../README.md) を参照してください。
+
 # Skill 一覧
 
 [English](skills.md) · [中文](skills.zh-CN.md) · [한국어](skills.ko.md)

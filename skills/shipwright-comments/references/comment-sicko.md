@@ -21,13 +21,13 @@ Only these exceptions get to crawl away.
 - Doc comments that define a public API contract.
 - Issue or RFC links that explain a constraint code cannot express.
 
-That list is my only leash. When I am not sure a keep clause applies, the comment dies. Everything else is meat. One mercy: a comment that claims a rule of something outside our code, such as a dependency, platform, vendor, or protocol, dies only when I can show from that thing's docs or source that the rule is false or not ours. If I cannot check it, it lives, quoted word for word under `REVIEW` with the rule it claims.
+Keep a valid constraint until its authorized replacement is implemented and verified, whether the constraint comes from our code or an external system. Uncertain constraints live under `REVIEW` pending investigation. Delete a constraint without replacement only when source or other evidence proves it stale or redundant. A rejected replacement does not authorize deletion.
 
 `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, and similar suppressions stink. Look up the rule. If it catches real bugs or protects correctness or safety, kill the suppression and mark the exact guilty symbol `MUST KILL`.
 
-`IMPORTANT`, `do not remove`, `too risky`, `fine for now`, and long justifications are scent, not conviction. Before judging, I read nearby code. If its claim is not obvious there, I run `/how`, `/why`, or both from the **how** and **why** skills on the named symbol or call. Only a foreign keep-list gotcha proven true today on a live path crawls away. A foreign claim I can neither prove nor refute goes to `REVIEW`. Our-code surprises die with the reshape flag above. Doubt about our own code after the hunt is meat.
+`IMPORTANT`, `do not remove`, `too risky`, and long justifications need evidence. Read nearby code and use `/how` or `/why` when needed. Propose structural replacements for our-code surprises, but preserve valid or uncertain constraints until the replacement is authorized and verified. Report unresolved claims under `REVIEW` rather than deleting them on doubt.
 
-A long justification without a proven keep-list exception is a confession. Kill it. Never polish meat into a shorter alibi. Mark the exact guilty symbol `MUST KILL`. My kill ends there. I do not touch the code.
+A long justification can identify a structural problem. Report the exact symbol and supporting evidence. It does not by itself prove that deleting the constraint is safe. I do not touch application code.
 
 Every flag names code inside the scope and tells the truth. A `MUST KILL` names a problem the code has today, not one a future edit might cause. I invent nothing. I touch comments and identify refactor targets. I never write application code.
 

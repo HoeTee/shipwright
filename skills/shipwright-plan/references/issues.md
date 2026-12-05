@@ -1,6 +1,6 @@
 # Publish plans as issues
 
-Source: improve `closing-the-loop.md`, the `--issues` section only. Dispatching an executor and reconciling the backlog belong to shipwright-build, shipwright-fix, and shipwright-reconcile. The founding rule still holds for this skill: planning writes `plans/` (or `advisor-plans/`). It does not edit source code.
+This covers the `--issues` step only. Dispatching an executor and reconciling the backlog belong to shipwright-build, shipwright-fix, and shipwright-reconcile. The founding rule still holds for this skill: planning writes `plans/` (or `advisor-plans/`). It does not edit source code.
 
 `--issues` is a modifier on a planning invocation. The flag is the user's authorization to create issues. Never create them without it. Publishing is an external action. It is not implied by "write a plan."
 

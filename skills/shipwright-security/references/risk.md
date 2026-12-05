@@ -3,7 +3,7 @@ Adapted from ponytail-review and ponytail-audit, Risk item (MIT).
 https://github.com/DietrichGebert/ponytail
 Plus the lifecycle rule that a shortcut comment does not exempt security
 or data integrity (code-review-lifecycle adversarial review and the
-shortcut rows of validation-scenarios).
+shortcut rows of validation-scenarios; that earlier root skill is removed).
 -->
 
 # Risk
@@ -36,7 +36,7 @@ When a `shortcut:` or older `ponytail:` comment is present, check the recorded c
 - The comment names no condition for looking again: that is usually a suggestion, unless the line is a security or data-integrity hole.
 - The comment never exempts security, data integrity, or a project requirement. A permission hole next to a still-valid ceiling is still reported. Keep the capacity decision if it still holds, and report the security issue on its own.
 
-Lifecycle states the same rule: 保留仍成立的设计决定，安全问题照常核实报告。注释不能成为安全或数据约束的豁免。
+Lifecycle states the same rule: keep the design decisions that still hold, and verify and report security problems as usual. A comment cannot become an exemption from security or data constraints.
 
 ## Dependency advisories
 

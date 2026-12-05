@@ -1,13 +1,11 @@
 <!--
-Source: shadcn/improve examples/001-extract-shadow-config-resolution.md (MIT).
-Copyright (c) 2026 shadcn
 Historical sample of the plan body. Run record and the evidence appendix are specified in template.md; this sample predates them. Do not execute it.
 -->
 
-> **Sample output.** A real plan produced by `/improve` against
-> [shadcn/ui](https://github.com/shadcn-ui/ui) at commit `1994caba0`
+> **Sample output.** A real plan produced by an audit against
+> shadcn/ui (`https://github.com/shadcn-ui/ui`) at commit `1994caba0`
 > (2026-06-10), kept here as an example of the format. The codebase has
-> moved on — don't execute this; run `/improve` on your own repo instead.
+> moved on — don't execute this; run shipwright-audit and shipwright-plan on your own repo instead.
 
 # Plan 001: Extract shared shadow-config resolution used by search and view
 

@@ -1,77 +1,51 @@
 # Prompts worth copying
 
-Swap in the real paths and the done checks. Informal wording works. Send the shipwright line. The original line is kept so the source prompt is not dropped.
-
-| Source token | Shipwright |
-| --- | --- |
-| /poteto-mode | shipwright-flow, then the stage skill it names |
-| /in-your-own-words | shipwright-flow restates the goal in the user's words |
-| /sharpen | the four questions in [sharpen](sharpen.md) |
-| /how /why /teach /recall | shipwright-how, shipwright-why, shipwright-teach, shipwright-recall |
-| /verify-<app> | the project's verify-<app> skill |
-| /tdd | shipwright-test, the TDD section |
-| /architect | shipwright-architect |
-| /arena | shipwright-arena |
-| /interrogate | shipwright-interrogate |
-| /create-formal-verification-skill | shipwright-prove-create |
-| /maintain-formal-verification-skill | shipwright-prove-maintain |
-| /swarm | shipwright-swarm |
-| /show-me-your-work | shipwright-trail |
-| /ketchup | shipwright-recap, catch-up |
-| /reflect | shipwright-reflect |
-| /bro | shipwright-recap, plain restatement of the last message |
-| /loop | shipwright-autopilot |
-| full autopilot / don't merge | shipwright-autopilot. It never merges. |
-
-## Source prompts
-
-Swap in the real paths, skills, and done checks. Informal wording works.
+Swap in the real paths, skills, and done checks. Informal wording works. Every prompt starts with shipwright-flow, which picks the mode and the next skill. Name a skill directly only when you already know it fits.
 
 ## Understand
 
-- `/poteto-mode read <thread>. restate the underlying issue in your own words, in plain english.`
-- `/in-your-own-words <long or messy ask>`
-- `/sharpen <the prompt you're about to send>`
-- `/poteto-mode investigate why <symptom>. give me what we know, what data you used, and your best hypotheses. don't change any code yet.`
-- `use /how to understand <subsystem>. then use /why to find out why it broke recently.`
-- `/recall my work on <topic> from last week, then read <issue>.`
-- `/teach me why you implemented it this way and not <other way>. what did you trade off?`
-- `/poteto-mode take over this branch. read the decision log, find what's done, and continue. don't redo finished work.`
+- `Use shipwright-flow. Read <thread>. Restate the underlying issue in your own words, in plain English.`
+- `Use shipwright-flow. Investigate why <symptom>. Tell me what we know, what data you used, and your best hypotheses. Read-only. Do not change any code yet.`
+- `Use shipwright-how to explain how <subsystem> runs. Then use shipwright-why to find out why it broke recently.`
+- `Use shipwright-recall to pick up my work on <topic> from last week, then read <issue>.`
+- `Use shipwright-teach. Explain why you implemented it this way and not <other way>. What did you trade off?`
+- `Use shipwright-flow. Take over this branch. Read the decision log, find what is done, and continue. Do not redo finished work.`
+- `Use shipwright-help. Make this prompt deeper, not bigger: <the prompt you are about to send>`
 
 ## Build
 
-- Bug: `/poteto-mode <symptom>. repro first, then fix and verify.`
-- Bug in an app: `/poteto-mode repro this with /verify-<app>. if it repros on main, fix it and show me a video as proof.`
-- Bug with a cheap test: `/poteto-mode repro <bug> first. if there's a cheap test path, /tdd it. then fix and rerun.`
-- Feature: `/poteto-mode add <behavior>. <current output> stays byte-identical. verify both.`
-- Refactor: `/poteto-mode move <code> into one module, zero behavior change. record the current output first and prove it's unchanged after.`
-- Perf: `/poteto-mode <operation> takes <time> on <fixture>. trace it, fix the measured cause, show me before and after.`
+- Bug: `Use shipwright-flow. <symptom>. Reproduce it first, then fix and verify.`
+- Bug in an app: `Use shipwright-flow. Reproduce this with the project's verify-<app> skill. If it reproduces on main, fix it and show me the evidence.`
+- Bug with a cheap test: `Use shipwright-flow. Reproduce <bug> first. If there is a cheap test path, write the failing test first (shipwright-test). Then fix and rerun.`
+- Feature: `Use shipwright-flow. Add <behavior>. <current output> stays byte-identical. Verify both.`
+- Refactor: `Use shipwright-flow. Move <code> into one module with zero behavior change. Record the current output first and prove it is unchanged after.`
+- Perf: `Use shipwright-flow. <operation> takes <time> on <fixture>. Trace it, fix the measured cause, and show me before and after.`
 
 ## Design and plan
 
-- `/poteto-mode prototype a few options for <feature>. take screenshots or videos for me to compare.`
-- `/poteto-mode we need <feature>. /architect it first, and answer open questions with prototypes. let me review before proceeding.`
-- `/poteto-mode write a tutorial for how i would use <new package> first. then /teach me why it beats the current one.`
-- `ask /arena for a second opinion on this thread and our approach.`
-- `/poteto-mode turn this design into a plan. small verifiable PRs, each with its own verification steps.`
-- `/poteto-mode plan the migration of <library> to <target>. small verifiable PRs. the result must match the original exactly, bugs included.`
+- `Use shipwright-prototype. Try a few options for <feature>. Take screenshots for me to compare.`
+- `Use shipwright-flow. We need <feature>. Design it with shipwright-architect first, and answer open questions with prototypes. Let me review before you build.`
+- `Use shipwright-arena for a second opinion on this thread and our approach.`
+- `Use shipwright-plan. Turn this design into a plan: small verifiable PRs, each with its own verification steps. Plan mode only.`
+- `Use shipwright-plan. Plan the migration of <library> to <target>: small verifiable PRs. The result must match the original exactly, bugs included.`
+- `Use shipwright-audit on this repository, then write the plans with shipwright-plan. Do not change code.`
 
 ## Review and ship
 
-- `/interrogate the whole branch, but skeptically. don't change anything yet. no nitpicks unless it's a real bug or regression.` Read the Dropped list too.
-- `/create-formal-verification-skill prove <property> holds in <module>, even when <steps> interleave or retry.` After merges or refactors in that code: `/maintain-formal-verification-skill`.
-- `/swarm check every package under <dir> against its check script. one worker per package. one report.`
-- `/poteto-mode open the pr. small ordered commits, evidence in the description.`
-- `/poteto-mode babysit this pr. get it green.` For status only: `/poteto-mode check on pr <number>. anything outstanding?`
-- `/poteto-mode land the stack.`
+- `Use shipwright-interrogate on the whole branch, skeptically. Do not change anything yet. No nitpicks unless it is a real bug or regression.` Read the dropped list too.
+- `Use shipwright-review on the current change. Report only.`
+- `Use shipwright-prove-create to prove <property> holds in <module>, even when <steps> interleave or retry.` After merges or refactors in that code: `Use shipwright-prove-maintain.`
+- `Use shipwright-swarm. Check every package under <dir> against its check script. One worker per package. One report.`
+- `Use shipwright-ship. Open the PR with small ordered commits and evidence in the description.`
+- `Use shipwright-ship. Get this PR green.` For status only: `Use shipwright-ship. Check on PR <number>. Anything outstanding?`
+- `Use shipwright-signoff. Prepare the packet for my review.`
+- `Use shipwright-land. Merge the verified stack.` Only you can ask for this.
 
 ## Away and back
 
-- `/poteto-mode im going to bed. <goal> in a fresh worktree off <base>. done means <checks>. keep a decision log. don't ask me before committing. /loop until done. if you're truly stuck after a few hours, stop and write up why.`
-- `/show-me-your-work catch me up on what you did last night.` Read its Attention section first.
-- `/ketchup` catches you up on this chat since your last message and lists every call that waits on you.
-- `/poteto-mode full autopilot on this queue. each item is independent.`
-- `/poteto-mode autopilot these changes, but don't merge. i'll land them.`
-- `/reflect capture what we learned so the next run doesn't repeat it.` Approve only edits that change a future decision.
-- `/bro` restates the last reply in plain words.
-
+- `Use shipwright-flow. I am stepping away. <goal> in a fresh worktree off <base>. Done means <checks>. Keep a decision log with shipwright-trail and drive it with shipwright-autopilot. If you are truly stuck, stop and write up why.`
+- `Use shipwright-trail. Catch me up on what you did while I was away.` Read its attention section first.
+- `Use shipwright-recap. Catch me up on this chat since my last message and list every call that waits on me.`
+- `Use shipwright-autopilot on these changes. Do not merge. I will land them.` Autopilot never merges.
+- `Use shipwright-reflect. Capture what we learned so the next run does not repeat it.` Approve only edits that change a future decision.
+- `Use shipwright-recap. Restate the last reply in plain words.`

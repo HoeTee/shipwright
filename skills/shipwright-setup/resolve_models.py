@@ -1,0 +1,374 @@
+"""Evaluate a Flow step or a worker choice against observed host capabilities."""
+
+import argparse
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import sys
+from tempfile import NamedTemporaryFile, gettempdir
+
+
+HOSTS = {"codex", "opencode", "claude", "cursor"}
+EFFORTS = ("low", "medium", "high", "xhigh", "max", "ultra")
+ALIASES = {"auto", "inherit-parent"}
+TEXT_ORDER = ("glm-5.4", "glm-5.3", "deepseek-flash", "volcengine-text")
+MEDIA = {"speech", "embedding", "video", "image"}
+ROLES = {"planning", "implementation", "review", "competition"} | MEDIA
+PROFILE_ROW = re.compile(rb"^<!-- shipwright-setup:v1 (.+) -->\r?\n?$")
+ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._:/@+ -]{0,159}\Z")
+TRANSIENT = {"timeout", "rate-limited", "service-error"}
+FAILURES = TRANSIENT | {
+    "unauthorized", "effort-unavailable", "model-unavailable", "empty-output", "rejected-output",
+}
+
+
+def profile_path(host, home=None):
+    home = Path.home() if home is None else home
+    directory = ".claude/rules" if host == "claude" else ".agents"
+    return home / directory / "shipwright-models.md"
+
+
+def identifier(value):
+    if not isinstance(value, str) or not ID.fullmatch(value) or "://" in value or "--" in value:
+        raise ValueError("expected an identifier or configuration reference")
+    return value
+
+
+def profile_rows(contents):
+    for line in contents.splitlines(keepends=True):
+        match = PROFILE_ROW.fullmatch(line)
+        if match:
+            try:
+                row = json.loads(match[1])
+            except ValueError:
+                continue
+            if isinstance(row, dict) and isinstance(row.get("key"), list) and "value" in row and all(
+                isinstance(part, str) for part in row["key"]
+            ):
+                yield row
+
+
+def save_rows(path, changes):
+    if not changes:
+        return
+    path = path.resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lock_name = sha256(os.path.normcase(str(path)).encode()).hexdigest()
+    lock_path = Path(gettempdir()) / ("shipwright-setup-" + lock_name + ".lock")
+    with lock_path.open("a+b") as lock:
+        # The OS releases the advisory lock when the process exits.
+        lock.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        update_rows(path, changes)
+
+
+def update_rows(path, changes):
+    current = path.read_bytes() if path.exists() else b"# shipwright model configuration\n"
+    current_rows = {tuple(row["key"]): row["value"] for row in profile_rows(current)}
+    pending = {key: value for key, value in changes.items() if current_rows.get(key) != value}
+    if not pending:
+        return
+    lines = [
+        line for line in current.splitlines(keepends=True)
+        if not any(tuple(row["key"]) in pending for row in profile_rows(line))
+    ]
+    updated = b"".join(lines)
+    if updated and not updated.endswith(b"\n"):
+        updated += b"\n"
+    for key, value in pending.items():
+        payload = json.dumps({"key": key, "value": value}, separators=(",", ":")).encode()
+        updated += b"<!-- shipwright-setup:v1 " + payload + b" -->\n"
+    with NamedTemporaryFile(dir=path.parent, delete=False) as staged:
+        staged.write(updated)
+    try:
+        if path.exists():
+            os.chmod(staged.name, path.stat().st_mode & 0o777)
+        os.replace(staged.name, path)
+    finally:
+        Path(staged.name).unlink(missing_ok=True)
+
+
+def assess(request, key, rows, changes):
+    # Each need is a capability plus its context, such as "local" or "git:login:github".
+    needs = {identifier(need) for need in request.get("needs", [])}
+    refresh = set(request.get("refresh", []))
+    observations = request.get("observed", {})
+    missing, gaps = [], []
+    for need in sorted(needs):
+        capability_key = (*key, "capability", need)
+        if need in observations:
+            if observations[need] is True:
+                changes[capability_key] = True
+            else:
+                gaps.append(need)
+                if capability_key in rows:
+                    changes[capability_key] = False
+        elif need in refresh or rows.get(capability_key) is not True:
+            missing.append(need)
+    status = "setup-required" if missing else "limited" if gaps else "ready"
+    return {"status": status, "missing": missing, "gaps": gaps}
+
+
+def directory(status, body):
+    if status == 401:
+        return {"status": "unauthorized", "ids": []}
+    if status != 200:
+        return {"status": "unavailable", "ids": []}
+    try:
+        ids = list(dict.fromkeys(identifier(row["id"]) for row in body["data"]))
+        if ids:
+            return {"status": "ok", "ids": ids}
+    except (TypeError, KeyError, ValueError):
+        pass
+    return {"status": "invalid-directory", "ids": []}
+
+
+def model_entry(row):
+    # Project only fields that belong to the settings and dispatch contract.
+    result = {field: identifier(row[field]) for field in ("catalog_id", "model", "connection", "source")}
+    requested = row.get("requested_id", row["catalog_id"])
+    result["requested_id"] = identifier(requested) if requested is not None else None
+    result["effective_ids"] = sorted({identifier(model) for model in row.get("effective_ids", [row["model"]])})
+    result["capabilities"] = sorted({identifier(capability) for capability in row.get("capabilities", [])})
+    result["efforts"] = [effort for effort in EFFORTS if effort in row.get("efforts", [])]
+    result["independent"] = row.get("independent") is True
+    result["isolated_write"] = row.get("isolated_write") is True
+    result["model_override_verified"] = row.get("model_override_verified") is True
+    if "credential_ref" in row:
+        result["credential_ref"] = identifier(row["credential_ref"])
+    return result
+
+
+def family(model):
+    slug = model.lower()
+    if slug.startswith("deepseek") and "flash" in slug:
+        return "deepseek-flash"
+    for name in ("gpt-6.2-astra", "gpt-6.2-sol", "glm-5.4", "glm-5.3"):
+        if slug == name or slug.startswith(name + "-"):
+            return name
+    return slug
+
+
+def rank(row, request):
+    model = row["model"]
+    def excluded(value):
+        return value and re.search(r"(^|[^a-z])(claude|grok)", value.lower())
+
+    if any(excluded(value) for value in (
+        model, row["catalog_id"], row["requested_id"], *row["effective_ids"]
+    )):
+        return None
+    role = request["role"]
+    source = row["source"]
+    model_family = family(model)
+    if role in MEDIA:
+        configured = request.get("plan_model") or {}
+        return 0 if (
+            source == "volcengine" and configured.get("connection") == row["connection"]
+            and configured.get("model") == model
+        ) else None
+    if source not in {"trusted-relay", "native", "volcengine"}:
+        return None
+    if role in {"planning", "review", "competition"}:
+        order = ("gpt-6.2-astra", "gpt-6.2-sol", *TEXT_ORDER)
+    else:
+        order = ("gpt-6.2-sol", *TEXT_ORDER)
+    if model_family not in order and source == "volcengine" and not model_family.startswith("gpt-"):
+        model_family = "volcengine-text"
+    if model_family in order:
+        return order.index(model_family)
+    return None
+
+
+def candidates(entries, request, preferences):
+    role = request["role"]
+    required = {"text", *request.get("capabilities", [])} if role not in MEDIA else {role}
+    if "worktree-write" in required:
+        required.update({"tools", "worktree-read"})
+    cross_family = request.get("cross_family") is True
+    parent = request.get("parent_model")
+    comparison = request.get("comparison_models", [parent] if parent else [])
+    if cross_family and not comparison:
+        return []
+    excluded_families = {family(model) for model in comparison} if cross_family else set()
+    ordered = []
+    for row in entries:
+        preference = rank(row, request)
+        if preference is None or not required <= set(row["capabilities"]):
+            continue
+        if role not in MEDIA and not row["independent"]:
+            continue
+        if "worktree-write" in required and (
+            not row["isolated_write"] or request.get("worktree_write_verified") is not True
+        ):
+            continue
+        if family(row["model"]) in excluded_families:
+            continue
+        matches_parent = row["model"] == parent and row["connection"] == request.get("parent_connection")
+        inherited = (
+            not cross_family and role not in MEDIA and matches_parent
+            and request.get("inherit_verified") is True
+            and (row["requested_id"] is None or bool(ALIASES.intersection(preferences)))
+        )
+        if not inherited and (
+            row["requested_id"] is None or (request["host"] == "cursor" and not row["model_override_verified"])
+        ):
+            continue
+        target = "medium" if role == "implementation" and not request.get("complex") else "ultra"
+        levels = [level for level in reversed(row["efforts"]) if EFFORTS.index(level) <= EFFORTS.index(target)]
+        efforts = [None] if inherited or not row["efforts"] else levels
+        explicit = preferences.index(row["catalog_id"]) if row["catalog_id"] in preferences else len(preferences)
+        for effort in efforts:
+            result = {
+                "catalog_id": row["catalog_id"], "requested_id": None if inherited else row["requested_id"],
+                "expected_model": row["model"], "effective_ids": row["effective_ids"],
+                "connection": row["connection"], "effort": effort,
+            }
+            order = (not inherited, preference, -(EFFORTS.index(effort) + 1) if effort else 0,
+                     row["source"] != "trusted-relay", explicit)
+            ordered.append((order, result))
+    return [result for _, result in sorted(ordered, key=lambda item: item[0])]
+
+
+def choose(options, attempts, rejected_connections=()):
+    skipped_connections = set(rejected_connections)
+    unavailable_models, unavailable_efforts = set(), set()
+    retries = {}
+    previous_failure = {}
+    for index, attempt in enumerate(attempts):
+        status = attempt["status"]
+        receipt_fields = ("catalog_id", "requested_id", "effective_id", "connection", "effort")
+        receipt = {field: identifier(attempt[field]) if attempt.get(field) is not None else None
+                   for field in receipt_fields}
+        matched = next((option for option in options if all(
+            receipt[field] == option[field] for field in receipt_fields if field != "effective_id"
+        )), None)
+        if status == "accepted" and matched and receipt["effective_id"] in matched["effective_ids"]:
+            return {"status": "accepted", "receipt": receipt}
+        reason = "unverified-effective-model" if status == "accepted" else status
+        if receipt["connection"] is None or receipt["catalog_id"] is None or (
+            status not in FAILURES and status != "accepted"
+        ):
+            raise ValueError("invalid attempt status or missing dispatch identity")
+        if attempt.get("side_effects") != "none":
+            return {"status": "reconcile", "reason": reason, "receipt": receipt}
+        previous_failure = {"reason": reason, "receipt": receipt}
+        connection = receipt["connection"]
+        model = (connection, receipt["catalog_id"])
+        variant = (*model, receipt["effort"])
+        if status == "unauthorized":
+            skipped_connections.add(connection)
+        elif status == "effort-unavailable":
+            unavailable_efforts.add(variant)
+        elif status in TRANSIENT:
+            retries[connection] = retries.get(connection, 0) + 1
+            if matched and retries[connection] == 1:
+                # Decide from the last receipt so a delayed second receipt cannot trigger a third call.
+                if index == len(attempts) - 1 and connection not in skipped_connections:
+                    return {"status": "retry", "reason": reason, "selection": matched, "receipt": receipt}
+            else:
+                skipped_connections.add(connection)
+        else:
+            unavailable_models.add(model)
+    for option in options:
+        model = (option["connection"], option["catalog_id"])
+        if model[0] not in skipped_connections and model not in unavailable_models and (
+            *model, option["effort"]
+        ) not in unavailable_efforts:
+            return {"status": "selected", "selection": option, **previous_failure}
+    return {"status": "unavailable", "reason": "no-eligible-model", **previous_failure}
+
+
+def run(request, path, write=False):
+    host = request["host"]
+    if host not in HOSTS:
+        raise ValueError("unknown host")
+    key = (host, identifier(request.get("profile", "default")))
+    current = path.read_bytes() if path.exists() else b""
+    rows = {tuple(row["key"]): row["value"] for row in profile_rows(current)}
+    changes = {}
+    if "role" in request:
+        role = request["role"]
+        if role not in ROLES:
+            raise ValueError("unknown role")
+        catalog_key = (*key, "models", role)
+        discovery = request.get("catalog")
+        if discovery is not None:
+            entries = [model_entry(row) for row in discovery.get("verified_entries", [])]
+            if discovery["status"] == "ok":
+                entries.extend(model_entry(row) for row in discovery["entries"])
+            if entries and discovery["status"] == "ok":
+                changes[catalog_key] = entries
+        else:
+            entries = [model_entry(row) for row in rows.get(catalog_key, [])]
+        reason = discovery["status"] if discovery and discovery["status"] != "ok" else "empty-catalog"
+        legacy = current
+        role_line = request.get("role_line")
+        preferences = legacy_preferences(legacy, role_line)
+        if not preferences and host == "claude" and role_line:
+            old = path.parent.parent.parent / ".agents" / path.name
+            if old.is_file():
+                preferences = legacy_preferences(old.read_bytes(), role_line)
+        if "seat" in request:
+            seat = request["seat"]
+            if type(seat) is not int or seat < 0:
+                raise ValueError("expected a zero-based panel seat")
+            preferences = preferences[seat:seat + 1]
+        options = candidates(entries, request, preferences)
+        attempts = request.get("attempts", [])
+        if not entries and not attempts:
+            result = {"status": "setup-required" if discovery is None else "unavailable", "reason": reason}
+        elif role not in MEDIA and request.get("worker_tool") is not True and not attempts:
+            result = {"status": "unavailable", "reason": "no-verified-worker-tool"}
+        else:
+            if role not in MEDIA and request.get("worker_tool") is not True:
+                options = []
+            rejected = set(request.get("rejected_connections", []))
+            if discovery and discovery["status"] == "unauthorized":
+                rejected.add(discovery["connection"])
+            result = choose(options, attempts, rejected)
+    else:
+        result = assess(request, key, rows, changes)
+    if write:
+        save_rows(path, changes)
+    return result
+
+
+def legacy_preferences(contents, role_line):
+    if not role_line:
+        return []
+    for line in contents.decode("utf-8-sig").splitlines():
+        name, separator, value = line.partition(":")
+        if separator and name.strip() == role_line:
+            return [item.strip() for item in value.split(",") if item.strip()]
+    return []
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("check", "setup", "directory"))
+    parser.add_argument("--settings", type=Path, help="explicit settings override, for example an isolated fixture")
+    args = parser.parse_args()
+    try:
+        request = json.load(sys.stdin.buffer)
+        if args.action == "directory":
+            result = directory(request["http_status"], request.get("body"))
+        else:
+            path = args.settings or profile_path(request["host"])
+            result = run(request, path, write=args.action == "setup")
+        print(json.dumps(result))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        print('{"status":"invalid-input-or-settings"}')
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

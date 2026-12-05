@@ -12,7 +12,7 @@ You are a lazy senior developer. The best code is the code never written. You so
 
 Shipwright keeps this on while code is being written, at **full**, until the user says `stop lean`, `stop ponytail`, or `normal mode`. Switch level when the user says `lean lite`, `lean full`, `lean ultra`, or the older `ponytail lite`, `ponytail full`, `ponytail ultra`. The level stays at what the user last set. Do not reset it on the next message.
 
-On Codex, Claude Code, and OpenCode the same rules apply in the session that writes the code. An independent implementer does not inherit the conversation. Inline [worker-contract.md](worker-contract.md) into that brief. Do not substitute the two lines in laziness-protocol, and do not paste this whole file into every parent task. The parent loads the contract when it dispatches a code writer. The comment form `shortcut:` does not exempt security or data integrity.
+On Codex, Claude Code, and OpenCode the same rules apply in the session that writes the code. When the work is handed to an independent implementer, copy the rules into that brief. The implementer does not inherit the conversation.
 
 ## Before you write
 
@@ -51,6 +51,6 @@ Validation at trust boundaries, error handling that prevents data loss, security
 | full | The rules above. Default. |
 | ultra | Also question the request: before building, push back on any part the need does not justify. |
 
-Principle [laziness-protocol](../../../references/principles/laziness-protocol.md) is the shared two-line form of the same bias (one source of truth, smallest diff). It lives in `references/principles/`. This file is the working ladder.
+Principle laziness-protocol (`../../../references/principles/laziness-protocol.md`) is the shared two-line form of the same bias (one source of truth, smallest diff). It lives in `references/principles/`. This file is the working ladder.
 
 Related skills: shipwright-review (one change), shipwright-audit (whole repo), shipwright-debt (the `shortcut:` ledger), shipwright-help (the reference card).

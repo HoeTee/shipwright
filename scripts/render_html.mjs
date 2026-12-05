@@ -7,21 +7,21 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const renderer = fileURLToPath(new URL('./vendor/answer-me-with-html/am.mjs', import.meta.url));
-const usage = `Code Review Lifecycle · HTML
-  render <draft.md|-> -o <page.html> [--footer "整行署名"]
-  patch <page.html> --panel <ID|title> [panel.md | --from <panel.md>] [--footer "整行署名"]
-  help <format|patch|组件名>
+const usage = `Shipwright · HTML
+  render <draft.md|-> -o <page.html> [--footer "whole credit line"]
+  patch <page.html> --panel <ID|title> [panel.md | --from <panel.md>] [--footer "whole credit line"]
+  help <format|patch|component>
   list
 
-默认保留原版样式、隐藏工具栏，使用本 skill 的项目署名。
---footer 自定义署名；--footer "" 隐藏署名。patch 保留上次的署名设置。
-输出仅为 HTML；不自动打开浏览器。支持 --template、--theme、--mode、--style。`;
+By default it keeps the original styles, hides the toolbar, and uses this project's credit.
+--footer sets a custom credit; --footer "" hides it. patch keeps the previous credit setting.
+Output is HTML only; it does not open a browser. Supports --template, --theme, --mode, --style.`;
 const pageEnd = /<\/body>\s*<\/html>\s*$/;
 const savedOptions = /<script id="crl-page-options" type="application\/json">([^\r\n]*)<\/script>\s*$/;
 const escapeHtml = text => text.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
 async function pageOptions(html, footer) {
-  if (!html.includes('</head>') || !pageEnd.test(html)) throw new Error('渲染器未生成完整 HTML。');
+  if (!html.includes('</head>') || !pageEnd.test(html)) throw new Error('The renderer did not produce a complete HTML page.');
   const css = await readFile(new URL('../assets/html-page.css', import.meta.url), 'utf8');
   let page = html.replace('</head>', `<style id="crl-page-style">\n${css}\n</style>\n</head>`);
   let options = '';
@@ -45,10 +45,10 @@ function run(args, input) {
   const result = spawnSync(process.execPath, [renderer, ...args], {
     encoding: 'utf8', input, stdio: [input === undefined ? 'inherit' : 'pipe', 'pipe', 'pipe'],
     windowsHide: true, maxBuffer: 8 * 1024 * 1024,
-    env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: process.env.AM_HOME || join(tmpdir(), 'code-review-lifecycle-html') },
+    env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: process.env.AM_HOME || join(tmpdir(), 'shipwright-html') },
   });
   if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error((result.stderr || result.stdout || 'HTML 生成失败。').trim());
+  if (result.status !== 0) throw new Error((result.stderr || result.stdout || 'HTML generation failed.').trim());
   return result;
 }
 
@@ -71,13 +71,13 @@ async function main(args) {
   }
   if (!['render', 'patch'].includes(command) || !input) throw new Error(usage);
   if (command === 'patch' && (!values.panel || values.out || rest.length > 1 || (values.from && rest.length))) {
-    throw new Error('patch 需要 --panel，可指定一个面板草稿，并在原 HTML 路径更新。');
+    throw new Error('patch needs --panel; it can take one panel draft and updates the HTML in place.');
   }
   if (command === 'render' && rest.length) throw new Error(usage);
-  if (command === 'render' && !values.out) throw new Error('render 需要 -o <page.html>。');
+  if (command === 'render' && !values.out) throw new Error('render needs -o <page.html>.');
   const output = resolve(command === 'patch' ? input : values.out);
-  if (!/\.html$/i.test(output)) throw new Error('输出路径必须以 .html 结尾。');
-  if (command === 'render' && input !== '-' && resolve(input).toLowerCase() === output.toLowerCase()) throw new Error('输入和输出文件不能相同。');
+  if (!/\.html$/i.test(output)) throw new Error('The output path must end in .html.');
+  if (command === 'render' && input !== '-' && resolve(input).toLowerCase() === output.toLowerCase()) throw new Error('Input and output files must differ.');
   const temporary = await mkdtemp(join(tmpdir(), 'crl-html-'));
   const staged = join(temporary, 'page.html');
   try {
@@ -88,7 +88,7 @@ async function main(args) {
     if (command === 'patch') {
       const original = await readFile(output, 'utf8');
       const root = original.match(/<html\b[^>]*>/i)?.[0] ?? '';
-      if (/\sdata-video\b/i.test(root)) throw new Error('此入口仅更新 HTML 说明页。');
+      if (/\sdata-video\b/i.test(root)) throw new Error('This entry point only updates HTML explainer pages.');
       const saved = original.slice(0, original.lastIndexOf('</body>')).match(savedOptions);
       if (footer === undefined && saved) footer = JSON.parse(saved[1]).footer;
       await copyFile(output, staged);

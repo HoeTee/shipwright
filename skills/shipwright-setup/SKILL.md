@@ -1,32 +1,21 @@
 ---
 name: shipwright-setup
-description: "本机配置：每个角色用什么模型，Git 平台怎么接。用于：首次安装或换模型。不要用于：项目规则文件找 rules。"
+description: "Check required host capabilities, configure worker models by role, and check Git platform connections. Use directly to change local settings or from Flow when a step needs setup."
 ---
 
 # shipwright-setup
 
-## When to use
+## Flow check
 
-何时用：第一次安装，或要换某个角色的模型，或要核对本机 Git 平台能不能用。
+1. Keep the current Flow brief and its pinned playbook and step. Identify the actual host and active provider configuration. List only the capabilities needed for this step. Use `local` when the step needs the local project tools. Add a Git platform check only when the step needs that operation. Resolve a worker role only before an authorized dispatch, or a media capability when the step needs it.
+2. Run the `check` action in `./resolve_models.py` as described in `../../references/setup/models.md`. For `setup-required`, verify the missing capabilities on the current host, then pass those observations to `setup` if the grant permits updating the user profile. Otherwise use `check` with the observations in this run. Explicitly rejected capabilities go through the same check with only the affected entries marked for refresh.
+3. Keep the main session's launch model. Before dispatch, recheck the current worker tool, its input schema and the proposed worktree and access. Use the resolution and receipt procedure in the model reference. Record unavailability as a gap for the affected step. Continue locally when its scope and independence requirements permit.
+4. Return to the same step with the same route, bundle, project, and authorization. Use the new observations for this invocation even when they cannot be saved.
 
-何时不用：仓库的 `AGENTS.md`、`CLAUDE.md`、`REVIEW.md` 交给 shipwright-rules。AI 审查上限不在这里，数字只写在 shipwright-fix。
+## Direct setup
 
-## Models
-
-按 [Model settings](../../references/setup/models.md) 做完这些步，不要跳过检测。
-
-1. 列出本会话能交给独立 worker 的模型 slug。检测不到就请用户贴一份。没确认过的 slug 不写入。`inherit-parent` 和 `auto` 始终合法，表示沿用当前对话的模型。
-2. 读已有设置。没有就用参考里的默认表。表外的旧角色行删掉。
-3. 用一个选择题问预算，选项原样是 `unlimited — max reasoning`、`large — xhigh reasoning`、`medium — high reasoning`、`small — medium reasoning`。没有旧文件时说明 `large` 就是默认。
-4. 按预算改每个真实 slug 的力度档。结果不在已检测列表里时，用同一家族里不超过目标力度的最高可用 slug，否则标成待选。别名不动。
-5. 展示每个角色。面板角色是列表，列表长度就是 worker 数。`arena cross-judge pool` 只从与父模型不同的家族里按顺序挑一个评委，别名永不做评委。
-6. 用户确认后整文件覆盖写入。Claude Code 写 `~/.claude/rules/shipwright-models.md`。Codex 和 OpenCode 写 `~/.agents/shipwright-models.md`。不要写只对某一家生效的 frontmatter。
-7. 告诉用户写了哪个文件。Claude Code 从新会话起加载。Codex 和 OpenCode 要在选模型时自己读那份文件。
+Resolve only the roles, connections, capabilities or settings the user asked to check or change. Read existing role lines, aliases and profile records using the model reference. Show what will change when a choice is needed. Apply explicitly requested preference edits to their own lines in the existing model file. Run discovery before accepting a concrete worker model. Leave other roles, aliases, old budget notes and user comments intact. Report the settings path and any unresolved capability. Project instruction and verification files belong to their respective skills.
 
 ## Git host
 
-接着按 [Platforms](../../references/platforms.md) 核对接入。平台从 remote、项目资料或用户说明里认，认不出再问。只读对应的 GitHub 或 Gitee 一节。工具、登录、仓库、PR、CI 分开验证。推送成功不能代替其余四项。凭据只记引用，不记值。已有连接就复用，缺了才安装。
-
-## Optional offers
-
-项目还不能像用户一样操作真实界面时，可以问一次要不要 shipwright-verify-create。还没有形式化验证时，可以问一次要不要 shipwright-prove-create。用户拒绝就停下，不要再推。
+For a required Git operation or a direct request to check Git, use `../../references/platforms.md`. Reuse all applicable local Git settings and the existing connection. Identify the platform from the remote, project docs or user instructions. Verify tool, login, repository, PR and CI as separate capabilities for the applicable platform or repository. Use the existing record when it still applies. Keep credentials in their existing stores and record references only. A connection check grants no push, PR, deployment or installation.

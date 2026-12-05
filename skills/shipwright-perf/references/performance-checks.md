@@ -1,9 +1,3 @@
-<!--
-Adapted from improve `references/audit-playbook.md` section 3 (MIT).
-Copyright (c) 2026 shadcn
-https://github.com/shadcn/improve
--->
-
 # Performance checks
 
 Look for the algorithmic and architectural wins, not micro-optimizations.
@@ -20,4 +14,4 @@ A Scale finding (correct for one user, wrong for many) belongs to shipwright-bug
 
 Ponytail's Speed item, for one change and for a whole repo: big slowdowns are problems. Small wins (work repeated in a hot loop) are suggestions; some software counts every millisecond. A suggestion stays off the blocking list unless a project rule says otherwise.
 
-Every number on this list still goes through [Benchmark checklist](benchmark-checklist.md) before it is used to choose a fix.
+Every number on this list still goes through Benchmark checklist (`benchmark-checklist.md`) before it is used to choose a fix.

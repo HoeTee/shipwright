@@ -10,7 +10,7 @@ Restate that last message. Stop using jargon and speak coherently. State it more
 
 On a catch-up, use the voice and not the restatement task. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers, and test counts unless the user needs one to act. Call each pull request, branch, or agent by a name the user would know, not by a label you invented. If a fact needs context to make sense, give the context or leave the fact out. Short sentences. No jargon.
 
-A catch-up that should be a short subtitled video follows [ketchup video](ketchup-video.md) instead of the summary and visuals below.
+A catch-up that should be a short subtitled video follows ketchup video (`ketchup-video.md`) instead of the summary and visuals below.
 
 ## Gather what changed
 
@@ -44,4 +44,4 @@ Keep each visual small enough to read at a glance: at most six boxes, with at mo
 
 Embed screenshots and videos inline when the change is visible, not only as links. If a visible change has none, mark its summary line "No screenshot yet," and say there what changed on screen. Draw diagrams from facts you have. Never invent a number, and never draw or generate a picture of a screen you did not capture. Link only artifacts that exist.
 
-The HTML page for this reply follows [progress and attention](progress-interaction.md) and [HTML explainer](html-explainer.md). Do not screenshot that page.
+The HTML page for this reply follows progress and attention (`progress-interaction.md`) and HTML explainer (`html-explainer.md`). Do not screenshot that page.

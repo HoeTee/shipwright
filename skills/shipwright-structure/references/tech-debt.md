@@ -1,8 +1,5 @@
 <!--
-Adapted from improve `references/audit-playbook.md` section 5 (MIT).
-Copyright (c) 2026 shadcn
-https://github.com/shadcn/improve
-Sections 6 and 7 of that playbook belong to shipwright-audit
+Dependency and developer-experience checks belong to shipwright-audit
 (deps.md and dx.md). They are not copied here.
 -->
 

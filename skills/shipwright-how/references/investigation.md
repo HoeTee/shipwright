@@ -1,6 +1,6 @@
 # Investigation
 
-Source: pstack `playbooks/investigation.md`. Read-only. The product is a cited explanation or a recommendation, not a code change. shipwright-diagnose links here when the request is an investigation rather than a live fault.
+Read-only. The product is a cited explanation or a recommendation, not a code change. shipwright-diagnose links here when the request is an investigation rather than a live fault.
 
 1. Route the "how does this run" part through shipwright-how. For a motivation question, also route through shipwright-why.
 2. The throughput checkpoint stays one line: `throughput checkpoint: n/a, read-only investigation`.
@@ -13,4 +13,4 @@ No PR, no CI babysitting, and no shipwright-architect, unless the investigation 
 
 ## Evidence
 
-An investigation does not need a product screenshot unless the question is about behavior on a real surface. When it is, save the shot under `/tmp/shipwright-<plan-id>/<sha7>/` using the shared evidence rules in [evidence.md](../../../references/evidence.md). A shot of an HTML explainer does not count. If the surface cannot be judged, or the shot is the wrong surface, say so. That is not a pass.
+An investigation does not need a product screenshot unless the question is about behavior on a real surface. When it is, save the shot under `/tmp/shipwright-<plan-id>/<sha7>/` using the shared evidence rules in `../../../references/evidence.md`. A shot of an HTML explainer does not count. If the surface cannot be judged, or the shot is the wrong surface, say so. That is not a pass.
