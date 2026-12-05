@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/HoeTee/shipwright/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HoeTee/shipwright/ci.yml?style=flat-square&label=CI" alt="CI"></a>
-  <a href="https://github.com/HoeTee/shipwright/blob/main/distribution.json"><img src="https://img.shields.io/badge/source-1.1.2--local.11-111111?style=flat-square" alt="Source 1.1.2-local.11"></a>
+  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.11"><img src="https://img.shields.io/badge/pre--release-1.1.2--local.11-111111?style=flat-square" alt="Pre-release 1.1.2-local.11"></a>
   <a href="references/platforms.md"><img src="https://img.shields.io/badge/packages-Codex%20%C2%B7%20Claude%20Code%20%C2%B7%20Cursor%20%C2%B7%20OpenCode-111111?style=flat-square" alt="Packages for Codex, Claude Code, Cursor, and OpenCode"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT license"></a>
 </p>
@@ -16,11 +16,8 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/HoeTee/shipwright/36370a542a0fedc287739e00bf81f3ba7b91d182/docs/media/shipwright-hero.png" width="880" alt="shipwright. From the first look to a human merge. 43.4% fewer non-test Python lines in the historical Click benchmark.">
-</p>
-
-<p align="center">
-  <sub>Historical Click benchmark on an earlier Shipwright snapshot. 16 fixes, two runs per arm. <a href="#evidence">Evidence</a>.</sub>
+  <strong>Shipwright 1.1.2-local.11</strong> · 52 public skills · 22 playbooks<br>
+  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.11">Download packages for Codex, Claude Code, Cursor, and OpenCode</a>
 </p>
 
 <p align="center">
@@ -78,24 +75,36 @@ shipwright/
 
 ## Quick start
 
-Use Python 3.11 or newer and Git to build the packages from a checkout containing this README. HTML reporting requires Node.js 20 or newer.
+Download the ZIP for your host from [v1.1.2-local.11](https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.11) and extract it to a persistent directory. Keep the package together so its skills can find their shared files. The release includes [SHA-256 checksums](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/SHA256SUMS.txt) and the [build manifest](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/release.json).
+
+| Host | Load the extracted package | Start a task |
+| --- | --- | --- |
+| [Codex](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/shipwright-1.1.2-local.11-codex.zip) | Run `codex plugin marketplace add "<Codex package directory>"`, then `codex plugin add shipwright@shipwright-local`. For an existing `shipwright-local` marketplace, update its registration to the new package path. | `$shipwright:shipwright-flow` in a new session |
+| [Claude Code](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/shipwright-1.1.2-local.11-claude-code.zip) | Run `claude --plugin-dir "<Claude Code package directory>"` to load it for one session. For a persistent install, add the directory with `claude plugin marketplace add` and run `claude plugin install shipwright@shipwright-local`. | `/shipwright:shipwright-flow` |
+| [Cursor](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/shipwright-1.1.2-local.11-cursor.zip) | Copy the Cursor package to `~/.cursor/plugins/local/shipwright` or `%USERPROFILE%\.cursor\plugins\local\shipwright` on Windows. Reload and check **Customize → Plugins**. Local plugin import depends on your account policy. | Ask for `shipwright-flow` |
+| [OpenCode](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/shipwright-1.1.2-local.11-opencode.zip) | Add the absolute path of the extracted `skills/` directory to the `skills` array in your config. Use forward slashes in Windows JSON paths. Run `opencode debug skill` to check discovery. | Ask for `shipwright-flow` |
+
+Give Flow a task and a stopping point. For example, “Use Shipwright Flow to reproduce the orders export error, fix it locally, and verify the CSV through the browser. Stop after reporting the local result.”
+
+### Build from source
+
+Use Python 3.11 or newer and Git. HTML reports require Node.js 20 or newer.
 
 ```powershell
 python -B packaging/build.py --commit (git rev-parse HEAD) --output ./shipwright-packages
 ```
 
-In Bash, use `$(git rev-parse HEAD)` for the commit argument. Choose a new output directory. The build produces extracted directories, ZIPs, file manifests, and a `release.json` with their source commit and checksums. Keep the entire extracted package in a persistent directory so the skills can resolve their shared files.
-
-| Host | Load the extracted package | Start a task |
-| --- | --- | --- |
-| Codex | Run `codex plugin marketplace add "<Codex package directory>"`, then `codex plugin add shipwright@shipwright-local`. For an existing `shipwright-local` marketplace, update its registration to the new package path. | `$shipwright:shipwright-flow` in a new session |
-| Claude Code | Run `claude --plugin-dir "<Claude Code package directory>"` to load it for one session. For a persistent install, add the directory with `claude plugin marketplace add` and run `claude plugin install shipwright@shipwright-local`. | `/shipwright:shipwright-flow` |
-| Cursor | Copy the Cursor package to `~/.cursor/plugins/local/shipwright` or `%USERPROFILE%\.cursor\plugins\local\shipwright` on Windows. Reload and check **Customize → Plugins**. Local plugin import depends on your account policy. | Ask for `shipwright-flow` |
-| OpenCode | Add the absolute path of the extracted `skills/` directory to the `skills` array in your config. Use forward slashes in Windows JSON paths. Run `opencode debug skill` to check discovery. | Ask for `shipwright-flow` |
-
-Give Flow a task and a stopping point. For example, “Use Shipwright Flow to reproduce the orders export error, fix it locally, and verify the CSV through the browser. Stop after reporting the local result.”
+In Bash, use `$(git rev-parse HEAD)` for the commit argument. Choose a new output directory.
 
 ## Evidence
+
+### This release
+
+GitHub CI builds and checks the Codex, Claude Code, Cursor, and OpenCode packages. The [release manifest](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/release.json) records the source commit and package hashes.
+
+This release adds a [local landing check](references/local-landing.md) that verifies each required worktree commit is in the destination history and checks the landed files. The delivery fixture exercises missing commits, stale files, and a successful combined landing. [Local landing CLI](scripts/check_local_landing.py)
+
+### Earlier host acceptance
 
 The earlier `1.1.2-local.9` host acceptance used the package source commit `9a25ddba642c01d6544dfbd6463cbc6eb0ab6298`.
 
@@ -105,8 +114,6 @@ The earlier `1.1.2-local.9` host acceptance used the package source commit `9a25
 | Claude Code | An isolated profile registered the marketplace, installed the plugin, and discovered 52 skills. |
 | Cursor | The package passed file and manifest checks. The isolated desktop reached the sign-in screen. |
 | OpenCode | An isolated run using the OpenCode binary discovered 52 skills through relative and absolute configuration paths. |
-
-The current source includes a [local landing check](references/local-landing.md) that verifies each required worktree commit is in the destination history and checks the landed files. The delivery fixture exercises missing commits, stale files, and a successful combined landing. [Local landing CLI](scripts/check_local_landing.py)
 
 ### Historical Click benchmark
 

@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/HoeTee/shipwright/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HoeTee/shipwright/ci.yml?style=flat-square&label=CI" alt="CI"></a>
-  <a href="https://github.com/HoeTee/shipwright/blob/main/distribution.json"><img src="https://img.shields.io/badge/source-1.1.2--local.11-111111?style=flat-square" alt="源码 1.1.2-local.11"></a>
+  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.11"><img src="https://img.shields.io/badge/pre--release-1.1.2--local.11-111111?style=flat-square" alt="预发行版 1.1.2-local.11"></a>
   <a href="../references/platforms.md"><img src="https://img.shields.io/badge/packages-Codex%20%C2%B7%20Claude%20Code%20%C2%B7%20Cursor%20%C2%B7%20OpenCode-111111?style=flat-square" alt="Codex、Claude Code、Cursor 和 OpenCode 构建包"></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT 许可证"></a>
 </p>
@@ -16,11 +16,8 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/HoeTee/shipwright/36370a542a0fedc287739e00bf81f3ba7b91d182/docs/media/shipwright-hero.png" width="880" alt="shipwright。从第一次查看到人工合并。Python 行数少 43%。">
-</p>
-
-<p align="center">
-  <sub>旧版 Shipwright 的 Click 对照评测。16 个缺陷，每组运行两次。<a href="#实测证据">实测证据</a>。</sub>
+  <strong>Shipwright 1.1.2-local.11</strong> · 52 个公开技能 · 22 条工作流<br>
+  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.11">下载 Codex、Claude Code、Cursor 和 OpenCode 安装包</a>
 </p>
 
 <p align="center">
@@ -53,26 +50,36 @@ shipwright/
 
 ## 快速开始
 
-在包含本页的 Git 工作副本里，用 Python 3.11 或更新版本构建四套包。生成 HTML 报告需要 Node.js 20 或更新版本。
+从 [v1.1.2-local.11 Release](https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.11) 下载并解压对应的 ZIP。把整个包保存在固定目录，技能会读取包里的共享文件。下载后可核对 [SHA-256 校验和](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/SHA256SUMS.txt) 和 [构建记录](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/release.json)。
+
+| 宿主 | 加载方式 | 任务入口 |
+| --- | --- | --- |
+| [Codex](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/shipwright-1.1.2-local.11-codex.zip) | 用 `codex plugin marketplace add "<Codex 包目录>"` 注册本地市场，再执行 `codex plugin add shipwright@shipwright-local`。已有同名市场时，将登记路径指向新版包。 | 在新会话用 `$shipwright:shipwright-flow` |
+| [Claude Code](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/shipwright-1.1.2-local.11-claude-code.zip) | 用 `claude --plugin-dir "<Claude Code 包目录>"` 为本次会话加载插件。需持久安装时，用 `claude plugin marketplace add "<Claude Code 包目录>"` 注册本地市场，再执行 `claude plugin install shipwright@shipwright-local`。 | `/shipwright:shipwright-flow` |
+| [Cursor](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/shipwright-1.1.2-local.11-cursor.zip) | 将 Cursor 包复制到 `~/.cursor/plugins/local/shipwright`，Windows 对应 `%USERPROFILE%\.cursor\plugins\local\shipwright`。重新加载后打开 **Customize → Plugins** 查看。账户策略须允许本地导入。 | 请 Agent 使用 `shipwright-flow` |
+| [OpenCode](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/shipwright-1.1.2-local.11-opencode.zip) | 将包内 `skills/` 的绝对路径加到配置的 `skills` 数组。执行 `opencode debug skill` 检查发现结果。 | 请 Agent 使用 `shipwright-flow` |
+
+示例请求：“用 Shipwright Flow 复现订单导出错误，在本地修复，并通过浏览器验证 CSV。报告本地结果后停止。”
+
+### 从源码构建
+
+使用 Python 3.11 或更新版本和 Git。生成 HTML 报告需要 Node.js 20 或更新版本。
 
 ```powershell
 python -B packaging/build.py --commit (git rev-parse HEAD) --output ./shipwright-packages
 ```
 
-在 Bash 中，用 `$(git rev-parse HEAD)` 传入提交。输出目录须为新目录。保留完整的解压目录，技能会读取包内共享文件。
-
-| 宿主 | 加载方式 | 任务入口 |
-| --- | --- | --- |
-| Codex | 用 `codex plugin marketplace add "<Codex 包目录>"` 注册本地市场，再执行 `codex plugin add shipwright@shipwright-local`。已有同名市场时，将登记路径指向新版包。 | 在新会话用 `$shipwright:shipwright-flow` |
-| Claude Code | 用 `claude --plugin-dir "<Claude Code 包目录>"` 为本次会话加载插件。需持久安装时，用 `claude plugin marketplace add "<Claude Code 包目录>"` 注册本地市场，再执行 `claude plugin install shipwright@shipwright-local`。 | `/shipwright:shipwright-flow` |
-| Cursor | 将 Cursor 包复制到 `~/.cursor/plugins/local/shipwright`，Windows 对应 `%USERPROFILE%\.cursor\plugins\local\shipwright`。重新加载后打开 **Customize → Plugins** 查看。账户策略须允许本地导入。 | 请 Agent 使用 `shipwright-flow` |
-| OpenCode | 将包内 `skills/` 的绝对路径加到配置的 `skills` 数组。执行 `opencode debug skill` 检查发现结果。 | 请 Agent 使用 `shipwright-flow` |
-
-示例请求：“用 Shipwright Flow 复现订单导出错误，在本地修复，并通过浏览器验证 CSV。报告本地结果后停止。”
+在 Bash 中用 `$(git rev-parse HEAD)` 传入提交。输出目录须为新目录。
 
 ## 实测证据
 
+### 此版本
+
 `1.1.2-local.11` 新增了[本地落地检查](../references/local-landing.md)，核对目标检出目录、落地文件，以及每个交付提交是否都在目标历史中。交付用例覆盖遗漏并行提交、落地文件过期和合入完整结果三种情况。
+
+GitHub CI 构建并核验 Codex、Claude Code、Cursor 和 OpenCode 的发行包。Release 中的 [构建记录](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/release.json) 列出源码提交和各包的哈希。
+
+### 早期宿主验收
 
 此前 `1.1.2-local.9` 的宿主验收使用了提交 `9a25ddba642c01d6544dfbd6463cbc6eb0ab6298`。Windows Codex CLI、桌面后端和 VS Code 后端均发现了 52 个技能和 0 个 Shipwright hooks，并完成同一项只读订单排查。Claude Code 在隔离配置中完成安装和技能发现。Cursor 完成包文件与清单检查，隔离桌面启动到登录界面。OpenCode 用隔离测试的二进制完成技能发现。
 
