@@ -152,7 +152,9 @@ def build(commit, output):
     with TemporaryDirectory(prefix="shipwright-build-", dir=output.parent) as temp:
         stage = Path(temp)
         source = stage / "source"
-        with ZipFile(BytesIO(git("archive", "--format=zip", commit, *PAYLOAD))) as tracked:
+        archive_bytes = git("-c", "core.autocrlf=false", "-c", "core.eol=lf",
+                            "archive", "--format=zip", commit, *PAYLOAD)
+        with ZipFile(BytesIO(archive_bytes)) as tracked:
             tracked.extractall(source)
         if public_names(p.relative_to(source).as_posix() for p in files(source)) != expected:
             raise ValueError("The public skill set differs from the committed catalog")
