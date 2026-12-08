@@ -91,14 +91,24 @@ def git(repo, *args):
 
 
 class TopologyTests(unittest.TestCase):
-    def test_split_steps_for_one_to_six_workers(self):
+    def test_split_steps_for_one_to_four_workers_and_rejects_overflow(self):
         horizontal, vertical = (0, "horizontal"), (0, "vertical")
         self.assertEqual(panes.topology(1), [])
         self.assertEqual(panes.topology(2), [horizontal])
         self.assertEqual(panes.topology(3), [horizontal, vertical])
         self.assertEqual(panes.topology(4), [horizontal, vertical, (1, "vertical")])
-        self.assertEqual(panes.topology(5), [horizontal, vertical, (1, "vertical"), (2, "vertical")])
-        self.assertEqual(panes.topology(6), [horizontal, vertical, (1, "vertical"), (2, "vertical"), (3, "vertical")])
+        with self.assertRaises(ValueError):
+            panes.topology(0)
+        with self.assertRaises(ValueError):
+            panes.topology(5)
+
+    def test_chunk_workers_and_tab_title_numbering(self):
+        self.assertEqual(panes.chunk_workers(["w1", "w2", "w3", "w4"]), [["w1", "w2", "w3", "w4"]])
+        self.assertEqual(panes.chunk_workers(["w1", "w2", "w3", "w4", "w5"]),
+                         [["w1", "w2", "w3", "w4"], ["w5"]])
+        self.assertEqual(panes.worker_tab_title(WORKERS, 1, 1), WORKERS)
+        self.assertEqual(panes.worker_tab_title(WORKERS, 1, 2), f"{WORKERS} #1")
+        self.assertEqual(panes.worker_tab_title(WORKERS, 2, 2), f"{WORKERS} #2")
 
 
 class LayoutTests(unittest.TestCase):
@@ -111,8 +121,12 @@ class LayoutTests(unittest.TestCase):
     def test_one_worker_opens_lead_tab_and_focused_worker_tab(self):
         lead_log = str(ROOT / "lead.log")
         result = self.layout(["alpha"], lead_log=lead_log)
-        self.assertEqual(result, {"ok": True, "lead_handle": "term_1",
-                                  "workers": [{"name": "alpha", "handle": "term_2"}]})
+        self.assertEqual(result, {
+            "ok": True,
+            "lead_handle": "term_1",
+            "workers": [{"name": "alpha", "handle": "term_2"}],
+            "worker_tabs": [{"index": 1, "title": WORKERS, "workers": [{"name": "alpha", "handle": "term_2"}]}],
+        })
         self.assertEqual(self.runtime.verb("create"), [
             ["orca", "terminal", "create", "--worktree", "current", "--title", LEAD,
              "--command", lead_command(["alpha"], lead_log=lead_log), *ENV],
@@ -142,22 +156,45 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(self.runtime.splits(), [("term_2", "horizontal"), ("term_2", "vertical")])
         self.assertEqual(self.runtime.titles(), [("term_2", "alpha"), ("term_3", "beta"), ("term_4", "gamma")])
 
-    def test_four_or_more_workers_build_a_two_column_grid(self):
+    def test_four_workers_build_two_by_two_and_more_than_four_paginate_numbered_tabs(self):
         result = self.layout(["w1", "w2", "w3", "w4"])
         self.assertEqual(self.runtime.splits(), [("term_2", "horizontal"), ("term_2", "vertical"),
                                                  ("term_3", "vertical")])
         self.assertEqual(result["workers"], [{"name": "w1", "handle": "term_2"}, {"name": "w2", "handle": "term_3"},
                                              {"name": "w3", "handle": "term_4"}, {"name": "w4", "handle": "term_5"}])
+        self.assertEqual(len(result["worker_tabs"]), 1)
+        self.assertEqual(result["worker_tabs"][0]["title"], WORKERS)
         self.assertEqual(self.runtime.titles(), [("term_2", "w1"), ("term_3", "w2"),
                                                  ("term_4", "w3"), ("term_5", "w4")])
+
+        # 6 workers -> 1 Lead tab + 2 numbered Worker tabs (#1: 2x2 = 4 panes, #2: 2 panes)
         six = ["a", "b", "c", "d", "e", "f"]
-        self.layout(six)
-        self.assertEqual(self.runtime.splits(), [("term_2", "horizontal"), ("term_2", "vertical"),
-                                                 ("term_3", "vertical"), ("term_4", "vertical"),
-                                                 ("term_5", "vertical")])
-        self.assertEqual(self.runtime.titles(), [(f"term_{n + 2}", name) for n, name in enumerate(six)])
-        commands = [self.runtime.flag(argv, "--command") for argv in self.runtime.verb("split")]
-        self.assertEqual(commands, [worker_command(name) for name in six[1:]])
+        res6 = self.layout(six)
+        creates6 = self.runtime.verb("create")
+        self.assertEqual(len(creates6), 3)
+        self.assertEqual(self.runtime.flag(creates6[0], "--title"), LEAD)
+        self.assertEqual(self.runtime.flag(creates6[1], "--title"), f"{WORKERS} #1")
+        self.assertIn("--focus", creates6[1])
+        self.assertEqual(self.runtime.flag(creates6[2], "--title"), f"{WORKERS} #2")
+        self.assertNotIn("--focus", creates6[2])
+        self.assertEqual(self.runtime.splits(), [
+            ("term_2", "horizontal"), ("term_2", "vertical"), ("term_3", "vertical"),
+            ("term_6", "horizontal"),
+        ])
+        self.assertEqual(self.runtime.titles(), [
+            ("term_2", "a"), ("term_3", "b"), ("term_4", "c"), ("term_5", "d"),
+            ("term_6", "e"), ("term_7", "f"),
+        ])
+        self.assertEqual([t["title"] for t in res6["worker_tabs"]], [f"{WORKERS} #1", f"{WORKERS} #2"])
+        self.assertEqual([[w["name"] for w in t["workers"]] for t in res6["worker_tabs"]],
+                         [["a", "b", "c", "d"], ["e", "f"]])
+
+        # 9 workers -> 3 numbered Worker tabs (#1: 4 panes, #2: 4 panes, #3: 1 pane)
+        nine = [f"w{i}" for i in range(1, 10)]
+        res9 = self.layout(nine)
+        self.assertEqual([t["title"] for t in res9["worker_tabs"]],
+                         [f"{WORKERS} #1", f"{WORKERS} #2", f"{WORKERS} #3"])
+        self.assertEqual([len(t["workers"]) for t in res9["worker_tabs"]], [4, 4, 1])
 
     def test_handles_are_read_from_every_response_shape(self):
         for shape, sample in SHAPES.items():
