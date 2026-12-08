@@ -11,4 +11,12 @@ When a multi-worktree task is meant to deliver code to a local checkout, record 
 python "<shipwright-root>/scripts/check_local_landing.py" --destination "<absolute-destination>" --branch <branch> --before <pre-merge-destination-SHA> --candidate <verified-candidate-SHA> --require-ancestor <worker-SHA-1> --require-ancestor <worker-SHA-2>
 ```
 
-For a verified combined commit that differs from the candidate, also pass `--landed <verified-combined-SHA>`. Keep local landing within the requested scope. Push, PR merge, deployment, and worktree removal are separate operations.
+For a verified combined commit that differs from the candidate, also pass `--landed <verified-combined-SHA>`.
+
+5. **Auto-clean verified merged temporary worktrees.** Right after the check passes, remove only the task-created temporary worker worktrees with `../scripts/cleanup_merged_worktrees.py`. Pass the same destination, branch, and landed SHA, plus one `--worktree` per path. The script deletes a worktree only when it is registered, unlocked, an ancestor of `--landed`, and strictly clean (`wip:0`), and it keeps every branch ref. It deletes nothing when the destination branch or HEAD differs, and it skips anything else with a reason. Never auto-delete pre-existing, user-owned, locked, unmerged, or dirty worktrees; those stay with Worktree cleanup (`./cleanup/worktree-cleanup.md`). Run `--dry-run` first when the set is unclear. On Windows, release handles first per that playbook.
+
+```text
+python "<shipwright-root>/scripts/cleanup_merged_worktrees.py" --destination "<absolute-destination>" --branch <branch> --landed <landed-SHA> --worktree "<absolute-worker-worktree-1>" --worktree "<absolute-worker-worktree-2>" [--dry-run]
+```
+
+Report `deleted`, `skipped`, and `pruned` from the JSON output with the landing result. Keep local landing within the requested scope. Push, PR merge, deployment, branch deletion, and removal of any other worktree are separate operations.

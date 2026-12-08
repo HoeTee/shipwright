@@ -10,7 +10,8 @@ import sys
 from tempfile import NamedTemporaryFile, gettempdir
 
 
-HOSTS = {"codex", "opencode", "claude", "cursor"}
+HOSTS = {"codex", "opencode", "claude", "cursor", "antigravity"}
+HOST_ALIASES = {"agy": "antigravity"}
 EFFORTS = ("low", "medium", "high", "xhigh", "max", "ultra")
 ALIASES = {"auto", "inherit-parent"}
 TEXT_ORDER = ("glm-5.4", "glm-5.3", "deepseek-flash", "volcengine-text")
@@ -24,8 +25,14 @@ FAILURES = TRANSIENT | {
 }
 
 
+def normalize_host(host):
+    # The launcher name and the product name share one host record.
+    return HOST_ALIASES.get(host, host) if isinstance(host, str) else host
+
+
 def profile_path(host, home=None):
     home = Path.home() if home is None else home
+    host = normalize_host(host)
     directory = ".claude/rules" if host == "claude" else ".agents"
     return home / directory / "shipwright-models.md"
 
@@ -286,8 +293,167 @@ def choose(options, attempts, rejected_connections=()):
     return {"status": "unavailable", "reason": "no-eligible-model", **previous_failure}
 
 
+def host_number(health, name):
+    value = health.get(name)
+    if value is None:
+        return False, None
+    finite = type(value) in {int, float} and value == value and value not in (float("inf"), float("-inf"))
+    return True, value if finite else None
+
+
+def host_flag(health, name):
+    value = health.get(name)
+    return value if isinstance(value, bool) else None
+
+
+def host_identifiers(value):
+    if value is None:
+        return None
+    if not isinstance(value, list):
+        raise ValueError("expected a list of identifiers")
+    return {identifier(item) for item in value}
+
+
+def live_catalog(value):
+    if value is None:
+        return None
+    if isinstance(value, dict):
+        rows = list(value.items())
+    elif isinstance(value, list) and all(isinstance(row, dict) for row in value):
+        rows = [(row.get("slug"), row.get("supported_reasoning_levels", [])) for row in value]
+    else:
+        raise ValueError("expected a live model catalog")
+    if not all(isinstance(levels, list) for _, levels in rows):
+        raise ValueError("expected supported reasoning levels")
+    return {identifier(slug): {identifier(level) for level in levels} for slug, levels in rows}
+
+
+def chosen(health, selection, names, *fallbacks):
+    for name in names:
+        value = health.get(name)
+        if value is not None:
+            return identifier(value)
+    for fallback in fallbacks:
+        value = selection.get(fallback)
+        if value is not None:
+            return value
+    return None
+
+
+def evaluate_host_health(host, health, result):
+    if not isinstance(health, dict):
+        raise ValueError("expected a host_health object")
+    strict = health.get("strict") is True
+    selection = result["selection"] if isinstance(result.get("selection"), dict) else {}
+    warnings, checks, block = [], {}, None
+
+    def warn(code, message, remediation):
+        warnings.append({"code": code, "message": message, "remediation": remediation})
+
+    def opencode_checks():
+        # Every host that dispatches coding work to OpenCode reads the same compaction and skills signals.
+        _, context = host_number(health, "limit_context")
+        output_found, output = host_number(health, "limit_output")
+        if health.get("custom_provider") is True:
+            checks["limit_context_ok"] = context is not None and context > 0
+            if not checks["limit_context_ok"]:
+                warn("opencode_missing_limit_context",
+                     "A custom provider model has no positive limit.context, so automatic compaction can be silently disabled.",
+                     "Set limit.context on the custom provider model in the OpenCode configuration, for example 1000000, then check again.")
+            if output_found:
+                checks["limit_output_ok"] = output is not None and output > 0
+                if not checks["limit_output_ok"]:
+                    warn("opencode_invalid_limit_output",
+                         "A custom provider model has a non-positive limit.output.",
+                         "Set limit.output on the custom provider model to a positive number, or remove it to use the host default, then check again.")
+        readable = host_flag(health, "skills_paths_readable")
+        if readable is not None:
+            checks["skills_paths_readable"] = readable
+            if not readable:
+                warn("opencode_skills_path_unreadable",
+                     "A configured skills path is not readable by OpenCode.",
+                     "Check the skills paths in the OpenCode configuration, correct the path or its permissions, then check again.")
+
+    if host == "opencode":
+        opencode_checks()
+    elif host == "codex":
+        catalog = live_catalog(health.get("live_models"))
+        model = chosen(health, selection, ("requested_id", "selected_model"), "requested_id", "expected_model")
+        effort = chosen(health, selection, ("selected_effort", "effort"), "effort")
+        if catalog is not None and model is not None:
+            checks["codex_model_in_live_catalog"] = model in catalog
+            if model not in catalog:
+                warn("codex_model_not_in_live_catalog",
+                     f"Model {model} is not in the live Codex catalog.",
+                     "Run codex debug models, choose a listed slug, update the catalog and role preference, then check again.")
+                if selection:
+                    block = "effort-or-model-not-in-live-catalog"
+            elif effort is not None:
+                checks["codex_effort_supported"] = effort in catalog[model]
+                if effort not in catalog[model]:
+                    warn("codex_effort_unsupported",
+                         f"Effort {effort} is not a supported reasoning level of {model} in the live Codex catalog.",
+                         "Choose a reasoning level that codex debug models reports for this model, or lower the effort, then check again.")
+                    if selection:
+                        block = "codex_effort_unsupported"
+        home = host_flag(health, "codex_home_matches_host")
+        if home is not None:
+            checks["codex_home_matches_host"] = home
+            if not home:
+                warn("codex_home_mismatch",
+                     "CODEX_HOME does not match the Codex host being checked.",
+                     "Check from the Codex host that uses the expected CODEX_HOME, or update the recorded profile, then check again.")
+    elif host == "claude":
+        supported = host_identifiers(health.get("supported_models"))
+        model = chosen(health, selection, ("selected_model", "requested_id"), "requested_id", "expected_model")
+        if supported is not None and model is not None:
+            checks["claude_model_available"] = model in supported
+            if model not in supported:
+                warn("claude_model_unavailable",
+                     f"Model {model} is not available in /model or supportedModels().",
+                     "Choose a model that /model or the SDK lists, or make it available in this Claude Code host, then check again.")
+        ready = host_flag(health, "agent_tool_ready")
+        if ready is not None:
+            checks["agent_tool_ready"] = ready
+            if not ready:
+                warn("claude_agent_tool_unavailable",
+                     "The Agent subagent tool is not ready in this Claude Code session.",
+                     "Check from a session where the Agent tool is available, or use a verified SDK worker path, then check again.")
+    elif host == "antigravity":
+        # Gemini plans, reviews and synthesizes in the main session; OpenCode is the coding worker it launches.
+        ready = host_flag(health, "opencode_cli_ready")
+        if ready is not None:
+            checks["opencode_cli_ready"] = ready
+            if not ready:
+                warn("antigravity_opencode_cli_unavailable",
+                     "The OpenCode CLI that Antigravity launches as its coding worker is not available.",
+                     "Install or restore the OpenCode CLI on the PATH of the Antigravity host, confirm opencode --version runs there, then check again.")
+        if health.get("worker_agent") is not None:
+            worker = identifier(health["worker_agent"])
+            checks["opencode_worker_configured"] = worker == "opencode"
+            if worker != "opencode":
+                warn("antigravity_unexpected_worker_agent",
+                     f"Antigravity launches {worker} as its coding worker instead of OpenCode.",
+                     "Set the Antigravity coding worker agent to opencode so implementation follows the same role and catalog policy, then check again.")
+        opencode_checks()
+    escalated = bool(warnings) and (strict or block is not None)
+    if escalated and ("missing" in result or result.get("status") in {"selected", "retry", "unavailable"}):
+        if "missing" in result:
+            result["status"] = "setup-required"
+        else:
+            result.pop("selection", None)
+            result["reason"] = block or "host-health-failed"
+            result["status"] = "setup-required"
+        result["remediation"] = [warning["remediation"] for warning in warnings]
+    result["warnings"] = warnings
+    result["host_health"] = {
+        "status": "ready" if not warnings else "setup-required" if escalated else "warning",
+        "checks": checks,
+    }
+
+
 def run(request, path, write=False):
-    host = request["host"]
+    host = normalize_host(request["host"])
     if host not in HOSTS:
         raise ValueError("unknown host")
     key = (host, identifier(request.get("profile", "default")))
@@ -336,6 +502,11 @@ def run(request, path, write=False):
             result = choose(options, attempts, rejected)
     else:
         result = assess(request, key, rows, changes)
+    if "host_health" in request:
+        health = request["host_health"]
+        if isinstance(health, dict) and request.get("strict_host_health") is True:
+            health = {**health, "strict": True}
+        evaluate_host_health(host, health, result)
     if write:
         save_rows(path, changes)
     return result

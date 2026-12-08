@@ -87,7 +87,7 @@
     },
     {
       "name": "shipwright-cleanup",
-      "version": "691dd07d7c31",
+      "version": "033c1281dbfc",
       "files": [
         "SKILL.md"
       ]
@@ -152,7 +152,7 @@
     },
     {
       "name": "shipwright-fix",
-      "version": "f7115e52e3d3",
+      "version": "79791b0387aa",
       "files": [
         "SKILL.md",
         "references/loop.md",
@@ -166,7 +166,7 @@
     },
     {
       "name": "shipwright-flow",
-      "version": "ce528ae8b018",
+      "version": "54e7144d944e",
       "files": [
         "SKILL.md",
         "playbooks/attribution.md",
@@ -268,7 +268,7 @@
     },
     {
       "name": "shipwright-plan",
-      "version": "626660a4e3b7",
+      "version": "78c846185dcc",
       "files": [
         "SKILL.md",
         "references/example.md",
@@ -463,10 +463,11 @@
     },
     {
       "name": "shipwright-setup",
-      "version": "197f23914f5e",
+      "version": "2dea7e1fc8e3",
       "files": [
         "SKILL.md",
-        "resolve_models.py"
+        "resolve_models.py",
+        "test_resolve_models.py"
       ]
     },
     {
@@ -547,6 +548,15 @@
       "version": "b3eea7339959",
       "files": [
         "SKILL.md"
+      ]
+    },
+    {
+      "name": "shipwright-sync-hosts",
+      "version": "146910f6e4f6",
+      "files": [
+        "SKILL.md",
+        "scripts/probe_hosts.py",
+        "scripts/test_probe_hosts.py"
       ]
     },
     {

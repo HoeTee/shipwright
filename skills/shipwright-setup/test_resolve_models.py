@@ -1,0 +1,536 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+HELPER = ROOT / "skills/shipwright-setup/resolve_models.py"
+sys.path.insert(0, str(HELPER.parent))
+from resolve_models import HOSTS, evaluate_host_health, normalize_host, profile_path, run
+
+
+def entry(model, connection="native", source="native", **overrides):
+    return {
+        "catalog_id": model, "model": model, "connection": connection, "source": source,
+        "capabilities": ["text", "tools", "worktree-read", "worktree-write"],
+        "efforts": ["low", "medium", "high", "ultra"], "independent": True, "isolated_write": True,
+        **overrides,
+    }
+
+
+ASTRA = entry("gpt-6.2-astra")
+SOL = entry("gpt-6.2-sol")
+GLM = entry("glm-5.4", "glm")
+RELAY = entry(
+    "gpt-6.2-astra", "relay", "trusted-relay", catalog_id="Business/gpt-6.2-astra",
+    requested_id="Business/gpt-6.2-astra", effective_ids=["openai/gpt-6.2-astra"],
+)
+CATALOG = [SOL, ASTRA, GLM]
+LIVE = [
+    {"slug": "gpt-6.2-astra", "supported_reasoning_levels": ["low", "medium", "high", "xhigh", "ultra"]},
+    {"slug": "gpt-6.2-sol", "supported_reasoning_levels": ["low", "medium", "high"]},
+]
+LOW_ONLY = [{"slug": "gpt-6.2-astra", "supported_reasoning_levels": ["low", "medium", "high"]}]
+SOL_ONLY = [{"slug": "gpt-6.2-sol", "supported_reasoning_levels": ["low", "medium", "high"]}]
+SECRET = "sk-secret-value"
+PRIVATE = "https://private.internal/v1"
+SECRETS = {
+    "apiKey": SECRET, "api_key": SECRET, "token": SECRET, "secret": SECRET, "password": SECRET,
+    "authorization": "Bearer " + SECRET, "baseURL": PRIVATE, "base_url": PRIVATE, "endpoint": PRIVATE,
+    "url": PRIVATE, "headers": {"x-api-key": SECRET},
+}
+
+
+def receipt(model, status, effort="ultra", side_effects="none", effective_id=None):
+    return {
+        "catalog_id": model["catalog_id"], "requested_id": model["requested_id"],
+        "connection": model["connection"], "effort": effort, "status": status,
+        "side_effects": side_effects, "effective_id": effective_id,
+    }
+
+
+def codes(result):
+    return [warning["code"] for warning in result["warnings"]]
+
+
+class HostHealthTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.path = profile_path("codex", Path(self.temp.name))
+
+    def cli(self, action, request, expected_exit=0):
+        process = subprocess.run(
+            [sys.executable, str(HELPER), action, "--settings", str(self.path)],
+            input=json.dumps(request), text=True, capture_output=True, check=False,
+        )
+        self.assertEqual(process.returncode, expected_exit, process.stderr)
+        return json.loads(process.stdout)
+
+    def step(self, host="codex", **overrides):
+        return run({"host": host, "needs": [], **overrides}, self.path)
+
+    def worker(self, host="codex", role="planning", entries=CATALOG, **overrides):
+        return run({
+            "host": host, "role": role, "worker_tool": True,
+            "catalog": {"status": "ok", "entries": entries}, **overrides,
+        }, self.path)
+
+    def assert_no_secrets(self, text):
+        self.assertNotIn(SECRET, text)
+        self.assertNotIn("private.internal", text)
+
+    def test_without_host_health_the_legacy_shape_is_unchanged(self):
+        legacy = {"status": "setup-required", "missing": ["local"], "gaps": []}
+        self.assertEqual(run({"host": "codex", "needs": ["local"]}, self.path), legacy)
+        self.assertEqual(self.cli("check", {"host": "codex", "needs": ["local"]}), legacy)
+        self.assertEqual(self.cli("check", {"host": "codex", "needs": ["local"], "strict_host_health": True}), legacy)
+        ready = {"host": "opencode", "needs": ["local"], "observed": {"local": True}}
+        self.assertEqual(run(ready, self.path), {"status": "ready", "missing": [], "gaps": []})
+        self.assertEqual(set(self.cli("check", ready)), {"status", "missing", "gaps"})
+        for host in ("codex", "opencode", "claude", "cursor"):
+            for result in (self.worker(host), self.worker(host, "speech")):
+                self.assertTrue({"status", "selection", "reason"} >= set(result), result)
+                self.assertNotIn("warnings", result)
+                self.assertNotIn("host_health", result)
+                self.assertNotIn("remediation", result)
+
+    def test_opencode_custom_provider_limits_and_skills_paths(self):
+        missing = self.step("opencode", host_health={"custom_provider": True})
+        self.assertEqual(codes(missing), ["opencode_missing_limit_context"])
+        self.assertEqual(missing["status"], "ready")
+        self.assertEqual(missing["host_health"], {"status": "warning", "checks": {"limit_context_ok": False}})
+        self.assertNotIn("remediation", missing)
+        self.assertEqual(set(missing["warnings"][0]), {"code", "message", "remediation"})
+        self.assertIn("limit.context", missing["warnings"][0]["remediation"])
+        self.assertIn("1000000", missing["warnings"][0]["remediation"])
+        for value in (0, -5, True, "1000000", float("nan")):
+            result = self.step("opencode", host_health={"custom_provider": True, "limit_context": value})
+            self.assertEqual(codes(result), ["opencode_missing_limit_context"], value)
+        self.assertEqual(self.step("opencode", host_health={"custom_provider": False})["host_health"], {
+            "status": "ready", "checks": {},
+        })
+        strict = self.step("opencode", host_health={"custom_provider": True, "strict": True})
+        self.assertEqual(strict["status"], "setup-required")
+        self.assertEqual(strict["host_health"]["status"], "setup-required")
+        self.assertEqual(strict["remediation"], [warning["remediation"] for warning in strict["warnings"]])
+        self.assertEqual((strict["missing"], strict["gaps"]), ([], []))
+        top = self.step("opencode", host_health={"custom_provider": True}, strict_host_health=True)
+        self.assertEqual((top["status"], top["host_health"]["status"]), ("setup-required", "setup-required"))
+        relaxed = self.step("opencode", host_health={"custom_provider": True, "strict": False}, strict_host_health=False)
+        self.assertEqual(relaxed["status"], "ready")
+
+    def test_opencode_healthy_custom_provider_and_unreadable_skills_paths(self):
+        healthy = self.step("opencode", host_health={
+            "custom_provider": True, "limit_context": 1000000, "limit_output": 32000, "skills_paths_readable": True,
+        })
+        self.assertEqual(healthy["status"], "ready")
+        self.assertEqual(healthy["warnings"], [])
+        self.assertEqual(healthy["host_health"], {"status": "ready", "checks": {
+            "limit_context_ok": True, "limit_output_ok": True, "skills_paths_readable": True,
+        }})
+        self.assertNotIn("remediation", healthy)
+        self.assertEqual(codes(self.step("opencode", host_health={
+            "custom_provider": True, "limit_context": 1000000, "skills_paths_readable": False,
+        })), ["opencode_skills_path_unreadable"])
+        unreadable = self.step("opencode", host_health={"custom_provider": True, "limit_context": 1000000,
+                                                        "skills_paths_readable": False})
+        self.assertEqual(unreadable["status"], "ready")
+        self.assertEqual(unreadable["host_health"], {"status": "warning", "checks": {
+            "limit_context_ok": True, "skills_paths_readable": False,
+        }})
+        strict = self.step("opencode", host_health={"skills_paths_readable": False, "strict": True})
+        self.assertEqual(strict["status"], "setup-required")
+        self.assertEqual(codes(strict), ["opencode_skills_path_unreadable"])
+        for value in (0, -1, False):
+            bad = self.step("opencode", host_health={"custom_provider": True, "limit_context": 1000000, "limit_output": value})
+            self.assertEqual(codes(bad), ["opencode_invalid_limit_output"], value)
+            self.assertEqual(bad["host_health"]["checks"]["limit_output_ok"], False)
+        worker = self.worker("opencode", host_health={"custom_provider": True, "strict": True})
+        self.assertEqual((worker["status"], worker["reason"]), ("setup-required", "host-health-failed"))
+        self.assertNotIn("selection", worker)
+        self.assertEqual(codes(worker), ["opencode_missing_limit_context"])
+
+    def test_codex_live_catalog_accepts_a_supported_model_and_effort(self):
+        healthy = self.worker(host_health={"live_models": LIVE, "codex_home_matches_host": True})
+        self.assertEqual(healthy["status"], "selected")
+        self.assertEqual(healthy["selection"]["requested_id"], "gpt-6.2-astra")
+        self.assertEqual(healthy["selection"]["effort"], "ultra")
+        self.assertEqual(healthy["warnings"], [])
+        self.assertEqual(healthy["host_health"], {"status": "ready", "checks": {
+            "codex_model_in_live_catalog": True, "codex_effort_supported": True, "codex_home_matches_host": True,
+        }})
+        self.assertNotIn("remediation", healthy)
+        as_map = self.worker(host_health={"live_models": {row["slug"]: row["supported_reasoning_levels"] for row in LIVE}})
+        self.assertEqual(as_map["warnings"], [])
+        explicit = self.worker(host_health={"live_models": LIVE, "requested_id": "gpt-6.2-sol", "effort": "high"})
+        self.assertEqual(explicit["host_health"]["checks"], {"codex_model_in_live_catalog": True, "codex_effort_supported": True})
+        strict = self.worker(host_health={"live_models": LIVE, "codex_home_matches_host": True, "strict": True})
+        self.assertEqual((strict["status"], strict["warnings"]), ("selected", []))
+        step = self.step(host_health={"live_models": LIVE, "requested_id": "gpt-6.2-astra", "effort": "xhigh"})
+        self.assertEqual((step["status"], step["warnings"]), ("ready", []))
+
+    def test_codex_illegal_effort_is_intercepted_before_dispatch(self):
+        blocked = self.worker(host_health={"live_models": LOW_ONLY})
+        self.assertEqual(blocked["status"], "setup-required")
+        self.assertEqual(blocked["reason"], "codex_effort_unsupported")
+        self.assertNotIn("selection", blocked)
+        self.assertEqual(codes(blocked), ["codex_effort_unsupported"])
+        self.assertEqual(blocked["host_health"], {"status": "setup-required", "checks": {
+            "codex_model_in_live_catalog": True, "codex_effort_supported": False,
+        }})
+        self.assertEqual(blocked["remediation"], [blocked["warnings"][0]["remediation"]])
+        self.assertIn("ultra", blocked["warnings"][0]["message"])
+        explicit = self.worker(host_health={"live_models": LIVE, "selected_effort": "max"})
+        self.assertEqual((explicit["reason"], codes(explicit)), ("codex_effort_unsupported", ["codex_effort_unsupported"]))
+        relay_live = [{"slug": "Business/gpt-6.2-astra", "supported_reasoning_levels": ["low", "medium", "high"]}]
+        retry = self.worker(entries=[RELAY, SOL], attempts=[receipt(RELAY, "timeout")], host_health={"live_models": relay_live})
+        self.assertEqual((retry["status"], retry["reason"]), ("setup-required", "codex_effort_unsupported"))
+        self.assertNotIn("selection", retry)
+        self.assertEqual(retry["receipt"]["requested_id"], "Business/gpt-6.2-astra")
+        step = self.step(host_health={"live_models": LOW_ONLY, "requested_id": "gpt-6.2-astra", "effort": "ultra"})
+        self.assertEqual((step["status"], codes(step)), ("ready", ["codex_effort_unsupported"]))
+        self.assertNotIn("remediation", step)
+        self.assertEqual(step["host_health"]["status"], "warning")
+        strict = self.step(host_health={"live_models": LOW_ONLY, "requested_id": "gpt-6.2-astra", "effort": "ultra",
+                                         "strict": True})
+        self.assertEqual(strict["status"], "setup-required")
+        self.assertEqual(strict["host_health"]["status"], "setup-required")
+        self.assertEqual(strict["remediation"], [strict["warnings"][0]["remediation"]])
+
+    def test_codex_unknown_model_and_home_mismatch(self):
+        unknown = self.worker(host_health={"live_models": SOL_ONLY})
+        self.assertEqual((unknown["status"], unknown["reason"]), ("setup-required", "effort-or-model-not-in-live-catalog"))
+        self.assertNotIn("selection", unknown)
+        self.assertEqual(codes(unknown), ["codex_model_not_in_live_catalog"])
+        self.assertEqual(unknown["host_health"], {"status": "setup-required", "checks": {"codex_model_in_live_catalog": False}})
+        self.assertIn("gpt-6.2-astra", unknown["warnings"][0]["message"])
+        empty = self.worker(host_health={"live_models": []})
+        self.assertEqual(codes(empty), ["codex_model_not_in_live_catalog"])
+        explicit = self.worker(host_health={"live_models": LIVE, "selected_model": "gpt-6.2-unknown"})
+        self.assertEqual(explicit["reason"], "effort-or-model-not-in-live-catalog")
+        step = self.step(host_health={"live_models": LIVE, "requested_id": "gpt-6.2-unknown"})
+        self.assertEqual((step["status"], codes(step)), ("ready", ["codex_model_not_in_live_catalog"]))
+        strict = self.step(host_health={"live_models": LIVE, "requested_id": "gpt-6.2-unknown", "strict": True})
+        self.assertEqual((strict["status"], strict["host_health"]["status"]), ("setup-required", "setup-required"))
+        self.assertEqual(self.step(host_health={"live_models": LIVE, "requested_id": "gpt-6.2-unknown"},
+                                   strict_host_health=True)["status"], "setup-required")
+        limited = run({"host": "codex", "needs": ["local"], "observed": {"local": False}, "host_health": {
+            "live_models": LIVE, "requested_id": "gpt-6.2-unknown",
+        }}, self.path)
+        self.assertEqual((limited["status"], limited["gaps"]), ("limited", ["local"]))
+
+        mismatch = self.worker(host_health={"codex_home_matches_host": False})
+        self.assertEqual(mismatch["status"], "selected")
+        self.assertEqual(mismatch["selection"]["requested_id"], "gpt-6.2-astra")
+        self.assertEqual(codes(mismatch), ["codex_home_mismatch"])
+        self.assertEqual(mismatch["host_health"], {"status": "warning", "checks": {"codex_home_matches_host": False}})
+        self.assertNotIn("remediation", mismatch)
+        strict = self.worker(host_health={"codex_home_matches_host": False, "strict": True})
+        self.assertEqual((strict["status"], strict["reason"]), ("setup-required", "host-health-failed"))
+        self.assertNotIn("selection", strict)
+        self.assertEqual(strict["remediation"], [strict["warnings"][0]["remediation"]])
+        self.assertEqual(self.worker(host_health={"codex_home_matches_host": False}, strict_host_health=True)["reason"],
+                         "host-health-failed")
+        self.assertEqual(self.worker(host_health={"codex_home_matches_host": True})["warnings"], [])
+
+    def test_claude_model_availability_and_agent_tool(self):
+        health = {"supported_models": ["glm-5.4", "glm-5.3"], "agent_tool_ready": True}
+        healthy = self.worker("claude", "implementation", [GLM], host_health=health)
+        self.assertEqual(healthy["status"], "selected")
+        self.assertEqual(healthy["selection"]["requested_id"], "glm-5.4")
+        self.assertEqual(healthy["warnings"], [])
+        self.assertEqual(healthy["host_health"], {"status": "ready", "checks": {
+            "claude_model_available": True, "agent_tool_ready": True,
+        }})
+        explicit = self.worker("claude", "implementation", [GLM], host_health={
+            "supported_models": ["glm-5.4"], "selected_model": "glm-5.4",
+        })
+        self.assertEqual(explicit["warnings"], [])
+        self.assertEqual(explicit["host_health"]["checks"], {"claude_model_available": True})
+        unavailable = self.worker("claude", "implementation", [GLM], host_health={
+            "supported_models": ["some-other-model"], "agent_tool_ready": True,
+        })
+        self.assertEqual(unavailable["status"], "selected")
+        self.assertEqual(codes(unavailable), ["claude_model_unavailable"])
+        self.assertEqual(unavailable["host_health"], {"status": "warning", "checks": {
+            "claude_model_available": False, "agent_tool_ready": True,
+        }})
+        self.assertIn("glm-5.4", unavailable["warnings"][0]["message"])
+        strict = self.worker("claude", "implementation", [GLM], host_health={
+            "supported_models": ["some-other-model"], "agent_tool_ready": True, "strict": True,
+        })
+        self.assertEqual((strict["status"], strict["reason"]), ("setup-required", "host-health-failed"))
+        self.assertNotIn("selection", strict)
+        self.assertEqual(strict["remediation"], [strict["warnings"][0]["remediation"]])
+        tool = self.worker("claude", "implementation", [GLM], host_health={
+            "supported_models": ["glm-5.4"], "agent_tool_ready": False,
+        })
+        self.assertEqual((tool["status"], codes(tool)), ("selected", ["claude_agent_tool_unavailable"]))
+        self.assertEqual(tool["host_health"]["checks"], {"claude_model_available": True, "agent_tool_ready": False})
+        both = self.worker("claude", "implementation", [GLM], host_health={
+            "supported_models": [], "agent_tool_ready": False, "strict": True,
+        })
+        self.assertEqual((both["status"], codes(both)), ("setup-required", ["claude_model_unavailable", "claude_agent_tool_unavailable"]))
+        step = self.step("claude", host_health={"agent_tool_ready": False}, strict_host_health=True)
+        self.assertEqual((step["status"], codes(step)), ("setup-required", ["claude_agent_tool_unavailable"]))
+        self.assertEqual(self.step("claude", host_health={"supported_models": ["glm-5.4"]})["host_health"], {
+            "status": "ready", "checks": {},
+        })
+
+    def test_strict_health_never_masks_attempts_that_already_ran(self):
+        health = {"codex_home_matches_host": False, "strict": True}
+        accepted = self.worker(entries=[RELAY], attempts=[receipt(RELAY, "accepted", effective_id="openai/gpt-6.2-astra")],
+                               host_health=health)
+        self.assertEqual(accepted["status"], "accepted")
+        self.assertEqual(codes(accepted), ["codex_home_mismatch"])
+        self.assertNotIn("remediation", accepted)
+        reconcile = self.worker(entries=[RELAY], attempts=[receipt(RELAY, "timeout", side_effects="present")], host_health=health)
+        self.assertEqual(reconcile["status"], "reconcile")
+        self.assertEqual(codes(reconcile), ["codex_home_mismatch"])
+        unavailable = self.worker(entries=[entry("foo")], host_health={"codex_home_matches_host": False})
+        self.assertEqual((unavailable["status"], unavailable["reason"]), ("unavailable", "no-eligible-model"))
+        self.assertEqual(unavailable["host_health"]["status"], "warning")
+        strict = self.worker(entries=[entry("foo")], host_health=health)
+        self.assertEqual((strict["status"], strict["reason"]), ("setup-required", "host-health-failed"))
+        no_tool = self.worker(worker_tool=False, host_health=health)
+        self.assertEqual((no_tool["status"], no_tool["reason"]), ("setup-required", "host-health-failed"))
+        empty = self.worker(entries=[], host_health={"codex_home_matches_host": False})
+        self.assertEqual((empty["status"], empty["reason"]), ("unavailable", "empty-catalog"))
+        strict_empty = self.worker(entries=[], host_health=health)
+        self.assertEqual((strict_empty["status"], strict_empty["reason"]), ("setup-required", "host-health-failed"))
+        self.assertEqual(strict_empty["host_health"]["status"], "setup-required")
+        no_catalog = self.worker(catalog=None, host_health=health)
+        self.assertEqual((no_catalog["status"], no_catalog["reason"]), ("setup-required", "empty-catalog"))
+        self.assertNotIn("remediation", no_catalog)
+
+    def test_host_health_projects_only_safe_fields_and_never_leaks_secrets(self):
+        health = {**SECRETS, "live_models": LIVE, "codex_home_matches_host": True, "custom_provider": False}
+        result = self.worker(host_health=health)
+        self.assertEqual((result["status"], result["warnings"]), ("selected", []))
+        self.assertEqual(result["host_health"], {"status": "ready", "checks": {
+            "codex_model_in_live_catalog": True, "codex_effort_supported": True, "codex_home_matches_host": True,
+        }})
+        self.assert_no_secrets(json.dumps(result))
+        warned = self.step("codex", host_health={**SECRETS, "live_models": [], "requested_id": "gpt-6.2-astra"})
+        self.assertEqual(codes(warned), ["codex_model_not_in_live_catalog"])
+        self.assert_no_secrets(json.dumps(warned))
+        self.assert_no_secrets(json.dumps(evaluate_host_health("opencode", {**SECRETS, "custom_provider": True, "strict": True},
+                                                              {"status": "ready", "missing": [], "gaps": []})))
+        checked = self.cli("check", {"host": "opencode", "needs": [], "host_health": {
+            **SECRETS, "custom_provider": True, "limit_context": 1000000,
+        }})
+        self.assertEqual((checked["status"], checked["warnings"]), ("ready", []))
+        self.assert_no_secrets(json.dumps(checked))
+        self.assertFalse(self.path.exists())
+        saved = self.cli("setup", {"host": "opencode", "needs": ["local"], "observed": {"local": True}, "host_health": {
+            **SECRETS, "custom_provider": True, "limit_context": 1000000,
+        }})
+        self.assertEqual(saved["status"], "ready")
+        contents = self.path.read_bytes()
+        self.assertIn(b'"key":["opencode","default","capability","local"],"value":true', contents)
+        self.assertNotIn(b"host_health", contents)
+        self.assertNotIn(b"limit_context", contents)
+        self.assertNotIn(SECRET.encode(), contents)
+        self.assertNotIn(b"private.internal", contents)
+        blocked = self.cli("check", {"host": "codex", "needs": [], "host_health": {
+            **SECRETS, "live_models": SOL_ONLY, "requested_id": "gpt-6.2-astra", "strict": True,
+        }})
+        self.assertEqual((blocked["status"], blocked["host_health"]["status"]), ("setup-required", "setup-required"))
+        self.assert_no_secrets(json.dumps(blocked))
+
+    def test_secret_like_values_in_identifier_fields_are_rejected_without_leaking(self):
+        for host, health in (
+            ("codex", {"requested_id": PRIVATE}), ("codex", {"selected_model": PRIVATE}),
+            ("codex", {"effort": PRIVATE}), ("codex", {"selected_effort": PRIVATE}),
+            ("codex", {"live_models": [{"slug": PRIVATE, "supported_reasoning_levels": []}]}),
+            ("codex", {"live_models": [{"slug": "gpt-6.2-sol", "supported_reasoning_levels": [PRIVATE]}]}),
+            ("codex", {"live_models": {PRIVATE: ["low"]}}), ("codex", {"live_models": PRIVATE}),
+            ("claude", {"supported_models": [PRIVATE]}), ("claude", {"supported_models": PRIVATE}),
+        ):
+            with self.assertRaises(ValueError):
+                run({"host": host, "needs": [], "host_health": health}, self.path)
+            self.assert_no_secrets(json.dumps(self.cli("setup", {"host": host, "needs": ["local"], "observed": {"local": True},
+                                                                "host_health": health}, expected_exit=2)))
+        self.assertFalse(self.path.exists())
+
+    def test_invalid_host_health_shapes_fail_closed(self):
+        for health in (None, [], "ok", 1, True):
+            with self.assertRaises(ValueError):
+                run({"host": "codex", "needs": [], "host_health": health}, self.path)
+            self.assertEqual(self.cli("setup", {"host": "codex", "needs": ["local"], "observed": {"local": True},
+                                               "host_health": health}, expected_exit=2), {"status": "invalid-input-or-settings"})
+        self.assertFalse(self.path.exists())
+        with self.assertRaises(ValueError):
+            evaluate_host_health("codex", None, {"status": "ready", "missing": [], "gaps": []})
+        weird = self.step("opencode", host_health={"custom_provider": "yes", "limit_context": None, "limit_output": "32000",
+                                                   "skills_paths_readable": "true", "strict": "true"})
+        self.assertEqual(weird, {"status": "ready", "missing": [], "gaps": [], "warnings": [],
+                                 "host_health": {"status": "ready", "checks": {}}})
+        other = self.worker("cursor", host_health={"strict": True})
+        self.assertEqual((other["status"], other["warnings"], other["host_health"]),
+                         ("unavailable", [], {"status": "ready", "checks": {}}))
+
+    def test_agy_alias_normalizes_to_the_antigravity_host_record(self):
+        home = Path(self.temp.name)
+        self.assertEqual(normalize_host("agy"), "antigravity")
+        self.assertEqual(normalize_host("antigravity"), "antigravity")
+        self.assertEqual({normalize_host(host) for host in ("codex", "opencode", "claude", "cursor")},
+                         {"codex", "opencode", "claude", "cursor"})
+        self.assertEqual((normalize_host(None), normalize_host("")), (None, ""))
+        self.assertIn("antigravity", HOSTS)
+        self.assertEqual(profile_path("agy", home), home / ".agents" / "shipwright-models.md")
+        self.assertEqual(profile_path("antigravity", home), profile_path("opencode", home))
+        for host in ("agy", "antigravity"):
+            for result in (self.worker(host), self.worker(host, "speech")):
+                self.assertTrue({"status", "selection", "reason"} >= set(result), result)
+                for key in ("warnings", "host_health", "remediation"):
+                    self.assertNotIn(key, result)
+            legacy = {"status": "setup-required", "missing": ["local"], "gaps": []}
+            self.assertEqual(run({"host": host, "needs": ["local"]}, self.path), legacy)
+            self.assertEqual(self.cli("check", {"host": host, "needs": ["local"]}), legacy)
+        for host in ("antigrav", "AGY", "Antigravity", " "):
+            with self.assertRaises(ValueError):
+                run({"host": host, "needs": []}, self.path)
+        self.assertEqual(self.cli("check", {"host": "antigrav", "needs": []}, expected_exit=2),
+                         {"status": "invalid-input-or-settings"})
+
+    def test_antigravity_opencode_cli_and_worker_agent_checks(self):
+        ready = self.step("antigravity", host_health={"opencode_cli_ready": True})
+        self.assertEqual(ready, {"status": "ready", "missing": [], "gaps": [], "warnings": [],
+                                 "host_health": {"status": "ready", "checks": {"opencode_cli_ready": True}}})
+        missing = self.step("agy", host_health={"opencode_cli_ready": False})
+        self.assertEqual(codes(missing), ["antigravity_opencode_cli_unavailable"])
+        self.assertEqual(missing["status"], "ready")
+        self.assertEqual(missing["host_health"], {"status": "warning", "checks": {"opencode_cli_ready": False}})
+        self.assertEqual(set(missing["warnings"][0]), {"code", "message", "remediation"})
+        self.assertNotIn("remediation", missing)
+        self.assertIn("opencode --version", missing["warnings"][0]["remediation"])
+        strict = self.step("antigravity", host_health={"opencode_cli_ready": False, "strict": True})
+        self.assertEqual((strict["status"], strict["host_health"]["status"]), ("setup-required", "setup-required"))
+        self.assertEqual(strict["remediation"], [strict["warnings"][0]["remediation"]])
+        self.assertEqual((strict["missing"], strict["gaps"]), ([], []))
+        self.assertEqual(self.step("agy", host_health={"opencode_cli_ready": False}, strict_host_health=True)["status"],
+                         "setup-required")
+        expected = self.step("antigravity", host_health={"worker_agent": "opencode"})
+        self.assertEqual(expected["warnings"], [])
+        self.assertEqual(expected["host_health"], {"status": "ready", "checks": {"opencode_worker_configured": True}})
+        other = self.step("agy", host_health={"worker_agent": "claude"})
+        self.assertEqual(codes(other), ["antigravity_unexpected_worker_agent"])
+        self.assertIn("claude", other["warnings"][0]["message"])
+        self.assertEqual(other["host_health"], {"status": "warning", "checks": {"opencode_worker_configured": False}})
+        self.assertEqual(other["status"], "ready")
+        both = self.step("antigravity", host_health={"opencode_cli_ready": False, "worker_agent": "claude", "strict": True})
+        self.assertEqual(codes(both), ["antigravity_opencode_cli_unavailable", "antigravity_unexpected_worker_agent"])
+        self.assertEqual(both["status"], "setup-required")
+        self.assertEqual(self.step("antigravity", host_health={})["host_health"], {"status": "ready", "checks": {}})
+        relaxed = self.step("antigravity", host_health={"opencode_cli_ready": False, "strict": False},
+                            strict_host_health=False)
+        self.assertEqual(relaxed["status"], "ready")
+
+    def test_antigravity_reuses_opencode_compaction_and_skills_checks(self):
+        missing = self.step("antigravity", host_health={"opencode_cli_ready": True, "custom_provider": True})
+        self.assertEqual(codes(missing), ["opencode_missing_limit_context"])
+        self.assertEqual(missing["host_health"], {"status": "warning", "checks": {
+            "opencode_cli_ready": True, "limit_context_ok": False,
+        }})
+        for value in (0, -5, True, "1000000", float("nan"), None):
+            result = self.step("agy", host_health={"custom_provider": True, "limit_context": value})
+            self.assertEqual(codes(result), ["opencode_missing_limit_context"], value)
+        healthy = self.step("antigravity", host_health={
+            "opencode_cli_ready": True, "worker_agent": "opencode", "custom_provider": True,
+            "limit_context": 1000000, "limit_output": 32000, "skills_paths_readable": True,
+        })
+        self.assertEqual((healthy["status"], healthy["warnings"]), ("ready", []))
+        self.assertEqual(healthy["host_health"], {"status": "ready", "checks": {
+            "opencode_cli_ready": True, "opencode_worker_configured": True, "limit_context_ok": True,
+            "limit_output_ok": True, "skills_paths_readable": True,
+        }})
+        self.assertNotIn("remediation", healthy)
+        bad_output = self.step("antigravity", host_health={
+            "custom_provider": True, "limit_context": 1000000, "limit_output": 0,
+        })
+        self.assertEqual(codes(bad_output), ["opencode_invalid_limit_output"])
+        self.assertEqual(bad_output["host_health"]["checks"]["limit_output_ok"], False)
+        unreadable = self.step("agy", host_health={"skills_paths_readable": False})
+        self.assertEqual(codes(unreadable), ["opencode_skills_path_unreadable"])
+        self.assertEqual(unreadable["status"], "ready")
+        built_in = self.step("antigravity", host_health={"custom_provider": False, "opencode_cli_ready": True})
+        self.assertEqual(built_in["host_health"], {"status": "ready", "checks": {"opencode_cli_ready": True}})
+        strict = self.step("antigravity", host_health={"custom_provider": True, "strict": True})
+        self.assertEqual((strict["status"], codes(strict)), ("setup-required", ["opencode_missing_limit_context"]))
+        direct = {"status": "ready", "missing": [], "gaps": []}
+        evaluate_host_health("antigravity", {"custom_provider": True, "limit_context": 1000000}, direct)
+        self.assertEqual(direct, {"status": "ready", "missing": [], "gaps": [], "warnings": [],
+                                  "host_health": {"status": "ready", "checks": {"limit_context_ok": True}}})
+
+    def test_antigravity_worker_health_blocks_only_under_strict(self):
+        worker = self.worker("antigravity", "implementation", [GLM], host_health={"opencode_cli_ready": False})
+        self.assertEqual(worker["status"], "selected")
+        self.assertEqual(worker["selection"]["requested_id"], "glm-5.4")
+        self.assertEqual(codes(worker), ["antigravity_opencode_cli_unavailable"])
+        self.assertEqual(worker["host_health"]["status"], "warning")
+        strict = self.worker("agy", "implementation", [GLM], host_health={"opencode_cli_ready": False, "strict": True})
+        self.assertEqual((strict["status"], strict["reason"]), ("setup-required", "host-health-failed"))
+        self.assertNotIn("selection", strict)
+        self.assertEqual(strict["remediation"], [strict["warnings"][0]["remediation"]])
+        self.assertEqual(self.worker("antigravity", "implementation", [GLM],
+                                     host_health={"worker_agent": "claude"}, strict_host_health=True)["reason"],
+                         "host-health-failed")
+        compact = self.worker("agy", "implementation", [GLM], host_health={
+            "opencode_cli_ready": True, "custom_provider": True, "strict": True,
+        })
+        self.assertEqual((compact["status"], compact["reason"]), ("setup-required", "host-health-failed"))
+        self.assertEqual(codes(compact), ["opencode_missing_limit_context"])
+        accepted = self.worker("antigravity", "implementation", [GLM], attempts=[{
+            "catalog_id": "glm-5.4", "requested_id": "glm-5.4", "connection": "glm", "effort": "medium",
+            "status": "accepted", "side_effects": "none", "effective_id": "glm-5.4",
+        }], host_health={"opencode_cli_ready": False, "strict": True})
+        self.assertEqual(accepted["status"], "accepted")
+        self.assertEqual(codes(accepted), ["antigravity_opencode_cli_unavailable"])
+        self.assertNotIn("remediation", accepted)
+
+    def test_antigravity_health_projects_only_safe_fields_and_never_leaks_secrets(self):
+        health = {**SECRETS, "opencode_cli_ready": True, "worker_agent": "opencode",
+                  "custom_provider": True, "limit_context": 1000000}
+        result = self.worker("antigravity", host_health=health)
+        self.assertEqual((result["status"], result["warnings"]), ("selected", []))
+        self.assertEqual(result["host_health"], {"status": "ready", "checks": {
+            "opencode_cli_ready": True, "opencode_worker_configured": True, "limit_context_ok": True,
+        }})
+        self.assert_no_secrets(json.dumps(result))
+        warned = self.cli("check", {"host": "agy", "needs": [], "host_health": {**SECRETS, "opencode_cli_ready": False}})
+        self.assertEqual(codes(warned), ["antigravity_opencode_cli_unavailable"])
+        self.assert_no_secrets(json.dumps(warned))
+        self.assert_no_secrets(json.dumps(evaluate_host_health("antigravity", {
+            **SECRETS, "opencode_cli_ready": False, "custom_provider": True, "strict": True,
+        }, {"status": "ready", "missing": [], "gaps": []})))
+        for bad in (PRIVATE, "", "--opencode", 42, True, ["opencode"], {"name": "opencode"}):
+            with self.assertRaises(ValueError):
+                run({"host": "agy", "needs": [], "host_health": {"worker_agent": bad}}, self.path)
+            self.assert_no_secrets(json.dumps(self.cli("setup", {"host": "agy", "needs": ["local"], "observed": {"local": True},
+                                                                 "host_health": {"worker_agent": bad}}, expected_exit=2)))
+        self.assertFalse(self.path.exists())
+        saved = self.cli("setup", {"host": "agy", "needs": ["local"], "observed": {"local": True}, "host_health": {
+            **SECRETS, "opencode_cli_ready": True, "worker_agent": "opencode", "limit_context": 1000000,
+        }})
+        self.assertEqual(saved["status"], "ready")
+        contents = self.path.read_bytes()
+        self.assertIn(b'"key":["antigravity","default","capability","local"],"value":true', contents)
+        self.assertNotIn(b'"key":["agy"', contents)
+        for text in (b"host_health", b"limit_context", b"worker_agent", b"opencode_cli_ready",
+                     SECRET.encode(), b"private.internal"):
+            self.assertNotIn(text, contents)
+        self.assertEqual(self.cli("check", {"host": "antigravity", "needs": ["local"]}), {
+            "status": "ready", "missing": [], "gaps": [],
+        })
+        self.assertEqual(self.cli("check", {"host": "agy", "needs": ["local"]}), {
+            "status": "ready", "missing": [], "gaps": [],
+        })
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

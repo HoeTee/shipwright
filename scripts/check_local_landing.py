@@ -5,11 +5,60 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 
 
 SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
+WINDOWS_GITDIR = re.compile(r"(?im)^gitdir:\s*[a-z]:[/\\]")
+WSL_DRIVE_PATH = re.compile(r"^/mnt/([a-z])(/.*)?$", re.I)
+WINDOWS_DRIVE_PATH = re.compile(r"^([a-z]):(/.*)?$", re.I)
+GIT_EXE_FALLBACK = "/mnt/c/Program Files/Git/cmd/git.exe"
+
+
+def is_wsl() -> bool:
+    if os.name == "nt":
+        return False
+    try:
+        version = Path("/proc/version").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    return "microsoft" in version.lower()
+
+
+def needs_windows_git(worktree: Path) -> bool:
+    if not is_wsl():
+        return False
+    pointer = worktree / ".git"
+    try:
+        return pointer.is_file() and bool(WINDOWS_GITDIR.search(pointer.read_text(encoding="utf-8", errors="replace")))
+    except OSError:
+        return False
+
+
+def to_windows_path(path: Path) -> str:
+    text = str(path).replace("\\", "/")
+    wslpath = shutil.which("wslpath")
+    if wslpath:
+        result = subprocess.run([wslpath, "-w", text], stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+    drive = WSL_DRIVE_PATH.match(text)
+    if drive:
+        return f"{drive[1].upper()}:{drive[2] or '/'}".replace("/", "\\")
+    raise ValueError(f"{text} is not a Windows drive path")
+
+
+def from_windows_path(text: str) -> str:
+    drive = WINDOWS_DRIVE_PATH.match(text.strip().replace("\\", "/"))
+    if not drive:
+        raise ValueError(f"{text} is not a Windows drive path")
+    return "/mnt/" + drive[1].lower() + (drive[2] or "/")
+
+
+def resolve_git_exe() -> str | None:
+    return shutil.which("git.exe") or (GIT_EXE_FALLBACK if Path(GIT_EXE_FALLBACK).is_file() else None)
 
 
 def check(destination, branch, before, candidate, landed, required_commits=()):
@@ -19,16 +68,26 @@ def check(destination, branch, before, candidate, landed, required_commits=()):
     if not all(SHA.fullmatch(pin) for pin in (before, candidate, landed, *required_commits)):
         return {"verified": False, "reason": "full_commit_pins_required"}
     destination = destination.resolve(strict=True)
+    cross_host = needs_windows_git(destination)
+    if cross_host:
+        exe = resolve_git_exe()
+        if not exe:
+            raise ValueError("git.exe is required because the worktree .git file points at a Windows drive")
+        worktree = to_windows_path(destination)
+    else:
+        exe, worktree = "git", str(destination)
 
     def git(*args):
-        return subprocess.check_output(
-            ["git", "--no-optional-locks", "-C", str(destination), *args], stderr=subprocess.PIPE
-        )
+        return subprocess.check_output([exe, "--no-optional-locks", "-C", worktree, *args],
+                                       stdin=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
     def paths(*args):
         return {os.fsdecode(entry) for entry in git(*args).split(b"\0") if entry}
 
-    root = Path(git("rev-parse", "--show-toplevel").decode("utf-8").rstrip("\r\n")).resolve()
+    root_text = git("rev-parse", "--show-toplevel").decode("utf-8").rstrip("\r\n")
+    if cross_host:
+        root_text = from_windows_path(root_text)
+    root = Path(root_text).resolve()
     if root != destination:
         return {"verified": False, "reason": "destination_is_not_worktree_root"}
     if git("branch", "--show-current").decode("utf-8").rstrip("\r\n") != branch:
