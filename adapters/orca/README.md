@@ -34,3 +34,15 @@ The retry file supplies `authorized: true`, `same_task`, `cause_changed`, `effec
 ## Evidence
 
 Save the host decision, caller, Run and package pin. The journal preserves the plan, operation intent, original stdout and stderr, preflight model selection, recovered requests, worker observations, mail and per-Dispatch settlement. Save the pre-edit worker check, effective host/workspace and model from Orca, exact product commands and outputs, and candidate SHAs. The adapter returns null for an unobserved effective model.
+
+## Split-pane Lead & Workers view
+
+`split_panes.py` opens a `Lead (Neon)` tab next to a `Workers (glm-5.4)` tab whose panes are split and titled one per worker. Every pane runs the same script in `watch` mode: the Lead pane refreshes `git branch -vv`, each worker's log size and event count and the lead log tail; each Worker pane formats OpenCode JSONL events (`step_start`, `tool_use`, `text`, `error`, `step_finish`). Bearer tokens, `sk-` keys, `apiKey`/`token`/`secret`/`password` values and every `http(s)://` URL are replaced with `[REDACTED]` before anything reaches a pane.
+
+```text
+python <package>/adapters/orca/split_panes.py layout --repo <path> --log-dir <path> --worker <slug> [--worker <slug> ...] [--lead-title "Lead (Neon)"] [--workers-title "Workers (glm-5.4)"] [--lead-log <path>] [--shell wsl.exe] [--orca-cli <path>] [--environment local] [--worktree current]
+python <package>/adapters/orca/split_panes.py watch --mode lead --repo <path> --log-dir <path> --workers <slug,slug> [--lead-log <path>] [--once]
+python <package>/adapters/orca/split_panes.py watch --mode worker --log-dir <path> --name <slug> [--once]
+```
+
+Worker slugs match `<log-dir>/<slug>*.jsonl`. The Orca CLI resolves from `--orca-cli`, then `$ORCA_CLI_COMMAND`, then `orca-ide` or `orca` on `PATH`; without one, `layout` prints `{"ok": false, "reason": "orca_cli_unavailable"}` and exits 1. The Lead tab runs the `lead` watch command; the Workers tab is created with `--focus` for Worker 1 and every pane receives `set-pane-title` with its slug. Two workers split Worker 1 `horizontal`; three split Worker 1 `horizontal` then `vertical`; four or more form a two-column grid by alternating `vertical` splits down the left and right columns after the first `horizontal` split. `--shell wsl.exe` (the default) rewrites `C:\` paths in the pane commands to `/mnt/c/`. The result is `{"ok": true, "lead_handle": "term_...", "workers": [{"name": "...", "handle": "term_..."}]}`, reading each `term_...` handle from wherever the Orca response places it.

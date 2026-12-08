@@ -13,6 +13,19 @@ When a connector already covers the operation, do not probe or install another C
 Good: an existing connector can read the PR and CI, so reuse it; when push-event queries are missing, add only the matching read-only entry point.
 Bad: rereading all references, enumerating all tools, or rechecking every platform CLI on every resume.
 
+## Isolate contexts and read narrowly
+
+Apply three-plane context isolation so the main thread keeps summaries and verdicts, not bulk. The full pattern is in `./principles/guard-the-context-window.md`.
+
+- **Read-Only Explore plane.** Give cross-module reconnaissance and unfamiliar large files to a read-only `explore` subagent that returns a 30–50 line structured summary with exact `file:line` pointers. Read the pointed-to lines, not the files.
+- **Targeted reading.** For a known target, `grep -n` first, then `read(offset, limit)` a bounded window around the exact lines. For an unfamiliar large file, extract an outline with `grep` (for example `^func |^type |^export |^#{1,3} `) instead of dumping the full file.
+- **Log redirection.** Send verbose build, test and lint output to a log under `.shipwright/evidence/`, read the exit code, and inspect only `tail -n 25` or the error lines in the main conversation. Open the full log only when its conclusion or coverage is in doubt; failures and unknown results stay visible.
+- **Same-worktree Stage Relay.** Keep `1 PR = 1 worktree = 1 branch`. A PR spanning two or more submodules or phases keeps one owner and worktree and runs as a relay of clean 30–50 turn sessions, one per logical commit. Each commit is the handoff that resets conversational history, so no coding session carries unbounded accumulated history.
+- **Independent Verifier/Tester plane.** Coding sessions stay on code, unit tests, static checks and commits. Hand heavy live, container or browser acceptance gates to a separate zero-history Verifier/Tester worker that returns the command, observed result and verdict for the candidate SHA. This keeps author and verifier separate without bloating the coding context.
+
+Good: a verifier returns `PASS` with the command and tested head while the full log stays in a file under `.shipwright/evidence/`.
+Bad: pasting a 4,000-line test log into the coding session, or reading a 2,000-line module end to end to find one symbol.
+
 ## Execute once through the trusted entry point
 
 Reuse the project's runnable native checks. Create a project verification skill only when the needed operation has no repeatable entry point. With lifecycle enforcement active, use `check --task TASK --spec -` for the first execution, supplying the actual argv, assertions, inputs, and verifiers. Use its returned check id for a necessary rerun. Do not run natively first and repeat unchanged work only to register it. Host output cannot be retrospectively promoted into canonical proof.
@@ -54,6 +67,13 @@ The project's established local and CI checks run as usual. An independent revie
 
 Good: when only a doc command is fixed, run the command and check the new CI, keeping the verified image whose inputs did not change.
 Bad: rebuilding the same image and rerunning all tests every discussion round, or skipping required CI because it passed locally.
+
+## Separate baseline formatting drift from functional edits
+
+On Windows with `core.autocrlf=true`, Git can show line-ending-only changes, or warn about LF-to-CRLF conversion, for files nobody edited. Record this drift as baseline formatting noise in the plan's Current state or run record, naming the affected files, and keep it separate from functional edits. Confirm with `git diff --stat`, `git diff -w` and `git ls-files --eol` before classifying a hunk. Scope checks then judge functional content, so a CRLF/LF-only diff neither pollutes the context nor is misclassified as an out-of-scope edit. Do not commit a whole-file line-ending rewrite to silence the noise unless the plan lists it.
+
+Good: listing the affected files once as CRLF baseline noise, then checking the remaining functional hunks against the writable scope.
+Bad: pasting a whole-file red/green diff into the context, or reporting a line-ending-only diff as an out-of-scope edit.
 
 ## Parallelism and attributing time
 

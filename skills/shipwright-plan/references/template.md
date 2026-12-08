@@ -32,12 +32,29 @@ File naming: `plans/NNN-short-slug.md`, numbered in recommended execution order.
 > If any in-scope file changed since this plan was written, compare the
 > "Current state" excerpts against the live code before proceeding; on a
 > mismatch, treat it as a STOP condition.
+>
+> **Context discipline**: For a known target, `grep -n` first, then read a
+> bounded window around the exact lines (`read(offset, limit)`). For an
+> unfamiliar large file, extract an outline with `grep` (for example
+> `^func |^type |^export |^#{1,3} `) or delegate to a read-only `explore`
+> subagent that returns a 30–50 line summary with `file:line` pointers — never
+> dump the file. Redirect verbose build, test and lint output to a log under
+> `.shipwright/evidence/` and read its exit code plus `tail -n 25` (or the
+> error lines), not the full output. When this plan's PR touches two or more
+> submodules, stay on the same worktree in Stage Relay: one logical commit per
+> submodule, and a fresh 30–50 turn session started from that commit. Coding
+> sessions do code, unit tests, static checks and commits; heavy live,
+> container or browser gates go to an independent zero-history
+> Verifier/Tester.
 
 ## Status
 
 - **Priority**: P1 | P2 | P3
 - **Effort**: S | M | L
 - **Risk**: LOW | MED | HIGH
+- **Gate Tier**: LOW | MED | HIGH — `LOW` closes with unit tests + static checks +
+  lightweight independent review; `MED`/`HIGH` keep the full live gate (and
+  perf gate when applicable), run by an independent zero-history Verifier/Tester
 - **Depends on**: plans/NNN-*.md (or "none")
 - **Category**: bug | security | perf | tests | tech-debt | migration | dx | docs | direction | review | eval
 - **Domains**: bugs, security, test, structure, perf, lean (one or more)
@@ -98,12 +115,20 @@ executor's environment. Skip the section otherwise.)
   changing it wastes effort and risks the v1 clients still pinned to it.
 - Any change to the public response shape — clients depend on it.
 
+**Baseline formatting drift** (record when verifying scope; write "none observed" otherwise):
+- <Files with line-ending-only diffs under Windows `core.autocrlf=true`, e.g.
+  `src/orders/api.ts` — CRLF/LF only, no functional edit. This is baseline
+  noise, not a scope escape; confirm with `git diff -w` or `git ls-files --eol`.>
+
 ## Git workflow
 
 (Filled from recon — match the repo's observed conventions.)
 
 - Branch: `advisor/NNN-<slug>` (or the repo's branch-naming convention if one is evident)
 - Commit per step or per logical unit; message style: <match repo, e.g. conventional commits - include an example from `git log`>
+- Stage Relay: when the PR touches >= 2 submodules, keep `1 PR = 1 worktree = 1 branch`
+  and commit at each submodule boundary on this same worktree. Start a fresh
+  30–50 turn session from each boundary commit with the brief and resume point.
 - Do NOT push or open a PR unless the operator instructed it.
 
 ## Steps
@@ -112,7 +137,10 @@ executor's environment. Skip the section otherwise.)
 
 What to do, precisely. Reference exact files/symbols. Include the target code
 shape when it's load-bearing (the pattern to produce, not necessarily every
-line).
+line). When a step requires a gate heavier than unit and static checks (live,
+container, browser or perf; applicable to `MED`/`HIGH` plans), mark it
+"Verifier/Tester" and name the product operation and pass condition that
+worker returns a verdict for.
 
 **Verify**: `<command>` → <expected output>
 
@@ -120,7 +148,8 @@ line).
 
 (Each step small enough to verify independently. Order steps so the codebase
 is never broken between steps when possible — e.g. add new path, switch
-callers, then remove old path.)
+callers, then remove old path. Redirect long build/test/lint output to a log
+under `.shipwright/evidence/` and read `tail -n 25` plus the exit code.)
 
 ## Test plan
 
@@ -138,6 +167,10 @@ Machine-checkable. ALL must hold:
 - [ ] `pnpm test` exits 0; new tests for <X> exist and pass
 - [ ] `grep -rn "<old pattern>" src/` returns no matches
 - [ ] Complete scope check passes against the execution baseline and returned candidate, including committed/staged/unstaged/new files (`skills/shipwright-fix/scripts/check_scope.py` from the plugin root; repeat `--allow` for each scope entry). A bare `git status` cannot detect committed scope escapes.
+- [ ] Windows `core.autocrlf=true` baseline drift is recorded under Scope (or "none observed"); line-ending-only diffs are classified as formatting noise, not functional or out-of-scope edits
+- [ ] Gate Tier honored: `LOW` closed with unit tests + static checks + lightweight independent verification; `MED`/`HIGH` closed by an independent zero-history Verifier/Tester on the live gate (no coding session bootstrapped a container/browser stack for a `LOW` fix)
+- [ ] Verbose build/test/lint output was redirected to logs under `.shipwright/evidence/`; only `tail -n 25` or error lines were read into context
+- [ ] Stage Relay boundaries committed on the same worktree when the PR touched >= 2 submodules (`1 PR = 1 worktree = 1 branch`)
 - [ ] `plans/README.md` status row updated
 
 ## STOP conditions

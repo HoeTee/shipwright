@@ -5,6 +5,8 @@ Edit runs prepare the canonical work item before launching OpenCode. The
 child receives explicit check and finish instructions. The wrapper validates
 the resulting evidence and may resume only the session observed in its JSON
 events. Review logs go into system temp and project mutations fail the review.
+The `run --dir` flag is probed per command: hosts that removed it select the
+project through the process working directory instead.
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ import math
 import os
 from pathlib import Path
 import queue
+import re
 import shutil
 import subprocess
 import sys
@@ -42,12 +45,63 @@ EXIT_NO_SESSION = 8
 EXIT_CANCELLED = 9
 EXIT_SUSPENDED = 10
 
+CMD_EXE_FALLBACK = "/mnt/c/Windows/System32/cmd.exe"
+DIR_PROBE_TIMEOUT = 5.0
+DIR_FLAG = re.compile(r"--dir(?![\w-])")
+WSL_DRIVE_PATH = re.compile(r"^/mnt/([a-z])(/.*)?$", re.I)
+WINDOWS_SHIM_SUFFIXES = (".cmd", ".bat", ".exe")
+_DIR_FLAG_CACHE: dict[tuple[str, ...], bool] = {}
+
 
 def trace(project: Path, event: str, **fields) -> None:
     try:
         core.trace_event(project, event, **fields)
     except Exception:
         pass
+
+
+def is_wsl() -> bool:
+    if os.name == "nt":
+        return False
+    try:
+        version = Path("/proc/version").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    return "microsoft" in version.lower()
+
+
+def to_windows_path(path: Path) -> str:
+    text = str(path).replace("\\", "/")
+    wslpath = shutil.which("wslpath")
+    if wslpath:
+        result = subprocess.run([wslpath, "-w", text], stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+    drive = WSL_DRIVE_PATH.match(text)
+    if drive:
+        return f"{drive[1].upper()}:{drive[2] or '/'}".replace("/", "\\")
+    raise ValueError(f"{text} is not a Windows drive path")
+
+
+def supports_dir_flag(command: list[str], env: dict) -> bool:
+    """Probe `run --help` once per command; an unknown answer relies on the process working directory."""
+    key = tuple(command)
+    if key not in _DIR_FLAG_CACHE:
+        try:
+            probe = subprocess.run(
+                [*command, "run", "--help"],
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=DIR_PROBE_TIMEOUT,
+                env=env,
+            )
+            _DIR_FLAG_CACHE[key] = bool(DIR_FLAG.search(probe.stdout + probe.stderr))
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            _DIR_FLAG_CACHE[key] = False
+    return _DIR_FLAG_CACHE[key]
 
 
 def opencode_command(value: str, extra: list[str]) -> list[str]:
@@ -65,8 +119,39 @@ def opencode_command(value: str, extra: list[str]) -> list[str]:
         shell = shutil.which("pwsh") or shutil.which("powershell") or "powershell"
         return [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path, *extra]
     if lower.endswith((".cmd", ".bat")) or path.lower().endswith((".cmd", ".bat")):
+        if is_wsl():
+            # WSL cannot execute a batch shim directly; cmd.exe can, given a Windows path.
+            shell = shutil.which("cmd.exe") or CMD_EXE_FALLBACK
+            return [shell, "/d", "/c", to_windows_path(Path(path)), *extra]
         return [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c", path, *extra]
     return [path, *extra]
+
+
+def build_run_args(
+    message: str,
+    *,
+    dir_arg: str | None = None,
+    agent: str | None = None,
+    model: str | None = None,
+    auto: bool = False,
+    files: list[str] | None = None,
+) -> tuple[list[str], int]:
+    """Return the `opencode run` arguments and the index of the message slot that a resume replaces."""
+    options: list[str] = []
+    if dir_arg is not None:
+        options.extend(["--dir", dir_arg])
+    if agent:
+        options.extend(["--agent", agent])
+    if model:
+        options.extend(["--model", model])
+    if auto:
+        options.append("--auto")
+    if files:
+        # `--` keeps the positional message out of the file list.
+        attached = [part for path in files for part in ("-f", path)]
+        args = ["run", "--format", "json", *options, *attached, "--", message]
+        return args, len(args) - 1
+    return ["run", message, "--format", "json", *options], 1
 
 
 def log_folder(project: Path, task: str, mode: str) -> Path:
@@ -124,6 +209,7 @@ def run_once(
     env: dict,
     log_path: Path,
     timeout: float,
+    cwd: str | None = None,
 ) -> dict:
     started = time.monotonic()
     with log_path.open("w", encoding="utf-8", errors="replace") as log:
@@ -136,7 +222,7 @@ def run_once(
             encoding="utf-8",
             errors="replace",
             env=env,
-            cwd=None,
+            cwd=cwd,
         )
         lines: queue.Queue[str | None] = queue.Queue()
 
@@ -321,6 +407,9 @@ def run_edit(
     attempts_allowed: int,
     timeout: float,
     folders: Path,
+    *,
+    cwd: str | None = None,
+    message_index: int = 1,
 ) -> tuple[dict, int]:
     attempts: list[dict] = []
     deadline = time.monotonic() + timeout
@@ -350,10 +439,11 @@ def run_edit(
         resume = bool(session_id)
         args = list(base_args)
         if resume:
-            args.extend(["--session", session_id])
+            at = args.index("--") if "--" in args else 1
+            args[at:at] = ["--session", session_id]
         log_path = folders / f"attempt-{attempt + 1}.jsonl"
         trace(project, "process.started", session_id=session_id, metadata={"attempt": attempt + 1, "budget_remaining": round(remaining, 3)})
-        result = run_once(command, args, env, log_path, remaining)
+        result = run_once(command, args, env, log_path, remaining, cwd=cwd)
         result["attempt"] = attempt + 1
         result["resumed"] = resume
         attempts.append(result)
@@ -484,7 +574,7 @@ def run_edit(
         base_args = [arg for arg in base_args]
         trace(project, "continuation.queued", session_id=session_id, metadata={"attempt": attempt + 2,
               "budget_remaining": max(0, round(deadline - time.monotonic(), 3))})
-        base_args[1] = verification_message(reasons, project, task)
+        base_args[message_index] = verification_message(reasons, project, task)
     return summarize(
         "validator_failure",
         task=task,
@@ -504,10 +594,12 @@ def run_review(
     env: dict,
     timeout: float,
     folders: Path,
+    *,
+    cwd: str | None = None,
 ) -> tuple[dict, int]:
     before = dirty_signature(core.current_snapshot(project))
     log_path = folders / "attempt-1.jsonl"
-    result = run_once(command, base_args, env, log_path, timeout)
+    result = run_once(command, base_args, env, log_path, timeout, cwd=cwd)
     result["attempt"] = 1
     result["resumed"] = False
     attempts = [result]
@@ -562,6 +654,8 @@ def main(argv: list[str] | None = None) -> int:
             "  python scripts/run_opencode_verified.py --project DIR --task my-change --mode edit --message \"Fix the bug\"\n"
             "Read-only example:\n"
             "  python scripts/run_opencode_verified.py --project DIR --task review-1 --mode review --message \"Review HEAD\"\n"
+            "Attached brief example:\n"
+            "  python scripts/run_opencode_verified.py --project DIR --task my-change --mode edit --file brief.md --message \"Implement the brief\"\n"
         ),
     )
     parser.add_argument("--project", default=".", help="target project directory")
@@ -572,6 +666,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--opencode-arg", action="append", default=[], help="extra argument before opencode run (repeatable)")
     parser.add_argument("--model", default=None)
     parser.add_argument("--agent", default=None)
+    parser.add_argument("--file", action="append", default=[], metavar="PATH",
+                        help="file attached with -f before the message (repeatable)")
+    parser.add_argument("--auto", action="store_true",
+                        help="auto-approve permissions that OpenCode does not explicitly deny")
     parser.add_argument("--max-resumes", type=int, default=1, help="bounded continuation attempts (default 1)")
     parser.add_argument("--timeout", type=float, default=900.0, help="total seconds including internal resumes")
     parser.add_argument("--json", action="store_true", help="accepted for scripting symmetry")
@@ -582,20 +680,30 @@ def main(argv: list[str] | None = None) -> int:
         if not project.is_dir():
             raise core.VerificationError(f"project directory does not exist: {project}")
         task = core.task_slug(args.task)
-    except core.VerificationError as error:
+        command = opencode_command(args.opencode, args.opencode_arg)
+        # A Windows shim launched from WSL only reaches Windows drive paths.
+        cross = is_wsl() and Path(command[0]).suffix.lower() in WINDOWS_SHIM_SUFFIXES
+        to_windows = to_windows_path if cross else str
+        dir_arg = to_windows(project)
+        files = [to_windows(Path(item).expanduser().resolve()) for item in args.file]
+    except (core.VerificationError, OSError, ValueError) as error:
         print(json.dumps({"ok": False, "status": "invalid_input", "error": str(error)}, indent=2))
         return EXIT_USAGE
     if args.max_resumes < 0 or not math.isfinite(args.timeout) or args.timeout <= 0:
         print(json.dumps({"ok": False, "status": "invalid_input", "error": "max-resumes must be nonnegative and timeout must be finite and positive"}, indent=2))
         return EXIT_USAGE
 
-    command = opencode_command(args.opencode, args.opencode_arg)
-    base_args = ["run", args.message, "--format", "json", "--dir", str(project)]
-    if args.agent:
-        base_args.extend(["--agent", args.agent])
-    if args.model:
-        base_args.extend(["--model", args.model])
     env = child_env()
+    if supports_dir_flag(command, env):
+        base_args, message_index = build_run_args(
+            args.message, dir_arg=dir_arg, agent=args.agent, model=args.model, auto=args.auto, files=files,
+        )
+        cwd = None
+    else:
+        base_args, message_index = build_run_args(
+            args.message, agent=args.agent, model=args.model, auto=args.auto, files=files,
+        )
+        cwd = str(project)
     trace_run = "r-" + uuid.uuid4().hex
     os.environ["SHIPWRIGHT_TRACE_RUN_ID"] = trace_run
     env["SHIPWRIGHT_TRACE_RUN_ID"] = trace_run
@@ -606,12 +714,12 @@ def main(argv: list[str] | None = None) -> int:
         except (core.VerificationError, OSError) as error:
             print(json.dumps({"ok": False, "status": "prepare_failed", "error": str(error)}))
             return EXIT_BLOCKED
-        base_args[1] += "\n\n" + verification_message([], project, task)
+        base_args[message_index] += "\n\n" + verification_message([], project, task)
     folders = log_folder(project, task, args.mode)
     trace(project, "run.start", run_id=trace_run, metadata={"budget_remaining": args.timeout, "coverage": "host_events_only"})
 
     if args.mode == "review":
-        summary, code = run_review(project, task, command, base_args, env, args.timeout, folders)
+        summary, code = run_review(project, task, command, base_args, env, args.timeout, folders, cwd=cwd)
     else:
         summary, code = run_edit(
             project,
@@ -622,6 +730,8 @@ def main(argv: list[str] | None = None) -> int:
             args.max_resumes,
             args.timeout,
             folders,
+            cwd=cwd,
+            message_index=message_index,
         )
     trace(project, "run.end", run_id=trace_run, session_id=summary.get("session_id"),
           status=summary["status"], metadata={"exit_code": code, "outcome": summary["status"]})
