@@ -20,3 +20,7 @@ python "<shipwright-root>/scripts/cleanup_merged_worktrees.py" --destination "<a
 ```
 
 Report `deleted`, `skipped`, and `pruned` from the JSON output with the landing result. Keep local landing within the requested scope. Push, PR merge, deployment, branch deletion, and removal of any other worktree are separate operations.
+
+## Non-local (remote) repositories
+
+When the repository being updated is not a purely local checkout—for example, when work targets a remote branch or pull request on GitHub, Gitee, or another remote Git host—**do not auto-merge**. After pushing or opening the PR and verifying checks, **proactively ask the user to confirm whether to merge** (presenting the target repository, branch/PR link, head SHA, verification/CI status, and change summary) and wait for explicit confirmation before merging or pushing a merge to the remote target branch.

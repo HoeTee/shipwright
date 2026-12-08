@@ -166,7 +166,7 @@
     },
     {
       "name": "shipwright-flow",
-      "version": "54e7144d944e",
+      "version": "34ea3f537bed",
       "files": [
         "SKILL.md",
         "playbooks/attribution.md",

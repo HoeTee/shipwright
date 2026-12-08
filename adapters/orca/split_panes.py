@@ -21,6 +21,7 @@ SCRIPT = Path(__file__).resolve()
 PYTHON = "python3"
 LEAD_TITLE = "Lead (Neon)"
 WORKERS_TITLE = "Workers (glm-5.4)"
+MAX_WORKERS_PER_TAB = 4
 REDUCED = "[REDACTED]"
 CLEAR = "\x1b[2J\x1b[H"
 HANDLE = re.compile(r"term_[A-Za-z0-9_-]+")
@@ -178,7 +179,11 @@ class Orca:
 
 
 def topology(count):
-    """Split steps for workers 2..count as (source worker index, direction), in order."""
+    """Split steps for workers 2..count inside one tab (at most 2x2 = 4 panes)."""
+    if count < 1:
+        raise ValueError("at least one worker is required")
+    if count > MAX_WORKERS_PER_TAB:
+        raise ValueError(f"a single worker tab supports at most {MAX_WORKERS_PER_TAB} panes (2x2)")
     steps = [(0, "horizontal")] if count >= 2 else []
     tails = [0, 1]
     for index in range(2, count):
@@ -186,6 +191,18 @@ def topology(count):
         steps.append((tails[column], "vertical"))
         tails[column] = index
     return steps
+
+
+def chunk_workers(workers, max_per_tab=MAX_WORKERS_PER_TAB):
+    """Partition workers into per-tab batches of at most max_per_tab (default 4, 2x2)."""
+    if max_per_tab < 1 or max_per_tab > MAX_WORKERS_PER_TAB:
+        raise ValueError(f"max_per_tab must be between 1 and {MAX_WORKERS_PER_TAB}")
+    return [list(workers[i:i + max_per_tab]) for i in range(0, len(workers), max_per_tab)]
+
+
+def worker_tab_title(base_title, tab_index, total_tabs):
+    """Number worker tabs (#1, #2, ...) whenever more than one worker tab is created."""
+    return f"{base_title} #{tab_index}" if total_tabs > 1 else base_title
 
 
 def is_wsl():
@@ -233,17 +250,29 @@ def watch_command(mode, log_dir, name=None, workers=(), repo=None, lead_log=None
     return " ".join(shlex.quote(arg) for arg in args)
 
 
-def layout(orca, repo, log_dir, workers, lead_log=None, lead_title=LEAD_TITLE, workers_title=WORKERS_TITLE):
+def layout(orca, repo, log_dir, workers, lead_log=None, lead_title=LEAD_TITLE,
+           workers_title=WORKERS_TITLE, max_per_tab=MAX_WORKERS_PER_TAB):
     lead_command = watch_command("lead", log_dir, workers=workers, repo=repo, lead_log=lead_log, shell=orca.shell)
     lead_handle = orca.create(lead_title, lead_command)
-    handles = [orca.create(workers_title, watch_command("worker", log_dir, name=workers[0], shell=orca.shell), focus=True)]
-    for index, (source, direction) in enumerate(topology(len(workers)), start=1):
-        command = watch_command("worker", log_dir, name=workers[index], shell=orca.shell)
-        handles.append(orca.split(handles[source], direction, command))
-    for slug, handle in zip(workers, handles):
-        orca.set_pane_title(handle, slug)
-    return {"ok": True, "lead_handle": lead_handle,
-            "workers": [{"name": slug, "handle": handle} for slug, handle in zip(workers, handles)]}
+    batches = chunk_workers(workers, max_per_tab=max_per_tab)
+    total_tabs = len(batches)
+    all_workers = []
+    worker_tabs = []
+    for tab_index, group in enumerate(batches, start=1):
+        tab_title = worker_tab_title(workers_title, tab_index, total_tabs)
+        first_cmd = watch_command("worker", log_dir, name=group[0], shell=orca.shell)
+        handles = [orca.create(tab_title, first_cmd, focus=(tab_index == 1))]
+        for index, (source, direction) in enumerate(topology(len(group)), start=1):
+            command = watch_command("worker", log_dir, name=group[index], shell=orca.shell)
+            handles.append(orca.split(handles[source], direction, command))
+        tab_entries = []
+        for slug, handle in zip(group, handles):
+            orca.set_pane_title(handle, slug)
+            entry = {"name": slug, "handle": handle}
+            all_workers.append(entry)
+            tab_entries.append(entry)
+        worker_tabs.append({"index": tab_index, "title": tab_title, "workers": tab_entries})
+    return {"ok": True, "lead_handle": lead_handle, "workers": all_workers, "worker_tabs": worker_tabs}
 
 
 def needs_windows_git(repo):

@@ -46,7 +46,7 @@ For example, when raising the timeout twice still gives no result, first check w
 
 ## Human review
 
-After required technical checks and blocker handling are done, prepare the human review material (`human-review.md`) for the current PR and commit, and a human makes the final check of behavior, key code, evidence, and remaining risks. The human check does not carry the AI phase's per-item fix approvals. Pass, requested changes, and hold are all recorded explicitly; on requested changes, return to the AI phase, keeping the original round cap. When required checks, human approval, or key evidence are missing, list what is missing. When commit changes affect the verdict, recheck the related parts and platform rules.
+After required technical checks and blocker handling are done, prepare the human review material (`human-review.md`) for the current PR and commit, and a human makes the final check of behavior, key code, evidence, and remaining risks. Whenever updating a non-local (remote) repository, proactively ask the user to confirm whether to merge before merging the PR or pushing a merge to the remote target branch. The human check does not carry the AI phase's per-item fix approvals. Pass, requested changes, and hold are all recorded explicitly; on requested changes, return to the AI phase, keeping the original round cap. When required checks, human approval, or key evidence are missing, list what is missing. When commit changes affect the verdict, recheck the related parts and platform rules.
 
 ## Minimal complete fix
 
