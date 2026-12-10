@@ -23,6 +23,12 @@ TRANSIENT = {"timeout", "rate-limited", "service-error"}
 FAILURES = TRANSIENT | {
     "unauthorized", "effort-unavailable", "model-unavailable", "empty-output", "rejected-output",
 }
+FALLBACK_POLICIES = {"auto", "ask-human"}
+POLICY_FIELDS = {
+    "worker-orchestrator": "worker_orchestrator",
+    "worker-agent": "worker_agent",
+    "fallback-policy": "fallback_policy",
+}
 
 
 def normalize_host(host):
@@ -244,7 +250,9 @@ def candidates(entries, request, preferences):
     return [result for _, result in sorted(ordered, key=lambda item: item[0])]
 
 
-def choose(options, attempts, rejected_connections=()):
+def choose(options, attempts, rejected_connections=(), fallback_policy="auto"):
+    if fallback_policy not in FALLBACK_POLICIES:
+        raise ValueError("unknown fallback policy")
     skipped_connections = set(rejected_connections)
     unavailable_models, unavailable_efforts = set(), set()
     retries = {}
@@ -276,20 +284,30 @@ def choose(options, attempts, rejected_connections=()):
             unavailable_efforts.add(variant)
         elif status in TRANSIENT:
             retries[connection] = retries.get(connection, 0) + 1
-            if matched and retries[connection] == 1:
-                # Decide from the last receipt so a delayed second receipt cannot trigger a third call.
-                if index == len(attempts) - 1 and connection not in skipped_connections:
-                    return {"status": "retry", "reason": reason, "selection": matched, "receipt": receipt}
-            else:
-                skipped_connections.add(connection)
+            if fallback_policy == "auto":
+                if matched and retries[connection] == 1:
+                    # Decide from the last receipt so a delayed second receipt cannot trigger a third call.
+                    if index == len(attempts) - 1 and connection not in skipped_connections:
+                        return {"status": "retry", "reason": reason, "selection": matched, "receipt": receipt}
+                else:
+                    skipped_connections.add(connection)
         else:
             unavailable_models.add(model)
-    for option in options:
-        model = (option["connection"], option["catalog_id"])
-        if model[0] not in skipped_connections and model not in unavailable_models and (
-            *model, option["effort"]
-        ) not in unavailable_efforts:
-            return {"status": "selected", "selection": option, **previous_failure}
+    remaining = [
+        option for option in options
+        if option["connection"] not in skipped_connections
+        and (option["connection"], option["catalog_id"]) not in unavailable_models
+        and (option["connection"], option["catalog_id"], option["effort"]) not in unavailable_efforts
+    ]
+    if fallback_policy == "ask-human" and previous_failure:
+        return {
+            "status": "human-decision-required",
+            "fallback_policy": "ask-human",
+            **previous_failure,
+            "next_candidates": remaining,
+        }
+    if remaining:
+        return {"status": "selected", "selection": remaining[0], **previous_failure}
     return {"status": "unavailable", "reason": "no-eligible-model", **previous_failure}
 
 
@@ -452,12 +470,49 @@ def evaluate_host_health(host, health, result):
     }
 
 
-def run(request, path, write=False):
+def parse_dispatch_policy(contents):
+    if not contents:
+        return {}
+    policy = {}
+    for raw in contents.decode("utf-8-sig").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or line.startswith("<!--"):
+            continue
+        name, separator, value = line.partition(":")
+        if not separator:
+            continue
+        field = POLICY_FIELDS.get(name.strip().lower())
+        if not field:
+            continue
+        parsed = identifier(value.strip())
+        if field == "fallback_policy" and parsed not in FALLBACK_POLICIES:
+            raise ValueError("unknown fallback policy")
+        policy[field] = parsed
+    return policy
+
+
+def run(request, path, write=False, project_settings=None):
     host = normalize_host(request["host"])
     if host not in HOSTS:
         raise ValueError("unknown host")
     key = (host, identifier(request.get("profile", "default")))
     current = path.read_bytes() if path.exists() else b""
+    project_bytes = project_settings.read_bytes() if project_settings and project_settings.exists() else b""
+    shared_claude = b""
+    if host == "claude":
+        old = path.parent.parent.parent / ".agents" / path.name
+        if old.is_file():
+            shared_claude = old.read_bytes()
+    policy = {
+        **parse_dispatch_policy(shared_claude),
+        **parse_dispatch_policy(current),
+        **parse_dispatch_policy(project_bytes),
+    }
+    if request.get("fallback_policy") is not None:
+        explicit_policy = identifier(request["fallback_policy"])
+        if explicit_policy not in FALLBACK_POLICIES:
+            raise ValueError("unknown fallback policy")
+        policy["fallback_policy"] = explicit_policy
     rows = {tuple(row["key"]): row["value"] for row in profile_rows(current)}
     changes = {}
     if "role" in request:
@@ -475,13 +530,10 @@ def run(request, path, write=False):
         else:
             entries = [model_entry(row) for row in rows.get(catalog_key, [])]
         reason = discovery["status"] if discovery and discovery["status"] != "ok" else "empty-catalog"
-        legacy = current
         role_line = request.get("role_line")
-        preferences = legacy_preferences(legacy, role_line)
-        if not preferences and host == "claude" and role_line:
-            old = path.parent.parent.parent / ".agents" / path.name
-            if old.is_file():
-                preferences = legacy_preferences(old.read_bytes(), role_line)
+        preferences = legacy_preferences(project_bytes, role_line) or legacy_preferences(current, role_line)
+        if not preferences and shared_claude and role_line:
+            preferences = legacy_preferences(shared_claude, role_line)
         if "seat" in request:
             seat = request["seat"]
             if type(seat) is not int or seat < 0:
@@ -499,9 +551,11 @@ def run(request, path, write=False):
             rejected = set(request.get("rejected_connections", []))
             if discovery and discovery["status"] == "unauthorized":
                 rejected.add(discovery["connection"])
-            result = choose(options, attempts, rejected)
+            result = choose(options, attempts, rejected, fallback_policy=policy.get("fallback_policy", "auto"))
     else:
         result = assess(request, key, rows, changes)
+    if policy:
+        result["dispatch_policy"] = policy
     if "host_health" in request:
         health = request["host_health"]
         if isinstance(health, dict) and request.get("strict_host_health") is True:
@@ -526,6 +580,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("check", "setup", "directory"))
     parser.add_argument("--settings", type=Path, help="explicit settings override, for example an isolated fixture")
+    parser.add_argument("--project-settings", type=Path,
+                        help="optional project-level .agents/shipwright-models.md override")
     args = parser.parse_args()
     try:
         request = json.load(sys.stdin.buffer)
@@ -533,7 +589,7 @@ def main():
             result = directory(request["http_status"], request.get("body"))
         else:
             path = args.settings or profile_path(request["host"])
-            result = run(request, path, write=args.action == "setup")
+            result = run(request, path, write=args.action == "setup", project_settings=args.project_settings)
         print(json.dumps(result))
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         print('{"status":"invalid-input-or-settings"}')

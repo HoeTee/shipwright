@@ -531,6 +531,129 @@ class HostHealthTest(unittest.TestCase):
             "status": "ready", "missing": [], "gaps": [],
         })
 
+    def test_dispatch_policy_project_override_and_ask_human_gate(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(
+            "# global settings\n"
+            "worker-orchestrator: native\n"
+            "worker-agent: codex\n"
+            "fallback-policy: auto\n"
+            "implementation: gpt-6.2-sol\n",
+            encoding="utf-8",
+        )
+        project = Path(self.temp.name) / "repo" / ".agents" / "shipwright-models.md"
+        project.parent.mkdir(parents=True, exist_ok=True)
+        project.write_text(
+            "# project override\n"
+            "worker-orchestrator: orca\n"
+            "worker-agent: opencode\n"
+            "fallback-policy: ask-human\n"
+            "implementation: glm-5.4\n",
+            encoding="utf-8",
+        )
+        sol = entry("gpt-6.2-sol", "native")
+        req = {
+            "host": "antigravity",
+            "role": "implementation",
+            "role_line": "implementation",
+            "worker_tool": True,
+            "catalog": {"status": "ok", "entries": [sol, GLM]},
+        }
+        selected = run(req, self.path, project_settings=project)
+        self.assertEqual(selected["status"], "selected")
+        self.assertEqual(selected["dispatch_policy"], {
+            "worker_orchestrator": "orca",
+            "worker_agent": "opencode",
+            "fallback_policy": "ask-human",
+        })
+        # On rate-limited or timeout under ask-human, stop and ask user instead of auto-retrying or swapping
+        for failure in ("rate-limited", "timeout", "unauthorized", "model-unavailable"):
+            stopped = run({
+                **req,
+                "attempts": [{
+                    "catalog_id": "gpt-6.2-sol",
+                    "requested_id": "gpt-6.2-sol",
+                    "connection": "native",
+                    "effort": "medium",
+                    "status": failure,
+                    "side_effects": "none",
+                    "effective_id": None,
+                }],
+            }, self.path, project_settings=project)
+            self.assertEqual(stopped["status"], "human-decision-required", failure)
+            self.assertEqual(stopped["fallback_policy"], "ask-human", failure)
+            self.assertEqual(stopped["reason"], failure)
+            self.assertTrue(stopped["next_candidates"], failure)
+
+        # Side effects present still returns reconcile; accepted still returns accepted
+        reconcile = run({
+            **req,
+            "attempts": [{
+                "catalog_id": "gpt-6.2-sol",
+                "requested_id": "gpt-6.2-sol",
+                "connection": "native",
+                "effort": "medium",
+                "status": "timeout",
+                "side_effects": "unknown",
+                "effective_id": None,
+            }],
+        }, self.path, project_settings=project)
+        self.assertEqual(reconcile["status"], "reconcile")
+
+        accepted = run({
+            **req,
+            "attempts": [{
+                "catalog_id": "gpt-6.2-sol",
+                "requested_id": "gpt-6.2-sol",
+                "connection": "native",
+                "effort": "medium",
+                "status": "accepted",
+                "side_effects": "none",
+                "effective_id": "gpt-6.2-sol",
+            }],
+        }, self.path, project_settings=project)
+        self.assertEqual(accepted["status"], "accepted")
+
+        # Under auto policy (global file without project override), transient failure retries automatically
+        retried = run({
+            **req,
+            "attempts": [{
+                "catalog_id": "gpt-6.2-sol",
+                "requested_id": "gpt-6.2-sol",
+                "connection": "native",
+                "effort": "medium",
+                "status": "rate-limited",
+                "side_effects": "none",
+                "effective_id": None,
+            }],
+        }, self.path)
+        self.assertEqual(retried["status"], "retry")
+        self.assertEqual(retried["dispatch_policy"]["fallback_policy"], "auto")
+
+    def test_dispatch_policy_cli_project_settings_and_invalid_values(self):
+        project = Path(self.temp.name) / "proj" / ".agents" / "shipwright-models.md"
+        project.parent.mkdir(parents=True, exist_ok=True)
+        project.write_text("worker-agent: opencode\nfallback-policy: ask-human\n", encoding="utf-8")
+        proc = subprocess.run(
+            [sys.executable, str(HELPER), "check", "--settings", str(self.path), "--project-settings", str(project)],
+            input=json.dumps({"host": "codex", "needs": ["local"]}),
+            text=True, capture_output=True, check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertEqual(data["dispatch_policy"], {"worker_agent": "opencode", "fallback_policy": "ask-human"})
+
+        # Reject unknown fallback-policy and URLs/secrets in policy lines
+        for bad_line in ("fallback-policy: silently-downgrade\n", f"worker-agent: {PRIVATE}\n"):
+            project.write_text(bad_line, encoding="utf-8")
+            bad_proc = subprocess.run(
+                [sys.executable, str(HELPER), "check", "--settings", str(self.path), "--project-settings", str(project)],
+                input=json.dumps({"host": "codex", "needs": ["local"]}),
+                text=True, capture_output=True, check=False,
+            )
+            self.assertEqual(bad_proc.returncode, 2)
+            self.assertNotIn("private.internal", bad_proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
