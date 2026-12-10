@@ -166,7 +166,7 @@
     },
     {
       "name": "shipwright-flow",
-      "version": "34ea3f537bed",
+      "version": "dc2dc1242267",
       "files": [
         "SKILL.md",
         "playbooks/attribution.md",
@@ -463,7 +463,7 @@
     },
     {
       "name": "shipwright-setup",
-      "version": "2dea7e1fc8e3",
+      "version": "bf515b8e2deb",
       "files": [
         "SKILL.md",
         "resolve_models.py",
