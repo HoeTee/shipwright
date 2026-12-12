@@ -654,6 +654,56 @@ class HostHealthTest(unittest.TestCase):
             self.assertEqual(bad_proc.returncode, 2)
             self.assertNotIn("private.internal", bad_proc.stdout)
 
+    def test_host_scoped_policy_explicit_model_priority_and_future_versions(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(
+            "fallback-policy: ask-human\n"
+            "antigravity.worker-orchestrator: orca\n"
+            "antigravity.worker-agent: opencode\n"
+            "antigravity.implementation: custom/glm-5.4\n"
+            "codex.worker-orchestrator: native\n"
+            "codex.worker-agent: codex\n",
+            encoding="utf-8",
+        )
+        sol62 = entry("gpt-6.2-sol", "native")
+        sol63 = entry("gpt-6.3-sol", "native")
+        astra62 = entry("gpt-6.2-astra", "native")
+        astra63 = entry("gpt-6.3-astra", "native")
+        custom_glm = entry("glm-5.4", "custom", "native", catalog_id="custom/glm-5.4", requested_id="custom/glm-5.4")
+
+        # Antigravity picks its host-scoped opencode policy AND explicit custom/glm-5.4 over gpt-6.3-sol
+        agy_res = run({
+            "host": "agy", "role": "implementation", "role_line": "implementation",
+            "worker_tool": True, "catalog": {"status": "ok", "entries": [sol62, sol63, custom_glm]},
+        }, self.path)
+        self.assertEqual(agy_res["status"], "selected")
+        self.assertEqual(agy_res["selection"]["catalog_id"], "custom/glm-5.4")
+        self.assertEqual(agy_res["dispatch_policy"], {
+            "fallback_policy": "ask-human",
+            "worker_orchestrator": "orca",
+            "worker_agent": "opencode",
+        })
+
+        # Codex picks its own native codex policy AND newest gpt-6.3-sol / gpt-6.3-astra dynamically
+        codex_impl = run({
+            "host": "codex", "role": "implementation", "role_line": "implementation",
+            "worker_tool": True, "catalog": {"status": "ok", "entries": [sol62, sol63, custom_glm]},
+        }, self.path)
+        self.assertEqual(codex_impl["status"], "selected")
+        self.assertEqual(codex_impl["selection"]["catalog_id"], "gpt-6.3-sol")
+        self.assertEqual(codex_impl["dispatch_policy"], {
+            "fallback_policy": "ask-human",
+            "worker_orchestrator": "native",
+            "worker_agent": "codex",
+        })
+
+        codex_plan = run({
+            "host": "codex", "role": "planning", "worker_tool": True,
+            "catalog": {"status": "ok", "entries": [astra62, astra63, sol63]},
+        }, self.path)
+        self.assertEqual(codex_plan["status"], "selected")
+        self.assertEqual(codex_plan["selection"]["catalog_id"], "gpt-6.3-astra")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

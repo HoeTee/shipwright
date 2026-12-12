@@ -463,7 +463,7 @@
     },
     {
       "name": "shipwright-setup",
-      "version": "bf515b8e2deb",
+      "version": "920cd904988e",
       "files": [
         "SKILL.md",
         "resolve_models.py",

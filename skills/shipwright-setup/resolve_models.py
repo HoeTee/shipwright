@@ -19,6 +19,8 @@ MEDIA = {"speech", "embedding", "video", "image"}
 ROLES = {"planning", "implementation", "review", "competition"} | MEDIA
 PROFILE_ROW = re.compile(rb"^<!-- shipwright-setup:v1 (.+) -->\r?\n?$")
 ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._:/@+ -]{0,159}\Z")
+GPT_FAMILY = re.compile(r"^gpt-(\d+(?:\.\d+)*)-(astra|sol)(?:-|$)")
+GLM_FAMILY = re.compile(r"^glm-(\d+(?:\.\d+)*)(?:-|$)")
 TRANSIENT = {"timeout", "rate-limited", "service-error"}
 FAILURES = TRANSIENT | {
     "unauthorized", "effort-unavailable", "model-unavailable", "empty-output", "rejected-output",
@@ -159,17 +161,24 @@ def model_entry(row):
     return result
 
 
+def version_key(text):
+    return tuple(-int(part) for part in text.split("."))
+
+
 def family(model):
     slug = model.lower()
     if slug.startswith("deepseek") and "flash" in slug:
         return "deepseek-flash"
-    for name in ("gpt-6.2-astra", "gpt-6.2-sol", "glm-5.4", "glm-5.3"):
-        if slug == name or slug.startswith(name + "-"):
-            return name
+    gpt = GPT_FAMILY.match(slug)
+    if gpt:
+        return f"gpt-{gpt[1]}-{gpt[2]}"
+    glm = GLM_FAMILY.match(slug)
+    if glm:
+        return f"glm-{glm[1]}"
     return slug
 
 
-def rank(row, request):
+def rank(row, request, explicitly_preferred=False):
     model = row["model"]
     def excluded(value):
         return value and re.search(r"(^|[^a-z])(claude|grok)", value.lower())
@@ -183,20 +192,44 @@ def rank(row, request):
     model_family = family(model)
     if role in MEDIA:
         configured = request.get("plan_model") or {}
-        return 0 if (
+        return (0, ()) if (
             source == "volcengine" and configured.get("connection") == row["connection"]
             and configured.get("model") == model
         ) else None
     if source not in {"trusted-relay", "native", "volcengine"}:
         return None
+    gpt = GPT_FAMILY.match(model_family)
+    glm = GLM_FAMILY.match(model_family)
     if role in {"planning", "review", "competition"}:
-        order = ("gpt-6.2-astra", "gpt-6.2-sol", *TEXT_ORDER)
+        if gpt and gpt[2] == "astra":
+            return (0, version_key(gpt[1]))
+        if gpt and gpt[2] == "sol":
+            return (1, version_key(gpt[1]))
+        if glm:
+            return (2, version_key(glm[1]))
+        if model_family == "deepseek-flash":
+            return (3, ())
+        if source == "volcengine" and not model_family.startswith("gpt-"):
+            return (4, ())
     else:
-        order = ("gpt-6.2-sol", *TEXT_ORDER)
-    if model_family not in order and source == "volcengine" and not model_family.startswith("gpt-"):
-        model_family = "volcengine-text"
-    if model_family in order:
-        return order.index(model_family)
+        if gpt and gpt[2] == "sol":
+            return (0, version_key(gpt[1]))
+        if glm:
+            return (1, version_key(glm[1]))
+        if model_family == "deepseek-flash":
+            return (2, ())
+        if source == "volcengine" and not model_family.startswith("gpt-"):
+            return (3, ())
+    if explicitly_preferred:
+        return (99, ())
+    return None
+
+
+def preference_index(row, concrete_preferences):
+    keys = [row["catalog_id"], row["requested_id"], row["model"]]
+    for idx, pref in enumerate(concrete_preferences):
+        if pref in keys:
+            return idx
     return None
 
 
@@ -211,9 +244,11 @@ def candidates(entries, request, preferences):
     if cross_family and not comparison:
         return []
     excluded_families = {family(model) for model in comparison} if cross_family else set()
+    concrete_preferences = [pref for pref in preferences if pref not in ALIASES]
     ordered = []
     for row in entries:
-        preference = rank(row, request)
+        explicit_idx = preference_index(row, concrete_preferences)
+        preference = rank(row, request, explicitly_preferred=explicit_idx is not None)
         if preference is None or not required <= set(row["capabilities"]):
             continue
         if role not in MEDIA and not row["independent"]:
@@ -237,15 +272,15 @@ def candidates(entries, request, preferences):
         target = "medium" if role == "implementation" and not request.get("complex") else "ultra"
         levels = [level for level in reversed(row["efforts"]) if EFFORTS.index(level) <= EFFORTS.index(target)]
         efforts = [None] if inherited or not row["efforts"] else levels
-        explicit = preferences.index(row["catalog_id"]) if row["catalog_id"] in preferences else len(preferences)
+        explicit_order = (0, explicit_idx) if explicit_idx is not None else (1, len(concrete_preferences))
         for effort in efforts:
             result = {
                 "catalog_id": row["catalog_id"], "requested_id": None if inherited else row["requested_id"],
                 "expected_model": row["model"], "effective_ids": row["effective_ids"],
                 "connection": row["connection"], "effort": effort,
             }
-            order = (not inherited, preference, -(EFFORTS.index(effort) + 1) if effort else 0,
-                     row["source"] != "trusted-relay", explicit)
+            order = (not inherited, explicit_order, preference, -(EFFORTS.index(effort) + 1) if effort else 0,
+                     row["source"] != "trusted-relay")
             ordered.append((order, result))
     return [result for _, result in sorted(ordered, key=lambda item: item[0])]
 
@@ -470,10 +505,11 @@ def evaluate_host_health(host, health, result):
     }
 
 
-def parse_dispatch_policy(contents):
+def parse_dispatch_policy(contents, host=None):
     if not contents:
         return {}
-    policy = {}
+    global_policy, scoped_policy = {}, {}
+    target_host = normalize_host(host) if host else None
     for raw in contents.decode("utf-8-sig").splitlines():
         line = raw.strip()
         if not line or line.startswith("#") or line.startswith("<!--"):
@@ -481,14 +517,30 @@ def parse_dispatch_policy(contents):
         name, separator, value = line.partition(":")
         if not separator:
             continue
-        field = POLICY_FIELDS.get(name.strip().lower())
+        raw_key = name.strip().lower()
+        prefix, dot, suffix = raw_key.partition(".")
+        if dot:
+            key_host = normalize_host(prefix)
+            if key_host not in HOSTS:
+                continue
+            field = POLICY_FIELDS.get(suffix)
+            if not field:
+                continue
+            parsed = identifier(value.strip())
+            if field == "fallback_policy" and parsed not in FALLBACK_POLICIES:
+                raise ValueError("unknown fallback policy")
+            if target_host is None or key_host == target_host:
+                if target_host is not None:
+                    scoped_policy[field] = parsed
+            continue
+        field = POLICY_FIELDS.get(raw_key)
         if not field:
             continue
         parsed = identifier(value.strip())
         if field == "fallback_policy" and parsed not in FALLBACK_POLICIES:
             raise ValueError("unknown fallback policy")
-        policy[field] = parsed
-    return policy
+        global_policy[field] = parsed
+    return {**global_policy, **scoped_policy}
 
 
 def run(request, path, write=False, project_settings=None):
@@ -504,9 +556,9 @@ def run(request, path, write=False, project_settings=None):
         if old.is_file():
             shared_claude = old.read_bytes()
     policy = {
-        **parse_dispatch_policy(shared_claude),
-        **parse_dispatch_policy(current),
-        **parse_dispatch_policy(project_bytes),
+        **parse_dispatch_policy(shared_claude, host),
+        **parse_dispatch_policy(current, host),
+        **parse_dispatch_policy(project_bytes, host),
     }
     if request.get("fallback_policy") is not None:
         explicit_policy = identifier(request["fallback_policy"])
@@ -531,9 +583,12 @@ def run(request, path, write=False, project_settings=None):
             entries = [model_entry(row) for row in rows.get(catalog_key, [])]
         reason = discovery["status"] if discovery and discovery["status"] != "ok" else "empty-catalog"
         role_line = request.get("role_line")
-        preferences = legacy_preferences(project_bytes, role_line) or legacy_preferences(current, role_line)
+        preferences = (
+            legacy_preferences(project_bytes, role_line, host)
+            or legacy_preferences(current, role_line, host)
+        )
         if not preferences and shared_claude and role_line:
-            preferences = legacy_preferences(shared_claude, role_line)
+            preferences = legacy_preferences(shared_claude, role_line, host)
         if "seat" in request:
             seat = request["seat"]
             if type(seat) is not int or seat < 0:
@@ -566,14 +621,24 @@ def run(request, path, write=False, project_settings=None):
     return result
 
 
-def legacy_preferences(contents, role_line):
-    if not role_line:
+def legacy_preferences(contents, role_line, host=None):
+    if not role_line or not contents:
         return []
+    target_host = normalize_host(host) if host else None
+    scoped, generic = [], []
     for line in contents.decode("utf-8-sig").splitlines():
         name, separator, value = line.partition(":")
-        if separator and name.strip() == role_line:
-            return [item.strip() for item in value.split(",") if item.strip()]
-    return []
+        if not separator:
+            continue
+        key = name.strip()
+        items = [item.strip() for item in value.split(",") if item.strip()]
+        if key == role_line:
+            generic = items
+        elif target_host and "." in key:
+            prefix, _, suffix = key.partition(".")
+            if normalize_host(prefix.lower()) == target_host and suffix == role_line:
+                scoped = items
+    return scoped or generic
 
 
 def main():
