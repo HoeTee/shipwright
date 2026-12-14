@@ -12,15 +12,17 @@ from tempfile import NamedTemporaryFile, gettempdir
 
 HOSTS = {"codex", "opencode", "claude", "cursor", "antigravity"}
 HOST_ALIASES = {"agy": "antigravity"}
-EFFORTS = ("low", "medium", "high", "xhigh", "max", "ultra")
+EFFORTS = ("minimal", "low", "medium", "high", "xhigh", "max", "ultra", "persistent")
 ALIASES = {"auto", "inherit-parent"}
-TEXT_ORDER = ("glm-5.4", "glm-5.3", "deepseek-flash", "volcengine-text")
 MEDIA = {"speech", "embedding", "video", "image"}
 ROLES = {"planning", "implementation", "review", "competition"} | MEDIA
 PROFILE_ROW = re.compile(rb"^<!-- shipwright-setup:v1 (.+) -->\r?\n?$")
 ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._:/@+ -]{0,159}\Z")
-GPT_FAMILY = re.compile(r"^gpt-(\d+(?:\.\d+)*)-(astra|sol)(?:-|$)")
-GLM_FAMILY = re.compile(r"^glm-(\d+(?:\.\d+)*)(?:-|$)")
+DATE_STAMP = re.compile(r"-(?:19|20)\d{6}(?=$|-)")
+DOTTED_VERSION = re.compile(r"(?:^|[^0-9])(\d+)\.(\d+)(?:\.(\d+))?(?=$|[^0-9])")
+HYPHEN_VERSION = re.compile(r"(?:^|-)(\d{1,2})-(\d{1,2})(?=$|-)")
+SINGLE_VERSION = re.compile(r"(?:^|-|r|v)(\d{1,2})(?=$|-)")
+BRAND_ORDER = {"claude": 0, "gemini": 1, "gpt": 2, "glm": 3, "deepseek": 4, "other": 5}
 TRANSIENT = {"timeout", "rate-limited", "service-error"}
 FAILURES = TRANSIENT | {
     "unauthorized", "effort-unavailable", "model-unavailable", "empty-output", "rejected-output",
@@ -30,6 +32,7 @@ POLICY_FIELDS = {
     "worker-orchestrator": "worker_orchestrator",
     "worker-agent": "worker_agent",
     "fallback-policy": "fallback_policy",
+    "exclude-models": "exclude_models",
 }
 
 
@@ -152,77 +155,278 @@ def model_entry(row):
     result["requested_id"] = identifier(requested) if requested is not None else None
     result["effective_ids"] = sorted({identifier(model) for model in row.get("effective_ids", [row["model"]])})
     result["capabilities"] = sorted({identifier(capability) for capability in row.get("capabilities", [])})
-    result["efforts"] = [effort for effort in EFFORTS if effort in row.get("efforts", [])]
+    raw_efforts = row.get("efforts", [])
+    known_efforts = [effort for effort in EFFORTS if effort in raw_efforts]
+    extra_efforts = [identifier(effort) for effort in dict.fromkeys(raw_efforts) if effort not in EFFORTS]
+    result["efforts"] = known_efforts + extra_efforts
     result["independent"] = row.get("independent") is True
     result["isolated_write"] = row.get("isolated_write") is True
     result["model_override_verified"] = row.get("model_override_verified") is True
+    if row.get("agent") is not None:
+        result["agent"] = identifier(row["agent"])
     if "credential_ref" in row:
         result["credential_ref"] = identifier(row["credential_ref"])
     return result
 
 
-def version_key(text):
-    return tuple(-int(part) for part in text.split("."))
+def extract_version(slug):
+    cleaned = DATE_STAMP.sub("", slug)
+    dotted = DOTTED_VERSION.search(cleaned)
+    if dotted:
+        return (-int(dotted[1]), -int(dotted[2]), -int(dotted[3] or 0))
+    hyphen = HYPHEN_VERSION.search(cleaned)
+    if hyphen:
+        return (-int(hyphen[1]), -int(hyphen[2]), 0)
+    single = SINGLE_VERSION.search(cleaned)
+    if single:
+        return (-int(single[1]), 0, 0)
+    return (1, 0, 0)
+
+
+def parse_model(model):
+    slug = model.lower().rsplit("/", 1)[-1]
+    ver = extract_version(slug)
+    if "claude" in slug:
+        if "opus" in slug:
+            tier = "opus"
+        elif "sonnet" in slug:
+            tier = "sonnet"
+        elif "haiku" in slug:
+            tier = "haiku"
+        else:
+            tier = "other"
+        return ("claude", tier, ver)
+    if "gemini" in slug:
+        if "neon" in slug:
+            tier = "neon"
+        elif "pro" in slug or "ultra" in slug:
+            tier = "pro"
+        elif "flash-lite" in slug or "lite" in slug:
+            tier = "flash-lite"
+        elif "flash" in slug:
+            tier = "flash"
+        else:
+            tier = "other"
+        return ("gemini", tier, ver)
+    if slug.startswith("gpt") or "-gpt-" in slug:
+        if "astra" in slug:
+            tier = "astra"
+        elif "sol" in slug:
+            tier = "sol"
+        elif "luna" in slug:
+            tier = "luna"
+        elif "terra" in slug:
+            tier = "terra"
+        else:
+            tier = "other"
+        return ("gpt", tier, ver)
+    if slug.startswith("glm") or "-glm-" in slug:
+        if "flash" in slug or "air" in slug or "lite" in slug:
+            tier = "flash"
+        else:
+            tier = "main"
+        return ("glm", tier, ver)
+    if slug.startswith("deepseek") or "-deepseek-" in slug:
+        if "flash" in slug:
+            tier = "flash"
+        elif "pro" in slug or "reasoner" in slug or re.search(r"(^|-)r\d+", slug):
+            tier = "pro"
+        else:
+            tier = "other"
+        return ("deepseek", tier, ver)
+    return ("other", "other", ver)
+
+
+def version_label(ver):
+    if ver == (1, 0, 0):
+        return ""
+    major, minor, patch = -ver[0], -ver[1], -ver[2]
+    if patch:
+        return f"{major}.{minor}.{patch}"
+    if minor:
+        return f"{major}.{minor}"
+    return str(major)
 
 
 def family(model):
-    slug = model.lower()
-    if slug.startswith("deepseek") and "flash" in slug:
+    slug = model.lower().rsplit("/", 1)[-1]
+    brand, tier, ver = parse_model(slug)
+    vlabel = version_label(ver)
+    if brand == "deepseek" and tier == "flash":
         return "deepseek-flash"
-    gpt = GPT_FAMILY.match(slug)
-    if gpt:
-        return f"gpt-{gpt[1]}-{gpt[2]}"
-    glm = GLM_FAMILY.match(slug)
-    if glm:
-        return f"glm-{glm[1]}"
+    if brand == "gpt" and tier in {"astra", "sol", "luna", "terra"}:
+        return f"gpt-{vlabel}-{tier}" if vlabel else f"gpt-{tier}"
+    if brand == "glm":
+        base = f"glm-{vlabel}" if vlabel else "glm"
+        return f"{base}-flash" if tier == "flash" else base
+    if brand in {"claude", "gemini"} and tier != "other":
+        return f"{brand}-{tier}-{vlabel}" if vlabel else f"{brand}-{tier}"
     return slug
 
 
-def rank(row, request, explicitly_preferred=False):
-    model = row["model"]
-    def excluded(value):
-        return value and re.search(r"(^|[^a-z])(claude|grok)", value.lower())
+def matches_excluded(row, excluded_patterns):
+    if not excluded_patterns:
+        return False
+    values = [
+        value.lower() for value in (
+            row["model"], row["catalog_id"], row["requested_id"], *row["effective_ids"]
+        ) if value
+    ]
+    for pattern in excluded_patterns:
+        pat = pattern.lower()
+        regex = re.compile(rf"(^|[^a-z0-9]){re.escape(pat)}([^a-z0-9]|$)")
+        if any(val == pat or regex.search(val) for val in values):
+            return True
+    return False
 
-    if any(excluded(value) for value in (
-        model, row["catalog_id"], row["requested_id"], *row["effective_ids"]
-    )):
+
+def same_planning_tier(candidate_model, planning_model):
+    if not planning_model:
+        return False
+    c_brand, c_tier, _ = parse_model(candidate_model)
+    p_brand, p_tier, _ = parse_model(planning_model)
+    if p_brand == "gpt" and p_tier == "astra":
+        return c_brand == "gpt" and c_tier == "astra"
+    if p_brand == "claude" and p_tier == "opus":
+        return c_brand == "claude" and c_tier == "opus"
+    if p_brand == "gemini" and p_tier in {"neon", "pro"}:
+        return c_brand == "gemini" and c_tier in {"neon", "pro"}
+    return family(candidate_model) == family(planning_model)
+
+
+def planning_rank(row):
+    brand, tier, ver = parse_model(row["model"])
+    if brand == "claude" and tier == "opus":
+        return (0, 0, ver)
+    if brand == "gemini" and tier == "neon":
+        return (1, 0, ver)
+    if brand == "gemini" and tier == "pro":
+        return (1, 1, ver)
+    if brand == "gpt" and tier == "astra":
+        return (2, 0, ver)
+    if brand == "glm" and tier == "main":
+        return (3, 0, ver)
+    if brand == "deepseek" and tier == "flash":
+        return (4, 0, ver)
+    if brand == "claude" and tier == "sonnet":
+        return (5, 0, ver)
+    if brand == "gpt" and tier == "sol":
+        return (5, 1, ver)
+    if brand == "deepseek" and tier == "pro":
+        return (5, 2, ver)
+    if brand == "gemini" and tier == "flash":
+        return (5, 3, ver)
+    if brand == "glm" and tier == "flash":
+        return (5, 4, ver)
+    if brand != "other":
+        return (5, 5 + BRAND_ORDER[brand], ver)
+    return (6, 0, ver)
+
+
+def implementation_rank(row, planning_model=None, single_brand=False, single_model=False, explicitly_preferred=False):
+    brand, tier, ver = parse_model(row["model"])
+    if single_model:
+        return planning_rank(row)
+    if single_brand:
+        b_idx = BRAND_ORDER[brand]
+        if brand == "claude":
+            sub = {"sonnet": 0, "haiku": 1}.get(tier, 2)
+        elif brand == "gemini":
+            sub = {"flash": 0, "flash-lite": 1}.get(tier, 2)
+        elif brand == "gpt":
+            sub = {"sol": 0, "luna": 1, "terra": 2}.get(tier, 3)
+        elif brand == "glm":
+            sub = {"flash": 0, "main": 1}.get(tier, 2)
+        elif brand == "deepseek":
+            sub = {"flash": 0, "pro": 1}.get(tier, 2)
+        else:
+            sub = 0
+        return (b_idx, sub, ver)
+    # Normal implementation pool: Claude and Gemini are reserved for planning unless explicitly preferred.
+    if brand in {"claude", "gemini"}:
+        if explicitly_preferred:
+            return (99, BRAND_ORDER[brand], ver)
+        return None
+    if brand == "gpt" and tier == "astra":
+        # GPT Astra is eligible for implementation only when planning did not use GPT Astra (or explicitly preferred).
+        if planning_model and same_planning_tier(row["model"], planning_model) and not explicitly_preferred:
+            return None
+        return (0, 0, ver)
+    if brand == "gpt" and tier == "sol":
+        return (1, 0, ver)
+    if brand == "glm" and tier == "main":
+        return (2, 0, ver)
+    if brand == "deepseek" and tier == "flash":
+        return (3, 0, ver)
+    if brand == "gpt" and tier == "luna":
+        return (4, 0, ver)
+    if brand == "gpt" and tier == "terra":
+        return (4, 1, ver)
+    if brand == "glm" and tier == "flash":
+        return (4, 2, ver)
+    if brand == "gpt":
+        return (4, 3, ver)
+    if brand == "deepseek":
+        return (4, 4, ver)
+    return (5, 0, ver)
+
+
+def rank(row, request, explicitly_preferred=False, excluded_patterns=(), planning_model=None,
+         single_brand=False, single_model=False):
+    if matches_excluded(row, excluded_patterns):
         return None
     role = request["role"]
     source = row["source"]
-    model_family = family(model)
     if role in MEDIA:
         configured = request.get("plan_model") or {}
-        return (0, ()) if (
+        return (0, 0, ()) if (
             source == "volcengine" and configured.get("connection") == row["connection"]
-            and configured.get("model") == model
+            and configured.get("model") == row["model"]
         ) else None
     if source not in {"trusted-relay", "native", "volcengine"}:
         return None
-    gpt = GPT_FAMILY.match(model_family)
-    glm = GLM_FAMILY.match(model_family)
     if role in {"planning", "review", "competition"}:
-        if gpt and gpt[2] == "astra":
-            return (0, version_key(gpt[1]))
-        if gpt and gpt[2] == "sol":
-            return (1, version_key(gpt[1]))
-        if glm:
-            return (2, version_key(glm[1]))
-        if model_family == "deepseek-flash":
-            return (3, ())
-        if source == "volcengine" and not model_family.startswith("gpt-"):
-            return (4, ())
-    else:
-        if gpt and gpt[2] == "sol":
-            return (0, version_key(gpt[1]))
-        if glm:
-            return (1, version_key(glm[1]))
-        if model_family == "deepseek-flash":
-            return (2, ())
-        if source == "volcengine" and not model_family.startswith("gpt-"):
-            return (3, ())
-    if explicitly_preferred:
-        return (99, ())
-    return None
+        return planning_rank(row)
+    return implementation_rank(
+        row, planning_model=planning_model, single_brand=single_brand,
+        single_model=single_model, explicitly_preferred=explicitly_preferred,
+    )
+
+
+def effort_rank(effort, row_efforts=()):
+    if effort is None:
+        return 0
+    if effort in EFFORTS:
+        return EFFORTS.index(effort) + 1
+    if effort in row_efforts:
+        return len(EFFORTS) + row_efforts.index(effort) + 1
+    return len(EFFORTS) + 1
+
+
+def resolve_efforts(row_efforts, role, request, inherited):
+    if inherited or not row_efforts:
+        return [None]
+    session_effort = request.get("session_effort")
+    if session_effort is None:
+        session_effort = request.get("parent_effort")
+    if session_effort is not None:
+        session_effort = identifier(session_effort)
+        if session_effort in row_efforts:
+            target_idx = row_efforts.index(session_effort)
+        elif session_effort in EFFORTS:
+            wanted = EFFORTS.index(session_effort)
+            at_or_below = [
+                idx for idx, level in enumerate(row_efforts)
+                if level in EFFORTS and EFFORTS.index(level) <= wanted
+            ]
+            target_idx = at_or_below[-1] if at_or_below else 0
+        else:
+            target_idx = len(row_efforts) - 1
+        return list(reversed(row_efforts[:target_idx + 1]))
+    if role in {"planning", "review", "competition"} or request.get("complex") is True:
+        return list(reversed(row_efforts))
+    target_idx = len(row_efforts) - 2 if len(row_efforts) >= 2 else 0
+    return list(reversed(row_efforts[:target_idx + 1]))
 
 
 def preference_index(row, concrete_preferences):
@@ -233,7 +437,7 @@ def preference_index(row, concrete_preferences):
     return None
 
 
-def candidates(entries, request, preferences):
+def feasible_rows(entries, request, preferences, excluded_patterns=()):
     role = request["role"]
     required = {"text", *request.get("capabilities", [])} if role not in MEDIA else {role}
     if "worktree-write" in required:
@@ -244,12 +448,11 @@ def candidates(entries, request, preferences):
     if cross_family and not comparison:
         return []
     excluded_families = {family(model) for model in comparison} if cross_family else set()
-    concrete_preferences = [pref for pref in preferences if pref not in ALIASES]
-    ordered = []
+    rows = []
     for row in entries:
-        explicit_idx = preference_index(row, concrete_preferences)
-        preference = rank(row, request, explicitly_preferred=explicit_idx is not None)
-        if preference is None or not required <= set(row["capabilities"]):
+        if matches_excluded(row, excluded_patterns):
+            continue
+        if not required <= set(row["capabilities"]):
             continue
         if role not in MEDIA and not row["independent"]:
             continue
@@ -269,9 +472,48 @@ def candidates(entries, request, preferences):
             row["requested_id"] is None or (request["host"] == "cursor" and not row["model_override_verified"])
         ):
             continue
-        target = "medium" if role == "implementation" and not request.get("complex") else "ultra"
-        levels = [level for level in reversed(row["efforts"]) if EFFORTS.index(level) <= EFFORTS.index(target)]
-        efforts = [None] if inherited or not row["efforts"] else levels
+        rows.append((row, inherited))
+    return rows
+
+
+def infer_planning_model(rows, request, excluded_patterns=()):
+    explicit = request.get("planning_model")
+    if explicit is not None:
+        return identifier(explicit)
+    if request.get("inherit_verified") is not True and request.get("parent_model") is not None:
+        return identifier(request["parent_model"])
+    plan_req = {**request, "role": "planning"}
+    ranked = []
+    for row, _ in rows:
+        score = rank(row, plan_req, excluded_patterns=excluded_patterns)
+        if score is not None:
+            ranked.append((score, row["model"]))
+    if not ranked:
+        return None
+    ranked.sort(key=lambda item: item[0])
+    return ranked[0][1]
+
+
+def build_candidates(rows, request, concrete_preferences, excluded_patterns=(), planning_model=None,
+                     preferred_agent="opencode", single_brand=False, single_model=False):
+    role = request["role"]
+    ordered = []
+    for row, inherited in rows:
+        explicit_idx = preference_index(row, concrete_preferences)
+        if (
+            role == "implementation" and not single_model and not inherited
+            and explicit_idx is None and planning_model
+            and same_planning_tier(row["model"], planning_model)
+        ):
+            continue
+        preference = rank(
+            row, request, explicitly_preferred=explicit_idx is not None,
+            excluded_patterns=excluded_patterns, planning_model=planning_model,
+            single_brand=single_brand, single_model=single_model,
+        )
+        if preference is None:
+            continue
+        efforts = resolve_efforts(row["efforts"], role, request, inherited)
         explicit_order = (0, explicit_idx) if explicit_idx is not None else (1, len(concrete_preferences))
         for effort in efforts:
             result = {
@@ -279,10 +521,64 @@ def candidates(entries, request, preferences):
                 "expected_model": row["model"], "effective_ids": row["effective_ids"],
                 "connection": row["connection"], "effort": effort,
             }
-            order = (not inherited, explicit_order, preference, -(EFFORTS.index(effort) + 1) if effort else 0,
-                     row["source"] != "trusted-relay")
+            if "agent" in row:
+                result["agent"] = row["agent"]
+            order = (
+                not inherited,
+                explicit_order,
+                preference,
+                row.get("agent") != preferred_agent,
+                -effort_rank(effort, row["efforts"]),
+                row["source"] != "trusted-relay",
+            )
             ordered.append((order, result))
     return [result for _, result in sorted(ordered, key=lambda item: item[0])]
+
+
+def candidates_with_gaps(entries, request, preferences, policy=None):
+    policy = policy or {}
+    excluded = list(policy.get("exclude_models", []))
+    raw_req_excluded = request.get("exclude_models")
+    if raw_req_excluded is not None:
+        if not isinstance(raw_req_excluded, list):
+            raise ValueError("expected a list of excluded models")
+        excluded.extend(identifier(item) for item in raw_req_excluded)
+    preferred_agent = policy.get("worker_agent") or "opencode"
+    concrete_preferences = [pref for pref in preferences if pref not in ALIASES]
+    rows = feasible_rows(entries, request, preferences, excluded_patterns=excluded)
+    role = request["role"]
+    if role != "implementation":
+        return build_candidates(
+            rows, request, concrete_preferences, excluded_patterns=excluded,
+            preferred_agent=preferred_agent,
+        ), []
+    planning_model = infer_planning_model(rows, request, excluded_patterns=excluded)
+    primary = build_candidates(
+        rows, request, concrete_preferences, excluded_patterns=excluded,
+        planning_model=planning_model, preferred_agent=preferred_agent,
+    )
+    if primary:
+        return primary, []
+    two_tier = build_candidates(
+        rows, request, concrete_preferences, excluded_patterns=excluded,
+        planning_model=planning_model, preferred_agent=preferred_agent,
+        single_brand=True,
+    )
+    if two_tier:
+        return two_tier, []
+    reused = build_candidates(
+        rows, request, concrete_preferences, excluded_patterns=excluded,
+        planning_model=planning_model, preferred_agent=preferred_agent,
+        single_model=True,
+    )
+    if reused:
+        return reused, ["single-model-environment"]
+    return [], []
+
+
+def candidates(entries, request, preferences, policy=None):
+    options, _ = candidates_with_gaps(entries, request, preferences, policy=policy)
+    return options
 
 
 def choose(options, attempts, rejected_connections=(), fallback_policy="auto"):
@@ -505,6 +801,18 @@ def evaluate_host_health(host, health, result):
     }
 
 
+def parse_policy_value(field, raw_value):
+    if field == "exclude_models":
+        items = [identifier(item.strip()) for item in raw_value.split(",") if item.strip()]
+        if not items:
+            raise ValueError("expected at least one excluded model identifier")
+        return items
+    parsed = identifier(raw_value.strip())
+    if field == "fallback_policy" and parsed not in FALLBACK_POLICIES:
+        raise ValueError("unknown fallback policy")
+    return parsed
+
+
 def parse_dispatch_policy(contents, host=None):
     if not contents:
         return {}
@@ -526,9 +834,7 @@ def parse_dispatch_policy(contents, host=None):
             field = POLICY_FIELDS.get(suffix)
             if not field:
                 continue
-            parsed = identifier(value.strip())
-            if field == "fallback_policy" and parsed not in FALLBACK_POLICIES:
-                raise ValueError("unknown fallback policy")
+            parsed = parse_policy_value(field, value)
             if target_host is None or key_host == target_host:
                 if target_host is not None:
                     scoped_policy[field] = parsed
@@ -536,9 +842,7 @@ def parse_dispatch_policy(contents, host=None):
         field = POLICY_FIELDS.get(raw_key)
         if not field:
             continue
-        parsed = identifier(value.strip())
-        if field == "fallback_policy" and parsed not in FALLBACK_POLICIES:
-            raise ValueError("unknown fallback policy")
+        parsed = parse_policy_value(field, value)
         global_policy[field] = parsed
     return {**global_policy, **scoped_policy}
 
@@ -594,7 +898,7 @@ def run(request, path, write=False, project_settings=None):
             if type(seat) is not int or seat < 0:
                 raise ValueError("expected a zero-based panel seat")
             preferences = preferences[seat:seat + 1]
-        options = candidates(entries, request, preferences)
+        options, model_gaps = candidates_with_gaps(entries, request, preferences, policy=policy)
         attempts = request.get("attempts", [])
         if not entries and not attempts:
             result = {"status": "setup-required" if discovery is None else "unavailable", "reason": reason}
@@ -607,6 +911,8 @@ def run(request, path, write=False, project_settings=None):
             if discovery and discovery["status"] == "unauthorized":
                 rejected.add(discovery["connection"])
             result = choose(options, attempts, rejected, fallback_policy=policy.get("fallback_policy", "auto"))
+            if model_gaps and result.get("status") in {"selected", "retry"}:
+                result["gaps"] = model_gaps
     else:
         result = assess(request, key, rows, changes)
     if policy:

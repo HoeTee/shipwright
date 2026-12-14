@@ -102,7 +102,8 @@ class ResolverTest(unittest.TestCase):
         self.assertEqual((picked["catalog_id"], picked["requested_id"], picked["effort"]), (
             "Business/gpt-6.2-astra", "Business/gpt-6.2-astra", "ultra",
         ))
-        self.assertEqual(self.worker("implementation")["selection"]["effort"], "medium")
+        self.assertEqual(self.worker("implementation")["selection"]["effort"], "high")
+        self.assertEqual(self.worker("implementation", session_effort="medium")["selection"]["effort"], "medium")
         self.assertEqual(self.worker("implementation", complex=True)["selection"]["effort"], "ultra")
         self.assertEqual(self.worker("review", worker_tool=False)["reason"], "no-verified-worker-tool")
         self.assertEqual(self.worker("implementation", capabilities=["worktree-write"])["status"], "unavailable")
@@ -112,8 +113,29 @@ class ResolverTest(unittest.TestCase):
         self.assertEqual(self.worker("review", cross_family=True, comparison_models=["gpt-6.2-astra", "gpt-6.2-sol"])[
             "selection"]["catalog_id"], "glm-5.4")
         self.assertEqual(self.worker("review", cross_family=True)["status"], "unavailable")
-        for model in ("claude-opus", "cursor-grok-4", "foo", "gpt-6.2-astra"):
-            self.assertEqual(self.worker("implementation", [entry(model)])["status"], "unavailable", model)
+        # Declarative exclude_models replaces hardcoded vendor exclusions; feasibility still gates all candidates
+        self.assertEqual(
+            self.worker("implementation", [entry("cursor-grok-4")], exclude_models=["grok"])["status"],
+            "unavailable",
+        )
+        self.assertEqual(
+            self.worker("implementation", [entry("foo", independent=False)])["status"],
+            "unavailable",
+        )
+        # Claude/Gemini are not selected for normal implementation when a feasible execution model exists
+        self.assertEqual(
+            self.worker("implementation", [entry("claude-opus"), SOL])["selection"]["expected_model"],
+            "gpt-6.2-sol",
+        )
+        # GPT Astra is eligible for implementation when planning used a different model, and skipped when planning used Astra
+        self.assertEqual(
+            self.worker("implementation", [ASTRA, SOL], planning_model="claude-opus")["selection"]["expected_model"],
+            "gpt-6.2-astra",
+        )
+        self.assertEqual(
+            self.worker("implementation", [ASTRA, SOL], planning_model="gpt-6.2-astra")["selection"]["expected_model"],
+            "gpt-6.2-sol",
+        )
         lower = entry("gpt-6.2-astra", "relay", "trusted-relay", efforts=["high"])
         self.assertEqual(self.worker(entries=[lower, ASTRA])["selection"]["connection"], "native")
 

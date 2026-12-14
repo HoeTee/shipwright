@@ -291,10 +291,10 @@ class HostHealthTest(unittest.TestCase):
         reconcile = self.worker(entries=[RELAY], attempts=[receipt(RELAY, "timeout", side_effects="present")], host_health=health)
         self.assertEqual(reconcile["status"], "reconcile")
         self.assertEqual(codes(reconcile), ["codex_home_mismatch"])
-        unavailable = self.worker(entries=[entry("foo")], host_health={"codex_home_matches_host": False})
+        unavailable = self.worker(entries=[entry("foo", independent=False)], host_health={"codex_home_matches_host": False})
         self.assertEqual((unavailable["status"], unavailable["reason"]), ("unavailable", "no-eligible-model"))
         self.assertEqual(unavailable["host_health"]["status"], "warning")
-        strict = self.worker(entries=[entry("foo")], host_health=health)
+        strict = self.worker(entries=[entry("foo", independent=False)], host_health=health)
         self.assertEqual((strict["status"], strict["reason"]), ("setup-required", "host-health-failed"))
         no_tool = self.worker(worker_tool=False, host_health=health)
         self.assertEqual((no_tool["status"], no_tool["reason"]), ("setup-required", "host-health-failed"))
@@ -703,6 +703,179 @@ class HostHealthTest(unittest.TestCase):
         }, self.path)
         self.assertEqual(codex_plan["status"], "selected")
         self.assertEqual(codex_plan["selection"]["catalog_id"], "gpt-6.3-astra")
+
+    def test_q1_model_capability_priority_and_opencode_tie_breaker(self):
+        # Model capability beats agent preference: codex offering gpt-6.2-astra beats opencode offering glm-5.4 for planning
+        opencode_glm = entry("glm-5.4", "custom", agent="opencode")
+        codex_astra = entry("gpt-6.2-astra", "native", agent="codex")
+        res = self.worker("codex", "planning", [opencode_glm, codex_astra])
+        self.assertEqual(res["status"], "selected")
+        self.assertEqual((res["selection"]["expected_model"], res["selection"]["agent"]), ("gpt-6.2-astra", "codex"))
+
+        # Tie on winning model/tier: opencode wins over codex
+        opencode_sol = entry("gpt-6.2-sol", "relay", agent="opencode")
+        codex_sol = entry("gpt-6.2-sol", "native", agent="codex")
+        tie = self.worker("codex", "implementation", [codex_sol, opencode_sol], planning_model="gpt-6.2-astra")
+        self.assertEqual(tie["status"], "selected")
+        self.assertEqual((tie["selection"]["expected_model"], tie["selection"]["agent"]), ("gpt-6.2-sol", "opencode"))
+
+        # When opencode is absent, falls back cleanly to another available coding agent
+        fallback = self.worker("antigravity", "implementation", [codex_sol], planning_model="gemini-3-neon")
+        self.assertEqual((fallback["selection"]["expected_model"], fallback["selection"]["agent"]), ("gpt-6.2-sol", "codex"))
+
+    def test_q2_q3_role_ranking_and_planning_not_equal_implementation(self):
+        opus = entry("claude-opus-4.6", "anthropic")
+        neon = entry("gemini-3-neon", "google")
+        gpro = entry("gemini-2.5-pro", "google")
+        astra = entry("gpt-6.3-astra", "openai")
+        sol = entry("gpt-6.3-sol", "openai")
+        glm = entry("glm-5.4", "glm")
+        ds = entry("deepseek-flash", "ds")
+        other = entry("qwen-3-coder", "other")
+
+        # Planning priority: claude opus > gemini neon > gemini pro > gpt astra > glm > deepseek-flash > other
+        self.assertEqual(self.worker("codex", "planning", [other, ds, glm, astra, gpro, neon, opus])["selection"]["expected_model"], "claude-opus-4.6")
+        self.assertEqual(self.worker("codex", "planning", [other, ds, glm, astra, gpro, neon])["selection"]["expected_model"], "gemini-3-neon")
+        self.assertEqual(self.worker("codex", "planning", [other, ds, glm, astra, gpro])["selection"]["expected_model"], "gemini-2.5-pro")
+        self.assertEqual(self.worker("codex", "planning", [other, ds, glm, astra])["selection"]["expected_model"], "gpt-6.3-astra")
+        self.assertEqual(self.worker("codex", "planning", [other, ds, glm])["selection"]["expected_model"], "glm-5.4")
+        self.assertEqual(self.worker("codex", "planning", [other, ds])["selection"]["expected_model"], "deepseek-flash")
+        self.assertEqual(self.worker("codex", "planning", [other])["selection"]["expected_model"], "qwen-3-coder")
+
+        # Implementation: gpt astra is selected when planning used Claude/Gemini (never picks claude/gemini)
+        impl_with_opus = self.worker("codex", "implementation", [opus, neon, astra, sol, glm])
+        self.assertEqual(impl_with_opus["selection"]["expected_model"], "gpt-6.3-astra")
+        self.assertNotIn("gaps", impl_with_opus)
+
+        # Implementation with explicit planning_model=gemini-3-neon also selects gpt astra
+        impl_neon_plan = self.worker("antigravity", "implementation", [astra, sol, glm], planning_model="gemini-3-neon")
+        self.assertEqual(impl_neon_plan["selection"]["expected_model"], "gpt-6.3-astra")
+
+        # Implementation skips gpt astra and steps down to gpt sol when planning used gpt astra
+        impl_astra_plan = self.worker("codex", "implementation", [astra, sol, glm], planning_model="gpt-6.3-astra")
+        self.assertEqual(impl_astra_plan["selection"]["expected_model"], "gpt-6.3-sol")
+
+        # Even without explicit planning_model, if catalog has only [astra, sol, glm], planning=astra so impl=sol
+        impl_inferred = self.worker("codex", "implementation", [astra, sol, glm])
+        self.assertEqual(impl_inferred["selection"]["expected_model"], "gpt-6.3-sol")
+
+        # Without gpt, normal implementation falls through glm -> deepseek-flash -> other (never claude/gemini)
+        self.assertEqual(self.worker("codex", "implementation", [opus, neon, ds, glm])["selection"]["expected_model"], "glm-5.4")
+        self.assertEqual(self.worker("codex", "implementation", [opus, neon, other, ds])["selection"]["expected_model"], "deepseek-flash")
+        self.assertEqual(self.worker("codex", "implementation", [opus, neon, other])["selection"]["expected_model"], "qwen-3-coder")
+
+    def test_q4_single_brand_two_tier_and_single_model_environment(self):
+        # Claude-only environment: planning=opus, implementation=sonnet (fallback haiku)
+        opus = entry("claude-opus-4.6")
+        sonnet = entry("claude-sonnet-4.6")
+        haiku = entry("claude-haiku-4.5")
+        claude_impl = self.worker("claude", "implementation", [opus, sonnet, haiku])
+        self.assertEqual(claude_impl["selection"]["expected_model"], "claude-sonnet-4.6")
+        self.assertNotIn("gaps", claude_impl)
+        claude_haiku = self.worker("claude", "implementation", [opus, haiku])
+        self.assertEqual(claude_haiku["selection"]["expected_model"], "claude-haiku-4.5")
+
+        # Gemini-only environment: planning=neon, implementation=flash (fallback flash-lite)
+        neon = entry("gemini-3-neon")
+        gflash = entry("gemini-3-flash")
+        glite = entry("gemini-2.5-flash-lite")
+        self.assertEqual(self.worker("antigravity", "implementation", [neon, gflash, glite])["selection"]["expected_model"], "gemini-3-flash")
+        self.assertEqual(self.worker("antigravity", "implementation", [neon, glite])["selection"]["expected_model"], "gemini-2.5-flash-lite")
+
+        # GLM-only environment: planning=glm-5.4 -> impl prefers glm-5.4-flash over glm-5.3
+        glm54 = entry("glm-5.4")
+        glm54f = entry("glm-5.4-flash")
+        glm53 = entry("glm-5.3")
+        self.assertEqual(
+            self.worker("opencode", "implementation", [glm54, glm54f], planning_model="glm-5.4")["selection"]["expected_model"],
+            "glm-5.4-flash",
+        )
+        self.assertEqual(
+            self.worker("opencode", "implementation", [glm54, glm53], planning_model="glm-5.4")["selection"]["expected_model"],
+            "glm-5.3",
+        )
+
+        # Literally only 1 feasible model in the entire environment -> reuse without deadlock + single-model-environment gap
+        sole = self.worker("claude", "implementation", [opus])
+        self.assertEqual(sole["status"], "selected")
+        self.assertEqual(sole["selection"]["expected_model"], "claude-opus-4.6")
+        self.assertEqual(sole["gaps"], ["single-model-environment"])
+
+        sole_astra = self.worker("codex", "implementation", [ASTRA], planning_model="gpt-6.2-astra")
+        self.assertEqual(sole_astra["status"], "selected")
+        self.assertEqual(sole_astra["selection"]["expected_model"], "gpt-6.2-astra")
+        self.assertEqual(sole_astra["gaps"], ["single-model-environment"])
+
+    def test_q5_dynamic_model_aware_effort_mapping(self):
+        astra_5tier = entry("gpt-6.3-astra", efforts=["low", "medium", "high", "xhigh", "persistent"])
+        sol_4tier = entry("gpt-6.3-sol", efforts=["low", "medium", "high", "xhigh"])
+        glm_3tier = entry("glm-5.4", efforts=["low", "medium", "high"])
+        no_effort = entry("deepseek-flash", efforts=[])
+        one_effort = entry("glm-5.3", efforts=["high"])
+
+        # No session_effort: planning takes highest, implementation takes second-highest
+        self.assertEqual(self.worker("codex", "planning", [astra_5tier])["selection"]["effort"], "persistent")
+        self.assertEqual(
+            self.worker("codex", "implementation", [astra_5tier], planning_model="claude-opus-4.6")["selection"]["effort"],
+            "xhigh",
+        )
+        self.assertEqual(
+            self.worker("codex", "implementation", [astra_5tier, sol_4tier])["selection"]["effort"],
+            "high",
+        )
+        self.assertEqual(
+            self.worker("opencode", "implementation", [glm_3tier], planning_model="gemini-3-neon")["selection"]["effort"],
+            "medium",
+        )
+        self.assertEqual(
+            self.worker("opencode", "implementation", [one_effort], planning_model="gemini-3-neon")["selection"]["effort"],
+            "high",
+        )
+        self.assertIsNone(
+            self.worker("opencode", "implementation", [no_effort], planning_model="gemini-3-neon")["selection"]["effort"],
+        )
+
+        # User specified session_effort: both planning and implementation honor it mapped onto target model's ladder
+        self.assertEqual(
+            self.worker("codex", "planning", [astra_5tier], session_effort="xhigh")["selection"]["effort"],
+            "xhigh",
+        )
+        self.assertEqual(
+            self.worker("codex", "implementation", [astra_5tier, sol_4tier], session_effort="xhigh")["selection"]["effort"],
+            "xhigh",
+        )
+        # Cross-model mapping: session_effort="xhigh" on a model supporting only [low, medium, high] maps down to "high"
+        self.assertEqual(
+            self.worker("opencode", "implementation", [glm_3tier], planning_model="gemini-3-neon",
+                        session_effort="xhigh")["selection"]["effort"],
+            "high",
+        )
+        # Never emits unsupported effort when session_effort is lower than min supported
+        high_only = entry("glm-5.4", efforts=["high", "xhigh"])
+        self.assertEqual(
+            self.worker("opencode", "implementation", [high_only], planning_model="gemini-3-neon",
+                        session_effort="low")["selection"]["effort"],
+            "high",
+        )
+
+    def test_q6_no_hardcoded_vendor_exclusions_and_declarative_exclude_models(self):
+        grok = entry("grok-4")
+        # Without exclude-models, Grok and Claude are no longer hardcoded-excluded
+        self.assertEqual(self.worker("codex", "planning", [grok])["selection"]["expected_model"], "grok-4")
+        self.assertEqual(self.worker("codex", "implementation", [grok], planning_model="gemini-3-neon")["selection"]["expected_model"], "grok-4")
+
+        # User can declaratively exclude models via shipwright-models.md
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text("exclude-models: grok, claude-opus\n", encoding="utf-8")
+        opus = entry("claude-opus-4.6")
+        res = self.worker("codex", "planning", [opus, grok, GLM])
+        self.assertEqual(res["selection"]["expected_model"], "glm-5.4")
+        self.assertEqual(res["dispatch_policy"]["exclude_models"], ["grok", "claude-opus"])
+
+        # Reject URLs/secrets in exclude-models
+        self.path.write_text(f"exclude-models: {PRIVATE}\n", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.worker("codex", "planning", [GLM])
 
 
 if __name__ == "__main__":
