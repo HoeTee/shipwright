@@ -33,6 +33,8 @@ POLICY_FIELDS = {
     "worker-agent": "worker_agent",
     "fallback-policy": "fallback_policy",
     "exclude-models": "exclude_models",
+    "orca-seats": "orca_seats",
+    "orca seats": "orca_seats",
 }
 
 
@@ -807,6 +809,19 @@ def parse_policy_value(field, raw_value):
         if not items:
             raise ValueError("expected at least one excluded model identifier")
         return items
+    if field == "orca_seats":
+        seats = []
+        for raw_seat in raw_value.split(","):
+            seat = raw_seat.strip()
+            if not seat:
+                continue
+            words = seat.split()
+            if not 1 <= len(words) <= 3 or any(word.startswith("-") for word in words):
+                raise ValueError("expected 1 to 3 non-flag tokens per orca seat")
+            seats.append(" ".join(identifier(word) for word in words))
+        if not seats:
+            raise ValueError("expected at least one orca seat")
+        return seats
     parsed = identifier(raw_value.strip())
     if field == "fallback_policy" and parsed not in FALLBACK_POLICIES:
         raise ValueError("unknown fallback policy")

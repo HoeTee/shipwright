@@ -877,6 +877,30 @@ class HostHealthTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.worker("codex", "planning", [GLM])
 
+    def test_orca_seats_declarative_policy_parsing_and_validation(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(
+            "fallback-policy: ask-human\n"
+            "orca-seats: codex gpt-6.3-astra xhigh, antigravity, opencode\n",
+            encoding="utf-8",
+        )
+        res = self.worker("claude", "planning", [ASTRA])
+        self.assertEqual(res["dispatch_policy"], {
+            "fallback_policy": "ask-human",
+            "orca_seats": ["codex gpt-6.3-astra xhigh", "antigravity", "opencode"],
+        })
+
+        # Space-separated alias also works, and invalid/flag/URL seats fail closed
+        self.path.write_text("orca seats: codex, antigravity\n", encoding="utf-8")
+        self.assertEqual(
+            self.worker("claude", "planning", [ASTRA])["dispatch_policy"]["orca_seats"],
+            ["codex", "antigravity"],
+        )
+        for bad in ("orca-seats: --bad-flag\n", "orca-seats: a b c d\n", f"orca-seats: {PRIVATE}\n"):
+            self.path.write_text(bad, encoding="utf-8")
+            with self.assertRaises(ValueError, msg=bad):
+                self.worker("claude", "planning", [ASTRA])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
