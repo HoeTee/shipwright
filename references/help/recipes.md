@@ -11,6 +11,7 @@ Swap in the real paths, skills, and done checks. Informal wording works. Every p
 - `Use shipwright-teach. Explain why you implemented it this way and not <other way>. What did you trade off?`
 - `Use shipwright-flow. Take over this branch. Read the decision log, find what is done, and continue. Do not redo finished work.`
 - `Use shipwright-help. Make this prompt deeper, not bigger: <the prompt you are about to send>`
+- `Use shipwright-reframe on <what you are building, in your own words>.`
 
 ## Build
 
@@ -24,6 +25,7 @@ Swap in the real paths, skills, and done checks. Informal wording works. Every p
 ## Design and plan
 
 - `Use shipwright-prototype. Try a few options for <feature>. Take screenshots for me to compare.`
+- `Use shipwright-flow (ui-design playbook). Redesign or polish <page or component> with impeccable if installed, verify rendered screenshots across viewports, and keep existing behavior intact.`
 - `Use shipwright-flow. We need <feature>. Design it with shipwright-architect first, and answer open questions with prototypes. Let me review before you build.`
 - `Use shipwright-arena for a second opinion on this thread and our approach.`
 - `Use shipwright-plan. Turn this design into a plan: small verifiable PRs, each with its own verification steps. Plan mode only.`
@@ -33,6 +35,7 @@ Swap in the real paths, skills, and done checks. Informal wording works. Every p
 ## Review and ship
 
 - `Use shipwright-interrogate on the whole branch, skeptically. Do not change anything yet. No nitpicks unless it is a real bug or regression.` Read the dropped list too.
+- `Use shipwright-no-prose on <dir or repo>` to audit agent-facing markdown, replace enforceable rules with code and lints, and prune the rest by blinded ablation.
 - `Use shipwright-review on the current change. Report only.`
 - `Use shipwright-prove-create to prove <property> holds in <module>, even when <steps> interleave or retry.` After merges or refactors in that code: `Use shipwright-prove-maintain.`
 - `Use shipwright-swarm. Check every package under <dir> against its check script. One worker per package. One report.`

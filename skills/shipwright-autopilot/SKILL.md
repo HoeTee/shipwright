@@ -19,7 +19,11 @@ When not to use: a change that can be done in one go uses shipwright-build. This
 
 ## Platforms
 
-Codex, Claude Code, and OpenCode use the same procedure. If subagents are available, dispatch independent workers; if not, do it yourself and say so. Models are the role models recorded by shipwright-setup.
+Codex, Claude Code, Antigravity, and OpenCode use the same procedure. If subagents are available, dispatch independent workers; if not, do it yourself and say so. Models are the role models recorded by shipwright-setup.
+
+Wake-up capability for unattended runs depends on the active runtime:
+- **Interactive Codex CLI with an active `create_goal`**: can self-advance to the next turn immediately once a turn ends (continuing via the background app server unless started with `--no-daemon`; `Esc` pauses it) **only** when every step command runs without waiting for an approval. Under the default `workspace-write` sandbox, `.git` is read-only and network commands (`gh`, `git fetch`, `git push`) require approval unless explicitly enabled, so verify sandbox permissions first. A goal schedules no wall-clock timer, so wait for CI/review inside a turn and mark the goal `complete` via `update_goal` once the exit condition holds.
+- **`codex exec` and IDE extensions without scheduled wake-ups**: count as unable to wake themselves after a turn ends; complete what fits in the active turn and hand back a clean checkpoint.
 
 ## Disabled
 
