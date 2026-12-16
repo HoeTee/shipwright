@@ -112,7 +112,7 @@
     },
     {
       "name": "shipwright-deploy",
-      "version": "aacfd27e6e44",
+      "version": "ee7cbb78a151",
       "files": [
         "SKILL.md",
         "references/delivery.md",
