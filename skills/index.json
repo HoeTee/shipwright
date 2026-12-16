@@ -13,7 +13,7 @@
     },
     {
       "name": "shipwright-arena",
-      "version": "07d9485ffa0e",
+      "version": "b02c01b0134c",
       "files": [
         "SKILL.md"
       ]
@@ -36,7 +36,7 @@
     },
     {
       "name": "shipwright-autopilot",
-      "version": "9cfba255ec6a",
+      "version": "ecfbaabb40a5",
       "files": [
         "SKILL.md",
         "references/autonomous-run.md",
@@ -112,7 +112,7 @@
     },
     {
       "name": "shipwright-deploy",
-      "version": "aacfd27e6e44",
+      "version": "ee7cbb78a151",
       "files": [
         "SKILL.md",
         "references/delivery.md",
@@ -133,7 +133,7 @@
     },
     {
       "name": "shipwright-eval",
-      "version": "a22f7428339f",
+      "version": "62ae335c572e",
       "files": [
         "SKILL.md",
         "references/blinding.md",
@@ -166,7 +166,7 @@
     },
     {
       "name": "shipwright-flow",
-      "version": "dc2dc1242267",
+      "version": "7a46dda8e687",
       "files": [
         "SKILL.md",
         "playbooks/attribution.md",
@@ -190,13 +190,14 @@
         "playbooks/session-pickup.md",
         "playbooks/shipping.md",
         "playbooks/trace-forensics.md",
+        "playbooks/ui-design.md",
         "playbooks/visual-parity.md",
         "playbooks/worktree-cleanup.md"
       ]
     },
     {
       "name": "shipwright-help",
-      "version": "72fb35ae5beb",
+      "version": "711917e276a3",
       "files": [
         "SKILL.md"
       ]
@@ -225,7 +226,7 @@
     },
     {
       "name": "shipwright-interrogate",
-      "version": "0b5493f622d4",
+      "version": "1cb4206f3764",
       "files": [
         "SKILL.md",
         "references/brief.md",
@@ -251,6 +252,13 @@
         "SKILL.md",
         "references/lean-checks.md",
         "references/smallest-change.md"
+      ]
+    },
+    {
+      "name": "shipwright-no-prose",
+      "version": "e94dce29722a",
+      "files": [
+        "SKILL.md"
       ]
     },
     {
@@ -424,6 +432,13 @@
       ]
     },
     {
+      "name": "shipwright-reframe",
+      "version": "e850590d4086",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
       "name": "shipwright-review",
       "version": "0eb7f63fdb9f",
       "files": [
@@ -463,7 +478,7 @@
     },
     {
       "name": "shipwright-setup",
-      "version": "407dc0a72a5c",
+      "version": "f8e08a6824f1",
       "files": [
         "SKILL.md",
         "resolve_models.py",
@@ -472,7 +487,7 @@
     },
     {
       "name": "shipwright-ship",
-      "version": "f2826fae9d09",
+      "version": "1cc41aaa168a",
       "files": [
         "SKILL.md",
         "assets/github-review-threads.graphql",
@@ -581,7 +596,7 @@
     },
     {
       "name": "shipwright-trail",
-      "version": "749ee5297dfc",
+      "version": "011ae42fa04c",
       "files": [
         "SKILL.md"
       ]

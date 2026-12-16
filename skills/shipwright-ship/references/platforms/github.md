@@ -123,6 +123,12 @@ gh pr edit NUMBER --repo R --body-file BODY_FILE
 gh pr comment NUMBER --repo R --body-file REVIEW_FILE
 ```
 
+When `gh pr create` fails with a GraphQL refusal (for example HTTP 403 behind a cloud-session GitHub proxy), push the branch first, write the title and body to UTF-8 files to avoid shell escaping, and open the PR via GitHub's REST endpoint (using `$(cat TITLE_FILE)` so no trailing newline leaks into the title, and naming `HEAD_OWNER:FEATURE_BRANCH` for same-org or fork heads):
+
+```sh
+gh api --hostname HOST "repos/OWNER/REPO/pulls" -f title="$(cat TITLE_FILE)" -f head="HEAD_OWNER:FEATURE_BRANCH" -f base="BASE_BRANCH" -F body=@BODY_FILE
+```
+
 AI comments are posted as clearly labeled technical comments. User acceptance recorded on their behalf states its source and commit, and cannot impersonate a user Approve.
 A truly qualified person completes the approvals the platform requires; existing branch rules must be satisfied.
 Report the reviewed head and merge method. A separate landing grant uses `../../../shipwright-land/SKILL.md` and GitHub's exact-head precondition.
