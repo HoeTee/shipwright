@@ -55,6 +55,13 @@ For a fixed bank whose run scores are all independent conditional on the tasks, 
 
 List tasks where both arms score full marks separately, but retain them in the quality denominator. They do not by themselves prove equal capability or zero uncertainty.
 
+Before trusting a delta, also check four measurement traps:
+
+- **Floor and ceiling by task**: with equal task weights, any task with the same observed pass rate across arms contributes zero to the contrast. Report how many tasks hit the floor or ceiling; only an independently pre-calibrated responsive subset may drive a promotion decision (post-hoc subsets are descriptive).
+- **Submission vs. grading**: report assigned counts and stop reasons per arm (`submit`, turn cap, context cap, error) separately from pass grades. Grade the final workspace when available (`P(pass) = P(submit and pass) + P(no submit and pass)`); report unknown grades separately with sensitivity bounds when missingness could flip the verdict.
+- **Shared baseline leverage**: show contrast weights. In a balanced `2^k` factorial, an all-off underestimate of `d` shifts each marginal main effect by `d / 2^(k-1)` and all-on vs. all-off by `d`. Preplan extra anchor repeats when one noisy cell drives several conclusions, and report sensitivity rather than dropping cells silently.
+- **Replay vs. replication**: identical `(task, arm, seed)` keys test reproducibility only and are not extra independent observations. Verify that the backend honors seeds; use fresh independent runs for replication and held-out tasks for transfer.
+
 `scripts/stats.py` implements this algorithm. `scripts/selftest.py` runs before any run that costs money, to confirm the instrument itself is good.
 
 ## Report

@@ -133,7 +133,7 @@
     },
     {
       "name": "shipwright-eval",
-      "version": "62ae335c572e",
+      "version": "d98bcd0a0ed0",
       "files": [
         "SKILL.md",
         "references/blinding.md",
@@ -166,7 +166,7 @@
     },
     {
       "name": "shipwright-flow",
-      "version": "7a46dda8e687",
+      "version": "59990973836e",
       "files": [
         "SKILL.md",
         "playbooks/attribution.md",
@@ -290,7 +290,7 @@
     },
     {
       "name": "shipwright-prevent",
-      "version": "1973f6748d6d",
+      "version": "4b3f8581fb6c",
       "files": [
         "SKILL.md",
         "references/correct.md",
@@ -308,7 +308,7 @@
     },
     {
       "name": "shipwright-prove-create",
-      "version": "c05f1289e8f2",
+      "version": "b017e9a7fc72",
       "files": [
         "SKILL.md",
         "references/procedure.md",
@@ -359,6 +359,7 @@
         "scripts/statechart/test/pipeline.test.ts",
         "scripts/statechart/test/plain-tlc.test.ts",
         "scripts/statechart/test/render.test.ts",
+        "scripts/statechart/test/spec.test.ts",
         "scripts/statechart/test/tlc-out.test.ts",
         "scripts/statechart/test/tlc.ts",
         "scripts/statechart/tsconfig.json",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { plainText, runtime } from "../backends/plain-text.ts";
-import { readMessages } from "../frontends/messages.ts";
+import { actionOf, readMessages } from "../frontends/messages.ts";
 
 const tool = (code: number, level: number, ...lines: string[]) =>
   [`@!@!@STARTMSG ${code}:${level} @!@!@`, ...lines, `@!@!@ENDMSG ${code} @!@!@`].join("\n");
@@ -60,6 +60,14 @@ test("TLC's -tool output prints as plain TLC prints it", () => {
       "",
     ].join("\n"),
   );
+});
+
+test("actionOf strips parameterized arguments that TLC 1.8.0 adds", () => {
+  const msgs = [...readMessages([
+    tool(2217, 4, "2: <Run(TRUE) line 4, col 16 to line 4, col 30 of module Spec>", "/\\ x = 1", ""),
+    tool(2122, 4, "1: Back to state: <Back(1, <<2>>) line 6, col 9 to line 6, col 23 of module Spec>", ""),
+  ].join("\n"))].filter((p) => typeof p !== "string");
+  assert.deepEqual(msgs.map(actionOf), ["Run", "Back"]);
 });
 
 test("a message that TLC prints inside another prints as plain TLC prints it", () => {
