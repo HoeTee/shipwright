@@ -1,12 +1,12 @@
 <h1 align="center"><img src="https://raw.githubusercontent.com/HoeTee/shipwright/36370a542a0fedc287739e00bf81f3ba7b91d182/docs/media/shipwright-logo.png" width="64" height="64" alt="Shipwright" valign="middle"> Shipwright</h1>
 
 <p align="center">
-  <em>Shipwright 把一项编码任务从第一次查看到人工合并决定。</em>
+  <em>以 pstack 为底座，面向多宿主动态路由、零 Hook 交付与人工合并门禁持续拓展。</em>
 </p>
 
 <p align="center">
   <a href="https://github.com/HoeTee/shipwright/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HoeTee/shipwright/ci.yml?style=flat-square&label=CI" alt="CI"></a>
-  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.11"><img src="https://img.shields.io/badge/pre--release-1.1.2--local.11-111111?style=flat-square" alt="预发行版 1.1.2-local.11"></a>
+  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.20"><img src="https://img.shields.io/badge/pre--release-1.1.2--local.20-111111?style=flat-square" alt="预发行版 1.1.2-local.20"></a>
   <a href="../references/platforms.md"><img src="https://img.shields.io/badge/packages-Codex%20%C2%B7%20Claude%20Code%20%C2%B7%20Cursor%20%C2%B7%20OpenCode-111111?style=flat-square" alt="Codex、Claude Code、Cursor 和 OpenCode 构建包"></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT 许可证"></a>
 </p>
@@ -16,160 +16,207 @@
 </p>
 
 <p align="center">
-  <strong>Shipwright 1.1.2-local.11</strong> · 52 个公开技能 · 22 条工作流<br>
-  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.11">下载 Codex、Claude Code、Cursor 和 OpenCode 安装包</a>
+  <strong>Shipwright 1.1.2-local.20</strong> · 55 个公开技能 · 23 条工作流 · 基于 pstack 演进<br>
+  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.20">下载 Codex、Claude Code、Cursor 和 OpenCode 安装包</a>
 </p>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/HoeTee/shipwright/36370a542a0fedc287739e00bf81f3ba7b91d182/docs/media/shipwright-workflow.gif" alt="任务、计划、构建，然后审查与修复循环到通过，再交付和人工合并。">
 </p>
 
-| 你在做什么 | Skill | 关键原则 |
-| --- | --- | --- |
-| 开始一项任务 | [shipwright-flow](../skills/shipwright-flow/SKILL.md) | 记录阶段，以及你允许的操作。 |
-| 写计划 | [shipwright-plan](../skills/shipwright-plan/SKILL.md) | 写一份新代理可以执行的计划。 |
-| 做改动 | [shipwright-build](../skills/shipwright-build/SKILL.md) | 从真实产品带回证据。 |
-| 检查改动 | [shipwright-review](../skills/shipwright-review/SKILL.md) | 报告发现。不改代码。 |
-| 修复阻断项 | [shipwright-fix](../skills/shipwright-fix/SKILL.md) | 持有 AI 审查上限。 |
-| 打开 pull request | [shipwright-ship](../skills/shipwright-ship/SKILL.md) | 跟进 CI。不合并。 |
-| 准备审查包 | [shipwright-signoff](../skills/shipwright-signoff/SKILL.md) | 由一个人阅读这份包。 |
-| 合并 | [shipwright-land](../skills/shipwright-land/SKILL.md) | 非作者验证并且你允许之后才合并。 |
+## 核心技能
 
-[技能目录](../skills/)含 52 个公开技能。Flow 可选择 22 条主流程。
+Shipwright 以 `pstack` 的工程方法论与 Playbook 体系为基础，在此之上持续扩展多宿主适配、动态模型路由、并行工作树编排以及显式交付门禁。
+
+| 你在做什么 | 技能 | 核心原则 |
+| --- | --- | --- |
+| 启动任务 | [shipwright-flow](../skills/shipwright-flow/SKILL.md) | 从 23 条 Playbook 中择一路由，记录交付范围与停止边界。 |
+| 配置宿主与动态路由 | [shipwright-setup](../skills/shipwright-setup/SKILL.md) | 按宿主可用模型动态分配规划/执行/评审席位与思考预算，无可用模型时触发人工确认门禁。 |
+| 探测宿主漂移 | [shipwright-sync-hosts](../skills/shipwright-sync-hosts/SKILL.md) | 探测本机 OpenCode、Codex、Claude Code 的 CLI 与模型目录变化，仅修补受影响文件。 |
+| 重述模糊需求 | [shipwright-reframe](../skills/shipwright-reframe/SKILL.md) | 在写计划和改代码前，先把口语化想法翻译成准确领域术语。 |
+| 编写计划 | [shipwright-plan](../skills/shipwright-plan/SKILL.md) | 写一份新代理不看上下文也能执行的计划。 |
+| 实现改动 | [shipwright-build](../skills/shipwright-build/SKILL.md) | 从真实运行面带回验证证据，不只靠口头结论。 |
+| 审查与修复 | [shipwright-review](../skills/shipwright-review/SKILL.md) / [shipwright-fix](../skills/shipwright-fix/SKILL.md) | Review 只读找问题；Fix 严格执行 AI 审查 3 轮上限。 |
+| 形式化验证与盲测评测 | [shipwright-statechart](../skills/shipwright-statechart/SKILL.md) / [shipwright-eval](../skills/shipwright-eval/SKILL.md) | 用 TLC/Mermaid 验证状态转移，用盲测与消融实验评估技能收益。 |
+| 根治复发与提示词瘦身 | [shipwright-prevent](../skills/shipwright-prevent/SKILL.md) / [shipwright-no-prose](../skills/shipwright-no-prose/SKILL.md) | 把规则下沉到类型/lint/测试并证明默认生效，通过消融删去冗余文本。 |
+| 交付、签收与落地 | [shipwright-ship](../skills/shipwright-ship/SKILL.md) / [shipwright-signoff](../skills/shipwright-signoff/SKILL.md) / [shipwright-land](../skills/shipwright-land/SKILL.md) | 跟进 CI、输出人读签收包，未经明确授权绝不自动合并。 |
+
+[技能目录](../skills/)包含 55 个公开技能；Flow 支持 23 条 Playbook（22 条改编自 `pstack` 0.15.51，另新增 [ui-design](../skills/shipwright-flow/playbooks/ui-design.md)）。
 
 ## 结构
 
+每个技能使用统一的两个 front matter 字段，正文只保留必要章节。
+
+```
+┌────────────────────────────────────────────────────────────────────┐
+│ skills/shipwright-*/SKILL.md                                       │
+│                                                                    │
+│ ┌─ frontmatter ──────────────────────────────────────────────────┐ │
+│ │ name: shipwright-<skill>                                       │ │
+│ │ description: when to use it, and when not                      │ │
+│ └────────────────────────────────────────────────────────────────┘ │
+│ # title                                                            │
+│ When to use       -> 触发条件与排除边界                            │
+│ Steps / Procedure -> 执行步骤与验证门禁                            │
+│ Handoff           -> 下一阶段技能                                  │
+│ Stop              -> 明确不做的事                                  │
+│                                                                    │
+│ references/*.md   -> 领域规则与模板                                │
+│ scripts/          -> 校验脚本、模型解析与执行器                    │
+└────────────────────────────────────────────────────────────────────┘
+```
+
+插件源码目录结构：
+
 ```
 shipwright/
-  skills/                 52 个公开技能和 OpenCode 目录索引
-  references/             任务、验证和交付流程
-  adapters/               宿主派工和 Orca 适配
-  scripts/                验证和报告工具
-  packaging/build.py      从固定 Git 提交构建四套包
+  skills/                 55 个公开技能、23 条 Flow Playbook 与 OpenCode 索引
+  references/             任务、模型路由、漂移核对与交付规范
+  adapters/               宿主派工与 Orca 2x2 分屏适配
+  scripts/                验证、本地落地检查、worktree 清理与 HTML 渲染工具
+  packaging/build.py      从固定 Git 提交构建四端零 Hook 安装包
 ```
 
 ## 快速开始
 
-从 [v1.1.2-local.11 Release](https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.11) 下载并解压对应的 ZIP。把整个包保存在固定目录，技能会读取包里的共享文件。下载后可核对 [SHA-256 校验和](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/SHA256SUMS.txt) 和 [构建记录](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/release.json)。
+最快方式：从 [v1.1.2-local.20 Release](https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.20) 下载对应宿主的 ZIP 并解压到固定目录（保持整个目录完整以便读取共享文件）。可对照 [SHA-256 校验和](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/SHA256SUMS.txt) 与 [构建清单](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/release.json) 验真。
 
-| 宿主 | 加载方式 | 任务入口 |
-| --- | --- | --- |
-| [Codex](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/shipwright-1.1.2-local.11-codex.zip) | 用 `codex plugin marketplace add "<Codex 包目录>"` 注册本地市场，再执行 `codex plugin add shipwright@shipwright-local`。已有同名市场时，将登记路径指向新版包。 | 在新会话用 `$shipwright:shipwright-flow` |
-| [Claude Code](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/shipwright-1.1.2-local.11-claude-code.zip) | 用 `claude --plugin-dir "<Claude Code 包目录>"` 为本次会话加载插件。需持久安装时，用 `claude plugin marketplace add "<Claude Code 包目录>"` 注册本地市场，再执行 `claude plugin install shipwright@shipwright-local`。 | `/shipwright:shipwright-flow` |
-| [Cursor](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/shipwright-1.1.2-local.11-cursor.zip) | 将 Cursor 包复制到 `~/.cursor/plugins/local/shipwright`，Windows 对应 `%USERPROFILE%\.cursor\plugins\local\shipwright`。重新加载后打开 **Customize → Plugins** 查看。账户策略须允许本地导入。 | 请 Agent 使用 `shipwright-flow` |
-| [OpenCode](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/shipwright-1.1.2-local.11-opencode.zip) | 将包内 `skills/` 的绝对路径加到配置的 `skills` 数组。执行 `opencode debug skill` 检查发现结果。 | 请 Agent 使用 `shipwright-flow` |
+### Codex
 
-示例请求：“用 Shipwright Flow 复现订单导出错误，在本地修复，并通过浏览器验证 CSV。报告本地结果后停止。”
+1. 下载并解压 [shipwright-1.1.2-local.20-codex.zip](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/shipwright-1.1.2-local.20-codex.zip)。
+2. 注册本地市场并安装插件：
+   ```powershell
+   codex plugin marketplace add "<Codex 包目录>"
+   codex plugin add shipwright@shipwright-local
+   ```
+   若已存在 `shipwright-local`，将登记路径更新到新版包目录。
+3. 开启新会话后输入 `$shipwright:shipwright-flow`。
+
+### Claude Code
+
+1. 下载并解压 [shipwright-1.1.2-local.20-claude-code.zip](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/shipwright-1.1.2-local.20-claude-code.zip)。
+2. 单次会话试用：`claude --plugin-dir "<Claude Code 包目录>"`。
+3. 持久化安装：
+   ```bash
+   claude plugin marketplace add "<Claude Code 包目录>"
+   claude plugin install shipwright@shipwright-local
+   ```
+4. 使用 `/shipwright:shipwright-flow` 启动任务。
+
+### Cursor
+
+1. 下载并解压 [shipwright-1.1.2-local.20-cursor.zip](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/shipwright-1.1.2-local.20-cursor.zip)。
+2. 复制到 `~/.cursor/plugins/local/shipwright`（Windows 对应 `%USERPROFILE%\.cursor\plugins\local\shipwright`）。
+3. 重载 Cursor，在 **Customize → Plugins** 确认加载后即可调用 `shipwright-flow`（需账号或组织策略允许本地导入）。
+
+### OpenCode
+
+1. 下载并解压 [shipwright-1.1.2-local.20-opencode.zip](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/shipwright-1.1.2-local.20-opencode.zip)。
+2. 将解压后的 `skills/` 绝对路径（Windows JSON 中使用正斜杠 `/`）加入 OpenCode 配置的 `skills` 数组。
+3. 运行 `opencode debug skill` 确认发现结果，随后直接让 Agent 调用 `shipwright-flow`。
 
 ### 从源码构建
 
-使用 Python 3.11 或更新版本和 Git。生成 HTML 报告需要 Node.js 20 或更新版本。
+需要 Python 3.11+ 与 Git；HTML 报告及 statechart 单测需要 Node.js 20+。
 
 ```powershell
 python -B packaging/build.py --commit (git rev-parse HEAD) --output ./shipwright-packages
 ```
 
-在 Bash 中用 `$(git rev-parse HEAD)` 传入提交。输出目录须为新目录。
+在 Bash 中使用 `$(git rev-parse HEAD)` 并指定新的输出目录。安装完成后可运行 `shipwright-setup` 配置各宿主的动态模型路由（见[模型路由说明](../references/setup/models.md)）。
 
 ## 实测证据
 
-### 此版本
+### 当前版本（`1.1.2-local.20`）
 
-`1.1.2-local.11` 新增了[本地落地检查](../references/local-landing.md)，核对目标检出目录、落地文件，以及每个交付提交是否都在目标历史中。交付用例覆盖遗漏并行提交、落地文件过期和合入完整结果三种情况。
+GitHub CI 在 Node.js 20 与 Node.js 24 下自动构建并校验四端零 Hook 发行包（Codex、Claude Code、Cursor、OpenCode），核验 55 个公开技能、OpenCode 目录索引以及零遗留 hooks。
 
-GitHub CI 构建并核验 Codex、Claude Code、Cursor 和 OpenCode 的发行包。Release 中的 [构建记录](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.11/release.json) 列出源码提交和各包的哈希。
+`1.1.2-local.12` 至 `1.1.2-local.20` 新增并由仓库测试套件覆盖的核心能力：
+
+- **动态模型路由与宿主健康检查**：[resolve_models.py](../skills/shipwright-setup/resolve_models.py) 实现规划/执行/评审解耦、跨宿主 reasoning effort 映射、声明式 `orca-seats:` 席位（[orca-seats.md](../references/arena/orca-seats.md)）及无可用模型时的 ask-human 兜底门禁（[test_resolve_models.py](../skills/shipwright-setup/test_resolve_models.py) 与 [test_resolver.py](../tests/setup-models/test_resolver.py) 共 33 项测试通过）。
+- **宿主漂移探测与 Orca 编排**：[probe_hosts.py](../skills/shipwright-sync-hosts/scripts/probe_hosts.py) 探测 OpenCode/Codex/Claude Code CLI 漂移；[split_panes.py](../adapters/orca/split_panes.py) 将 Orca worker 标签限制为 2×2 编号分屏；[check_local_landing.py](../scripts/check_local_landing.py) 与 [cleanup_merged_worktrees.py](../scripts/cleanup_merged_worktrees.py) 加固提交级本地落地校验与 Windows/WSL worktree 清理。
+- **Statechart、评测与交付加固**：[spec.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/spec.ts)、[dot.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/dot.ts) 与 [messages.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/messages.ts) 修复 SANY XML CDATA 注释解析并兼容 TLC 1.8.0 带参数动作名（`spec.test.ts`、`messages.test.ts`、`pipeline.test.ts` 19/19 通过）；[shipwright-deploy](../skills/shipwright-deploy/SKILL.md) 要求打包前检查旧版本号复用；[shipwright-prevent](../skills/shipwright-prevent/SKILL.md) 要求 opt-in 检查提供默认激活证明；[eval.md](../skills/shipwright-flow/playbooks/eval.md) 与 [numbers.md](../skills/shipwright-eval/references/numbers.md) 补齐盲测、阴性对照、消融及 4 类统计陷阱。
 
 ### 早期宿主验收
 
-此前 `1.1.2-local.9` 的宿主验收使用了提交 `9a25ddba642c01d6544dfbd6463cbc6eb0ab6298`。Windows Codex CLI、桌面后端和 VS Code 后端均发现了 52 个技能和 0 个 Shipwright hooks，并完成同一项只读订单排查。Claude Code 在隔离配置中完成安装和技能发现。Cursor 完成包文件与清单检查，隔离桌面启动到登录界面。OpenCode 用隔离测试的二进制完成技能发现。
+此前 `1.1.2-local.9`（提交 `9a25ddba642c01d6544dfbd6463cbc6eb0ab6298`）在 Windows Codex（CLI、桌面端、VS Code）、Claude Code、Cursor 和 OpenCode 完成了隔离安装、技能发现与零 Hook 验收。
 
 ### 历史 Click 对照评测
 
-旧版 Shipwright 和无技能的同一 Agent 各在 16 个 Click 缺陷上运行两次。
+旧版 Shipwright 与无技能的同一 Agent 各在 16 个 Click 真实缺陷上运行两次。
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/HoeTee/shipwright/36370a542a0fedc287739e00bf81f3ba7b91d182/docs/media/shipwright-evidence.png" width="880" alt="无 skill 基线的份额。Python 行数：无 skill 为 100%，有 skill 为 56.6%，少 43.4%。95% 区间是少 27.0% 到 57.4%。">
 </p>
 
-按报告的汇总口径，技能组改动的非测试 Python 行数少 43.4%。两组隐藏测试均通过 30/32 次。95% 区间是少 27.0% 到 57.4%。
+按报告汇总口径，技能组改动的非测试 Python 行数少 43.4%（95% 区间：少 27.0% 到 57.4%），两组隐藏测试均通过 30/32 次。
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/HoeTee/shipwright/36370a542a0fedc287739e00bf81f3ba7b91d182/docs/media/shipwright-evidence-count.png" width="880" alt="16 题里有 14 题的 Python 行数更少。通过率相同。">
 </p>
 
-16 题里有 14 题更少。通过率相同。
+16 题里有 14 题代码更少，通过率相同。
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/HoeTee/shipwright/36370a542a0fedc287739e00bf81f3ba7b91d182/docs/media/shipwright-evidence-tests.png" width="880" alt="diff 改到测试行的运行。无 skill 是 32 次里的 27 次，即 84%。有 skill 是 32 次里的 32 次，即 100%。">
 </p>
 
-diff 改到测试行：有 skill 是 32 次里的 32 次，无 skill 是 32 次里的 27 次。
+diff 改到测试行：有 skill 为 32/32，无 skill 为 27/32。
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/HoeTee/shipwright/36370a542a0fedc287739e00bf81f3ba7b91d182/docs/media/shipwright-evidence-q03.png" width="880" alt="一次 sentinel 运行。Python 行数不含测试：无 skill 17，Shipwright 4。两边都改了 src/click/_utils.py 和 sentinel 测试。两边都通过。记录里没有 diff。">
 </p>
 
-一次 sentinel 运行：有 skill 是 4 行 Python，无 skill 是 17 行。两边都通过。这是一个例子。
-
-方法和限制见[报告](https://github.com/HoeTee/shipwright/blob/36370a542a0fedc287739e00bf81f3ba7b91d182/eval/results/2026-11-round2/report.md)。
+单题示例（sentinel 运行）：有 skill 改动 4 行 Python，无 skill 为 17 行，双方均通过。方法与局限见[报告](https://github.com/HoeTee/shipwright/blob/36370a542a0fedc287739e00bf81f3ba7b91d182/eval/results/2026-11-round2/report.md)。
 
 ## 常见问题
 
-- **怎么检查解压包？** 在插件根目录运行 `python scripts/check_distribution.py --root .`。Codex 的插件根目录位于市场包的 `plugins/` 下。
-- **旧 hooks 怎么处理？** 新版通过显式流程执行交付检查。旧 Codex 配置可以运行 `python scripts/migrate_codex_hooks.py PATH_TO_CONFIG` 预览待清理条目。获得升级授权后，保留备份，停掉宿主，再用 `--apply` 应用。
-- **会话中断后怎么恢复？** Flow 会验证任务简报并回到首个未完成步骤。见[验证与恢复流程](../references/verification-lifecycle.md)。
-- **可以自动合并吗？** 合并需要授权，并要求当前候选提交有独立验收记录。见[交付流程](../references/delivery.md)。
+- **Shipwright 和 pstack 是什么关系？** Shipwright 以 `pstack`（0.15.51 及持续跟进的上游修复）为工程工作流底座，并在此之上扩展四端零 Hook 打包（Codex、Claude Code、Cursor、OpenCode）、动态模型与思考预算路由、宿主漂移探测、Orca 2×2 并行工作树以及显式合并/发布门禁。
+- **多宿主下怎么配置模型路由？** 运行 `shipwright-setup`。它会探测宿主可用模型、为规划/执行/评审角色分配模型与 effort；若无合规模型则触发人工确认，不会静默降级。
+- **怎么验包或检查宿主 CLI 漂移？** 在解压后的插件根目录（Codex 位于 `plugins/` 下）运行 `python scripts/check_distribution.py --root .`。宿主 CLI 升级后运行 `shipwright-sync-hosts` 探测标志与模型目录漂移。
+- **旧版 hooks 怎么处理？** 当前版本零 Hook。旧版 Codex 配置可用 `python scripts/migrate_codex_hooks.py PATH_TO_CONFIG` 预览待清理项，留好备份并停掉宿主后再用 `--apply` 迁移。
+- **会自动合并 PR 吗？** 不会。远端合并与发布都需要明确的人工确认，并提供当前候选提交的独立验收证据（见[交付流程](../references/delivery.md)）。
 
 ## 理念
 
-**先写计划，再砍**
+**站在成熟的工程底座上，继续往外长**
 
-动代码之前，先把计划写下来。
-下一个人不看这段聊天，也得能照着干。
-然后只改把这件事做完所必需的那一点。
-diff 越小，bug 越少。就这样。
+好用的工作流不需要每周推倒重来。
+以久经验证的深度 Playbook 为根基，持续吸收上游修复，把精力花在真正缺的地方：跨宿主通用、动态路由，以及 Windows/WSL 下的实战稳定性。
 
-**先证明它能跑**
+**按任务路由，不绑死宿主和模型**
 
-证明不了能跑的代码，别写。
-在这次改动上跑一条命令，存下来的截图不算数。
-审查只找洞，不改代码。
-修复去补，AI 审查到 3 次就停。
+规划、写代码和审查，本来就不该硬编码在同一套模型或同一个编辑器里。
+让配置和实时健康探测来决定每个席位和思考预算；没有合规模型就停下来问人，别瞎猜。
 
-**合并你来**
+**拿真实运行说话**
 
-代理可以开 pull request。
-它没资格自己合并。
-没写这段代码的人得看一眼。
-然后你点头。
+没在这个确切提交上跑出命令、测试或模型检查，就不算证明过。
+可选开关的防错规则，必须证明在正常流程里真的会被触发。
+也别用旧版本号去发新的二进制或包字节。
 
-**没跑过就别吹**
+**零侵入，合并权归人**
 
-没测过的，别写成我们的成绩。
-这里的数字来自这个项目自己的实测。
-别人家的数字不是我们的。
-额外模式，你不点名就别开。
+不往你的宿主里塞隐蔽 Hook。
+代理可以规划、改动、验证并开 PR，但最后那一下合并永远由人点。
 
 ## 对比
 
-每一行写你从那个仓库得到什么，以及你从 Shipwright 得到什么。
-
-| | 你从它得到什么 | 你从 Shipwright 得到什么 |
+| | 你从它得到什么 | Shipwright 在此基础上增加什么 |
 | --- | --- | --- |
-| [Ponytail](https://github.com/DietrichGebert/ponytail) | 代理只写任务需要的代码。推迟的 shortcut 会收进一本账。 | 你得到那个最小改动和那本账。任务还会从计划走到由人合并的 pull request。 |
-| [pstack](https://github.com/cursor/plugins/tree/main/pstack)（poteto） | 日常模式按 playbook 做这项任务。它可以检查产品，并证明一条难的性质。它也可以并行跑代理，或通宵做到合并。 | 你仍可以检查产品，并证明一条难的性质。并行和通宵在你要求之前保持关闭。通宵运行不会自己合并。 |
-| [improve](https://github.com/shadcn/improve) | 你得到一次审计和一份计划。更便宜的代理可以实现那份计划。这个 skill 不改产品代码，合并仍由你做。 | 同一项任务会继续做出代码改动、完成审查，并打开 pull request。由人合并。 |
-| [code-review-lifecycle](https://github.com/HoeTee/code-review-lifecycle-skill) | 它审查一次改动，修复已确认的缺陷，然后停下来交给人决定。AI 审查在 3 轮停止。 | AI 审查仍在 3 轮停止，决定仍由人做。审查之前，这项任务还有计划和构建。 |
-| [agent-skills](https://github.com/addyosmani/agent-skills) | 命令把任务从规格开始，一次做一个切片，测试先写，然后进入审查和生产发布前的检查。还有一种可选方式：计划批准一次之后，可以按同样的方式做完每个切片，并逐项提交，失败或遇到有风险的步骤就暂停。 | 一条路径把这项任务从计划带到改动、审查，以及打开的 pull request。由人决定是否合并。 |
+| [pstack](https://github.com/cursor/plugins/tree/main/pstack)（底座） | 面向 Cursor 的深度工程 Playbook、原则体系、`/reframe`、`/no-prose`、盲测评测与 TLA+ `statechart`。 | 直接以 `pstack` 为底座，扩展四端零 Hook 发行（Codex、Claude Code、Cursor、OpenCode）、动态模型/effort 路由与人工兜底门禁、`shipwright-sync-hosts` 漂移探测、Orca 2×2 并行工作树、`ui-design` 工作流、本地落地与版本号防重校验，以及强制人工合并确认。 |
+| [Ponytail](https://github.com/DietrichGebert/ponytail) | 最小改动原则与技术债 shortcut 台账。 | 将最小改动和台账纳入完整的多宿主工作流、评审与人工签收闭环。 |
+| [improve](https://github.com/shadcn/improve) | 代码库审计与执行计划，不直接修改业务代码。 | 从审计与计划继续走到隔离构建、审查修复循环并打开 PR。 |
+| [code-review-lifecycle](https://github.com/HoeTee/code-review-lifecycle-skill) | 只读审查、3 轮 AI 修复上限与人工签收。 | 保留 3 轮上限和人工闸门，补齐前置规划、验证与多宿主派工。 |
+| [agent-skills](https://github.com/addyosmani/agent-skills) | 按切片从规格到测试与发布检查。 | 结合 `pstack` Playbook、动态宿主路由、形式化状态机与零 Hook 打包。 |
+| **Shipwright** | — | **以 `pstack` 为底座的零 Hook 多宿主工程插件（55 个技能、23 条 Playbook），把任务从需求重述与规划一路带到有证据的交付与人工合并决策。** |
 
-Ponytail 公布的是它自己的测量。那些数字不是 Shipwright 的结果。
-评测题目是 [Click](https://github.com/pallets/click) 里 16 个真实缺陷修复。图片用的是 [garden-skills](https://github.com/ConardLi/garden-skills) 的设计方法。
+其他项目公布的实测数据仅代表各自项目。历史评测题目取自 16 个 [Click](https://github.com/pallets/click) 缺陷修复；配图参考 [garden-skills](https://github.com/ConardLi/garden-skills) 的设计方法。
 
 ## 反馈与贡献
 
-在 [Issues](https://github.com/HoeTee/shipwright/issues) 报告问题。
-在 [pull requests](https://github.com/HoeTee/shipwright/pulls) 提交改动。
-参见 [Pstack 来源](../skills/shipwright-flow/playbooks/attribution.md)和[渲染器许可说明](../scripts/vendor/answer-me-with-html/README.md)。
+在 [Issues](https://github.com/HoeTee/shipwright/issues) 报告问题，通过 [pull requests](https://github.com/HoeTee/shipwright/pulls) 提交改动。
+参见 [Pstack 来源说明](../skills/shipwright-flow/playbooks/attribution.md) 与 [渲染器许可说明](../scripts/vendor/answer-me-with-html/README.md)。
 
 ## 许可证
 
