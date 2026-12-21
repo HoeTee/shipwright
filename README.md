@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/HoeTee/shipwright/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HoeTee/shipwright/ci.yml?style=flat-square&label=CI" alt="CI"></a>
-  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.20"><img src="https://img.shields.io/badge/pre--release-1.1.2--local.20-111111?style=flat-square" alt="Pre-release 1.1.2-local.20"></a>
+  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.2.0"><img src="https://img.shields.io/badge/release-v1.2.0-111111?style=flat-square" alt="Release v1.2.0"></a>
   <a href="references/platforms.md"><img src="https://img.shields.io/badge/packages-Codex%20%C2%B7%20Claude%20Code%20%C2%B7%20Cursor%20%C2%B7%20OpenCode-111111?style=flat-square" alt="Packages for Codex, Claude Code, Cursor, and OpenCode"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT license"></a>
 </p>
@@ -16,8 +16,12 @@
 </p>
 
 <p align="center">
-  <strong>Shipwright 1.1.2-local.20</strong> · 55 public skills · 23 playbooks · Built on pstack<br>
-  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.20">Download packages for Codex, Claude Code, Cursor, and OpenCode</a>
+  <strong>Shipwright v1.2.0</strong> · 55 public skills · 23 playbooks · Built on pstack<br>
+  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.2.0">Download v1.2.0 packages for Codex, Claude Code, Cursor, and OpenCode</a>
+</p>
+
+<p align="center">
+  <img src="docs/media/shipwright-pstack-layer.png" width="880" alt="Shipwright v1.2.0 builds on pstack 0.15.51 (22 playbooks, principles, statechart, eval, reframe, no-prose) and extends it with model routing, host sync, Orca 2x2 parallel worktrees, and safety gates into 4 zero-hook host packages (Codex, Claude Code, Cursor, OpenCode) with explicit human merge.">
 </p>
 
 <p align="center">
@@ -79,11 +83,11 @@ shipwright/
 
 ## Quick start
 
-Fastest path: download the ZIP for your host from [v1.1.2-local.20](https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.20), extract it to a persistent directory, and keep the folder intact so skills resolve shared references and scripts. Verify archives with [SHA-256 checksums](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/SHA256SUMS.txt) and [release.json](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/release.json).
+Fastest path: download the ZIP for your host from [v1.2.0](https://github.com/HoeTee/shipwright/releases/tag/v1.2.0), extract it to a persistent directory, and keep the folder intact so skills resolve shared references and scripts. Verify archives with [SHA-256 checksums](https://github.com/HoeTee/shipwright/releases/download/v1.2.0/SHA256SUMS.txt) and [release.json](https://github.com/HoeTee/shipwright/releases/download/v1.2.0/release.json).
 
 ### Codex
 
-1. Download [shipwright-1.1.2-local.20-codex.zip](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/shipwright-1.1.2-local.20-codex.zip) and extract it.
+1. Download [shipwright-1.2.0-codex.zip](https://github.com/HoeTee/shipwright/releases/download/v1.2.0/shipwright-1.2.0-codex.zip) and extract it.
 2. Register the local marketplace and add the plugin:
    ```powershell
    codex plugin marketplace add "<Codex package directory>"
@@ -94,7 +98,7 @@ Fastest path: download the ZIP for your host from [v1.1.2-local.20](https://gith
 
 ### Claude Code
 
-1. Download [shipwright-1.1.2-local.20-claude-code.zip](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/shipwright-1.1.2-local.20-claude-code.zip) and extract it.
+1. Download [shipwright-1.2.0-claude-code.zip](https://github.com/HoeTee/shipwright/releases/download/v1.2.0/shipwright-1.2.0-claude-code.zip) and extract it.
 2. For a single session, run `claude --plugin-dir "<Claude Code package directory>"`.
 3. For a persistent install:
    ```bash
@@ -105,13 +109,13 @@ Fastest path: download the ZIP for your host from [v1.1.2-local.20](https://gith
 
 ### Cursor
 
-1. Download [shipwright-1.1.2-local.20-cursor.zip](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/shipwright-1.1.2-local.20-cursor.zip) and extract it.
+1. Download [shipwright-1.2.0-cursor.zip](https://github.com/HoeTee/shipwright/releases/download/v1.2.0/shipwright-1.2.0-cursor.zip) and extract it.
 2. Copy the folder to `~/.cursor/plugins/local/shipwright` (`%USERPROFILE%\.cursor\plugins\local\shipwright` on Windows).
 3. Reload Cursor, check **Customize → Plugins**, and ask the agent to use `shipwright-flow`. Local imports require account or org permission.
 
 ### OpenCode
 
-1. Download [shipwright-1.1.2-local.20-opencode.zip](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/shipwright-1.1.2-local.20-opencode.zip) and extract it.
+1. Download [shipwright-1.2.0-opencode.zip](https://github.com/HoeTee/shipwright/releases/download/v1.2.0/shipwright-1.2.0-opencode.zip) and extract it.
 2. Add the extracted `skills/` path (forward slashes on Windows) to the `skills` array in your OpenCode config.
 3. Run `opencode debug skill` to confirm discovery, then ask the agent to use `shipwright-flow`.
 
@@ -127,11 +131,11 @@ In Bash, pass `$(git rev-parse HEAD)` to `--commit` and choose a new output dire
 
 ## Evidence
 
-### Current release (`1.1.2-local.20`)
+### Current release (`v1.2.0`)
 
 GitHub CI builds and validates all four zero-hook host packages (Codex, Claude Code, Cursor, OpenCode) on Node.js 20 and Node.js 24, verifying 55 public skills, the OpenCode index, and zero retired hooks.
 
-Capabilities verified by the repo's test suites in `1.1.2-local.12` through `1.1.2-local.20`:
+Capabilities verified by the repo's test suites in `v1.2.0`:
 
 - **Dynamic model routing & host health**: [resolve_models.py](skills/shipwright-setup/resolve_models.py) decouples planning, execution, and review seats, maps reasoning effort across hosts, supports declarative `orca-seats:` ([orca-seats.md](references/arena/orca-seats.md)), and enforces an ask-human fallback gate when no eligible model matches (33 tests in [test_resolve_models.py](skills/shipwright-setup/test_resolve_models.py) and [test_resolver.py](tests/setup-models/test_resolver.py)).
 - **Host drift & Orca execution**: [probe_hosts.py](skills/shipwright-sync-hosts/scripts/probe_hosts.py) probes OpenCode, Codex, and Claude Code CLI drift; [split_panes.py](adapters/orca/split_panes.py) caps Orca worker tabs at 2×2 with numbering; [check_local_landing.py](scripts/check_local_landing.py) and [cleanup_merged_worktrees.py](scripts/cleanup_merged_worktrees.py) enforce commit-bound landing and Windows/WSL worktree hygiene.

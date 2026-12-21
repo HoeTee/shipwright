@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/HoeTee/shipwright/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HoeTee/shipwright/ci.yml?style=flat-square&label=CI" alt="CI"></a>
-  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.20"><img src="https://img.shields.io/badge/pre--release-1.1.2--local.20-111111?style=flat-square" alt="预发行版 1.1.2-local.20"></a>
+  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.2.0"><img src="https://img.shields.io/badge/release-v1.2.0-111111?style=flat-square" alt="发行版 v1.2.0"></a>
   <a href="../references/platforms.md"><img src="https://img.shields.io/badge/packages-Codex%20%C2%B7%20Claude%20Code%20%C2%B7%20Cursor%20%C2%B7%20OpenCode-111111?style=flat-square" alt="Codex、Claude Code、Cursor 和 OpenCode 构建包"></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT 许可证"></a>
 </p>
@@ -16,8 +16,12 @@
 </p>
 
 <p align="center">
-  <strong>Shipwright 1.1.2-local.20</strong> · 55 个公开技能 · 23 条工作流 · 基于 pstack 演进<br>
-  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.20">下载 Codex、Claude Code、Cursor 和 OpenCode 安装包</a>
+  <strong>Shipwright v1.2.0</strong> · 55 个公开技能 · 23 条工作流 · 基于 pstack 演进<br>
+  <a href="https://github.com/HoeTee/shipwright/releases/tag/v1.2.0">下载 v1.2.0 四端安装包（Codex / Claude Code / Cursor / OpenCode）</a>
+</p>
+
+<p align="center">
+  <img src="media/shipwright-pstack-layer.png" width="880" alt="Shipwright v1.2.0 以 pstack 0.15.51 为底座（22 条 Playbook、原则、Statechart、Eval、reframe、no-prose），在其上扩展动态模型路由、宿主漂移探测、Orca 2x2 并行工作树与安全门禁，打包为 4 端零 Hook 发行包并保留显式人工合并。">
 </p>
 
 <p align="center">
@@ -79,11 +83,11 @@ shipwright/
 
 ## 快速开始
 
-最快方式：从 [v1.1.2-local.20 Release](https://github.com/HoeTee/shipwright/releases/tag/v1.1.2-local.20) 下载对应宿主的 ZIP 并解压到固定目录（保持整个目录完整以便读取共享文件）。可对照 [SHA-256 校验和](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/SHA256SUMS.txt) 与 [构建清单](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/release.json) 验真。
+最快方式：从 [v1.2.0 Release](https://github.com/HoeTee/shipwright/releases/tag/v1.2.0) 下载对应宿主的 ZIP 并解压到固定目录（保持整个目录完整以便读取共享文件）。可对照 [SHA-256 校验和](https://github.com/HoeTee/shipwright/releases/download/v1.2.0/SHA256SUMS.txt) 与 [构建清单](https://github.com/HoeTee/shipwright/releases/download/v1.2.0/release.json) 验真。
 
 ### Codex
 
-1. 下载并解压 [shipwright-1.1.2-local.20-codex.zip](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/shipwright-1.1.2-local.20-codex.zip)。
+1. 下载并解压 [shipwright-1.2.0-codex.zip](https://github.com/HoeTee/shipwright/releases/download/v1.2.0/shipwright-1.2.0-codex.zip)。
 2. 注册本地市场并安装插件：
    ```powershell
    codex plugin marketplace add "<Codex 包目录>"
@@ -94,7 +98,7 @@ shipwright/
 
 ### Claude Code
 
-1. 下载并解压 [shipwright-1.1.2-local.20-claude-code.zip](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/shipwright-1.1.2-local.20-claude-code.zip)。
+1. 下载并解压 [shipwright-1.2.0-claude-code.zip](https://github.com/HoeTee/shipwright/releases/download/v1.2.0/shipwright-1.2.0-claude-code.zip)。
 2. 单次会话试用：`claude --plugin-dir "<Claude Code 包目录>"`。
 3. 持久化安装：
    ```bash
@@ -105,13 +109,13 @@ shipwright/
 
 ### Cursor
 
-1. 下载并解压 [shipwright-1.1.2-local.20-cursor.zip](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/shipwright-1.1.2-local.20-cursor.zip)。
+1. 下载并解压 [shipwright-1.2.0-cursor.zip](https://github.com/HoeTee/shipwright/releases/download/v1.2.0/shipwright-1.2.0-cursor.zip)。
 2. 复制到 `~/.cursor/plugins/local/shipwright`（Windows 对应 `%USERPROFILE%\.cursor\plugins\local\shipwright`）。
 3. 重载 Cursor，在 **Customize → Plugins** 确认加载后即可调用 `shipwright-flow`（需账号或组织策略允许本地导入）。
 
 ### OpenCode
 
-1. 下载并解压 [shipwright-1.1.2-local.20-opencode.zip](https://github.com/HoeTee/shipwright/releases/download/v1.1.2-local.20/shipwright-1.1.2-local.20-opencode.zip)。
+1. 下载并解压 [shipwright-1.2.0-opencode.zip](https://github.com/HoeTee/shipwright/releases/download/v1.2.0/shipwright-1.2.0-opencode.zip)。
 2. 将解压后的 `skills/` 绝对路径（Windows JSON 中使用正斜杠 `/`）加入 OpenCode 配置的 `skills` 数组。
 3. 运行 `opencode debug skill` 确认发现结果，随后直接让 Agent 调用 `shipwright-flow`。
 
@@ -127,11 +131,11 @@ python -B packaging/build.py --commit (git rev-parse HEAD) --output ./shipwright
 
 ## 实测证据
 
-### 当前版本（`1.1.2-local.20`）
+### 当前版本（`v1.2.0`）
 
 GitHub CI 在 Node.js 20 与 Node.js 24 下自动构建并校验四端零 Hook 发行包（Codex、Claude Code、Cursor、OpenCode），核验 55 个公开技能、OpenCode 目录索引以及零遗留 hooks。
 
-`1.1.2-local.12` 至 `1.1.2-local.20` 新增并由仓库测试套件覆盖的核心能力：
+`v1.2.0` 新增并由仓库测试套件覆盖的核心能力：
 
 - **动态模型路由与宿主健康检查**：[resolve_models.py](../skills/shipwright-setup/resolve_models.py) 实现规划/执行/评审解耦、跨宿主 reasoning effort 映射、声明式 `orca-seats:` 席位（[orca-seats.md](../references/arena/orca-seats.md)）及无可用模型时的 ask-human 兜底门禁（[test_resolve_models.py](../skills/shipwright-setup/test_resolve_models.py) 与 [test_resolver.py](../tests/setup-models/test_resolver.py) 共 33 项测试通过）。
 - **宿主漂移探测与 Orca 编排**：[probe_hosts.py](../skills/shipwright-sync-hosts/scripts/probe_hosts.py) 探测 OpenCode/Codex/Claude Code CLI 漂移；[split_panes.py](../adapters/orca/split_panes.py) 将 Orca worker 标签限制为 2×2 编号分屏；[check_local_landing.py](../scripts/check_local_landing.py) 与 [cleanup_merged_worktrees.py](../scripts/cleanup_merged_worktrees.py) 加固提交级本地落地校验与 Windows/WSL worktree 清理。

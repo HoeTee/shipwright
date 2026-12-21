@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Shipwright × pstack Architecture</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 400px;
+    background: #F4F1E7;
+    font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #111111;
+    overflow: hidden;
+  }
+  .canvas {
+    width: 960px;
+    height: 400px;
+    padding: 24px 28px;
+    display: grid;
+    grid-template-columns: 1fr 42px 236px;
+    align-items: stretch;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card {
+    background: #F4F1E7;
+    padding: 15px 18px 16px;
+  }
+  .card-ext {
+    border: 3.5px solid #1E3FFF;
+  }
+  .card-base {
+    border: 3.5px solid #111111;
+  }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #1E3FFF;
+    margin-bottom: 5px;
+  }
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .title {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .meta {
+    font-size: 13px;
+    font-weight: 700;
+    color: #111111;
+    opacity: 0.72;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .chip {
+    border: 2px solid #111111;
+    padding: 7px 9px;
+    background: #F4F1E7;
+  }
+  .chip-blue {
+    border-color: #1E3FFF;
+  }
+  .chip-num {
+    font-size: 11px;
+    font-weight: 800;
+    color: #1E3FFF;
+    margin-bottom: 2px;
+  }
+  .chip-label {
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  .chip-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: #333333;
+    margin-top: 2px;
+  }
+  .up-connector {
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #1E3FFF;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .up-arrow {
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+  }
+  .mid-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .output {
+    background: #1E3FFF;
+    color: #F4F1E7;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .output .eyebrow {
+    color: #F4F1E7;
+    opacity: 0.9;
+    margin-bottom: 6px;
+  }
+  .output-title {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  .host-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .host-item {
+    border: 2px solid rgba(244, 241, 231, 0.88);
+    padding: 6px 10px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .host-tag {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.85;
+    text-transform: uppercase;
+  }
+  .output-foot {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 2px solid rgba(244, 241, 231, 0.45);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="stack">
+      <div class="card card-ext">
+        <div class="eyebrow">02 · Shipwright Extensions · v1.2.0</div>
+        <div class="title-row">
+          <div class="title">Multi-Host &amp; Zero-Hook Layer</div>
+          <div class="meta">55 skills · 23 playbooks</div>
+        </div>
+        <div class="grid-4">
+          <div class="chip chip-blue">
+            <div class="chip-num">A</div>
+            <div class="chip-label">Model Routing</div>
+            <div class="chip-sub">effort + ask-human</div>
+          </div>
+          <div class="chip chip-blue">
+            <div class="chip-num">B</div>
+            <div class="chip-label">Host Sync</div>
+            <div class="chip-sub">CLI &amp; catalog drift</div>
+          </div>
+          <div class="chip chip-blue">
+            <div class="chip-num">C</div>
+            <div class="chip-label">Orca 2×2</div>
+            <div class="chip-sub">parallel worktrees</div>
+          </div>
+          <div class="chip chip-blue">
+            <div class="chip-num">D</div>
+            <div class="chip-label">Safety Gates</div>
+            <div class="chip-sub">ui-design · deploy</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="up-connector">
+        <svg class="up-arrow" viewBox="0 0 24 24" fill="none" stroke="#1E3FFF" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+          <path d="M12 19V5M6 11l6-6 6 6"/>
+        </svg>
+        <span>Built on &amp; continuously synced with</span>
+        <svg class="up-arrow" viewBox="0 0 24 24" fill="none" stroke="#1E3FFF" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+          <path d="M12 19V5M6 11l6-6 6 6"/>
+        </svg>
+      </div>
+
+      <div class="card card-base">
+        <div class="eyebrow">01 · Upstream Foundation</div>
+        <div class="title-row">
+          <div class="title">pstack</div>
+          <div class="meta">0.15.51 + upstream fixes</div>
+        </div>
+        <div class="grid-4">
+          <div class="chip">
+            <div class="chip-label">22 Playbooks</div>
+            <div class="chip-sub">deep task flows</div>
+          </div>
+          <div class="chip">
+            <div class="chip-label">Principles</div>
+            <div class="chip-sub">rigorous habits</div>
+          </div>
+          <div class="chip">
+            <div class="chip-label">Statechart</div>
+            <div class="chip-sub">TLC + Mermaid</div>
+          </div>
+          <div class="chip">
+            <div class="chip-label">Eval &amp; Prose</div>
+            <div class="chip-sub">reframe · no-prose</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mid-arrow">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="miter">
+        <path d="M3 12h16M13 6l6 6-6 6"/>
+      </svg>
+    </div>
+
+    <div class="output">
+      <div>
+        <div class="eyebrow">03 · 0 Hooks</div>
+        <div class="output-title">4 Hosts</div>
+        <div class="host-list">
+          <div class="host-item"><span>Codex</span><span class="host-tag">ZIP</span></div>
+          <div class="host-item"><span>Claude Code</span><span class="host-tag">ZIP</span></div>
+          <div class="host-item"><span>Cursor</span><span class="host-tag">ZIP</span></div>
+          <div class="host-item"><span>OpenCode</span><span class="host-tag">ZIP</span></div>
+        </div>
+      </div>
+      <div class="output-foot">Explicit human merge →</div>
+    </div>
+  </div>
+</body>
+</html>
