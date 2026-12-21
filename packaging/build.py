@@ -139,8 +139,8 @@ def build(commit, output):
     if pinned_recipe != Path(__file__).read_bytes().replace(b"\r\n", b"\n"):
         raise ValueError("Run the build recipe from the pinned commit")
     version = json.loads(git("show", f"{commit}:distribution.json"))["version"]
-    if not re.fullmatch(r"\d+\.\d+\.\d+-local\.\d+", version):
-        raise ValueError("Invalid local release version")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise ValueError("Invalid release version (expected MAJOR.MINOR.PATCH)")
     catalog = json.loads(git("show", f"{commit}:skills/index.json"))["skills"]
     expected = {entry["name"] for entry in catalog}
     if not expected or len(expected) != len(catalog):
