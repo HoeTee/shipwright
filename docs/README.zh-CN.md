@@ -208,14 +208,14 @@ diff 改到测试行：有 skill 为 32/32，无 skill 为 27/32。
 
 | | 你从它得到什么 | Shipwright 在此基础上增加什么 |
 | --- | --- | --- |
-| [pstack](https://github.com/cursor/plugins/tree/main/pstack)（底座） | 面向 Cursor 的深度工程 Playbook、原则体系、`/reframe`、`/no-prose`、盲测评测与 TLA+ `statechart`。 | 直接以 `pstack` 为底座，扩展四端零 Hook 发行（Codex、Claude Code、Cursor、OpenCode）、动态模型/effort 路由与人工兜底门禁、`shipwright-sync-hosts` 漂移探测、Orca 2×2 并行工作树、`ui-design` 工作流、本地落地与版本号防重校验，以及强制人工合并确认。 |
+| [pstack](https://github.com/cursor/plugins/tree/main/pstack)（[Lauren Tan / poteto](https://github.com/poteto)，底座） | 面向 Cursor 的深度工程 Playbook、原则体系、`/reframe`、`/no-prose`、盲测评测与 TLA+ `statechart`。 | 直接以 `pstack` 为底座，扩展四端零 Hook 发行（Codex、Claude Code、Cursor、OpenCode）、动态模型/effort 路由与人工兜底门禁、`shipwright-sync-hosts` 漂移探测、Orca 2×2 并行工作树、`ui-design` 工作流、本地落地与版本号防重校验，以及强制人工合并确认。 |
 | [Ponytail](https://github.com/DietrichGebert/ponytail) | 最小改动原则与技术债 shortcut 台账。 | 将最小改动和台账纳入完整的多宿主工作流、评审与人工签收闭环。 |
 | [improve](https://github.com/shadcn/improve) | 代码库审计与执行计划，不直接修改业务代码。 | 从审计与计划继续走到隔离构建、审查修复循环并打开 PR。 |
 | [code-review-lifecycle](https://github.com/HoeTee/code-review-lifecycle-skill) | 只读审查、3 轮 AI 修复上限与人工签收。 | 保留 3 轮上限和人工闸门，补齐前置规划、验证与多宿主派工。 |
 | [agent-skills](https://github.com/addyosmani/agent-skills) | 按切片从规格到测试与发布检查。 | 结合 `pstack` Playbook、动态宿主路由、形式化状态机与零 Hook 打包。 |
 | **Shipwright** | — | **以 `pstack` 为底座的零 Hook 多宿主工程插件（55 个技能、23 条 Playbook），把任务从需求重述与规划一路带到有证据的交付与人工合并决策。** |
 
-其他项目公布的实测数据仅代表各自项目。历史评测题目取自 16 个 [Click](https://github.com/pallets/click) 缺陷修复；配图参考 [garden-skills](https://github.com/ConardLi/garden-skills) 的设计方法。
+核心 Playbook 与工程原则基于 [Lauren Tan（poteto）](https://github.com/poteto) 的 MIT 开源项目 [pstack](https://github.com/cursor/plugins/tree/main/pstack)（完整许可见 [attribution.md](../skills/shipwright-flow/playbooks/attribution.md)）；内置 HTML 渲染基于 [answer-me-with-html](../scripts/vendor/answer-me-with-html/README.md)；`ui-design` 工作流在安装 `impeccable` 时可无缝联动。历史评测题目取自 16 个 [Click](https://github.com/pallets/click) 缺陷修复；配图参考 [garden-skills](https://github.com/ConardLi/garden-skills) 的设计方法。其他项目公布的实测数据仅代表各自项目。
 
 ## 反馈与贡献
 
