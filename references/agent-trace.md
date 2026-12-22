@@ -210,5 +210,5 @@ Example normalized import follows. These numbers are synthetic fixture data.
 }
 ```
 
-`scripts/trace_to_sqlite.py`, when supplied by an evaluation harness, remains a CPU profile
+`scripts/trace_to_sqlite.ts`, when supplied by an evaluation harness, remains a CPU profile
 analysis tool. This module does not change or reinterpret CPU profiling artifacts.

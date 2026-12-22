@@ -35,7 +35,7 @@ Every finding, from every category and every worker, comes back in this shape. S
 - **Fix sketch**: 1–3 sentences. Not the plan. Just enough to judge effort honestly.
 ```
 
-`scripts/rank_findings.py` reads this shape. Impact may be a sentence. When it does not start with HIGH, MED, or LOW, the script treats it as MED and says so.
+`scripts/rank_findings.ts` reads this shape. Impact may be a sentence. When it does not start with HIGH, MED, or LOW, the script treats it as MED and says so.
 
 ## Original category heading
 

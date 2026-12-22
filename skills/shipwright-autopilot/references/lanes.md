@@ -1,6 +1,6 @@
 <!-- Host note: Codex, Claude Code, and OpenCode follow this procedure. Spawn a separate worker when the host has subagents. Models come from shipwright-setup. Verify on the product's real interface. -->
 
-Status: disabled. Read this only when the operator explicitly enables a multi-PR plan. autopilot-full is not in shipwright. Human review screenshots and the 30-60 second video for an interaction change always belong to shipwright-signoff, even when this file is off. Screenshots go to `/tmp/shipwright-<plan>/<sha7>/laneNN-<slug>.png`. The upstream checker `scripts/check-plan.mjs` expects the upstream wording and stays off the default path. `scripts/check_lanes.py` does nothing unless `--enable` is passed.
+Status: disabled. Read this only when the operator explicitly enables a multi-PR plan. autopilot-full is not in shipwright. Human review screenshots and the 30-60 second video for an interaction change always belong to shipwright-signoff, even when this file is off. Screenshots go to `/tmp/shipwright-<plan>/<sha7>/laneNN-<slug>.png`. The upstream checker `scripts/check-plan.mjs` expects the upstream wording and stays off the default path. `scripts/check_lanes.ts` does nothing unless `--enable` is passed.
 
 ### Multi-phase or multi-PR plan
 

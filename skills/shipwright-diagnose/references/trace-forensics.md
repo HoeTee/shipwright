@@ -2,7 +2,7 @@
 
 Distinct from `runtime-forensics.md`, which instruments the live process. Here the capture already exists. The artifact is a fixed dataset. Read it. Do not re-run it.
 
-Keep tooling generic. A DevTools or trace parser for a cpuprofile and a `.json.gz`. A text editor for a spindump. The repo's heap tool for a heapsnapshot. `scripts/trace_to_sqlite.py` loads a Chrome trace or a cpuprofile JSON into sqlite so the queries below have a table to run against.
+Keep tooling generic. A DevTools or trace parser for a cpuprofile and a `.json.gz`. A text editor for a spindump. The repo's heap tool for a heapsnapshot. `scripts/trace_to_sqlite.ts` loads a Chrome trace or a cpuprofile JSON into sqlite so the queries below have a table to run against.
 
 1. Identify the format and load it with the right tool. Parse a large artifact in an independent worker and keep the reduced finding in the main thread. That is principle guard-the-context-window (`../../../references/principles/guard-the-context-window.md`).
 2. Transform the raw artifact into a form you can query. Dump the trace or heap snapshot into sqlite, one row per sample, frame, or node. Reach the queryable shape before you read.

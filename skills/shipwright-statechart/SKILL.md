@@ -12,10 +12,10 @@ description: "Explain a workflow's states, events and guards with Mermaid. Check
 
 ## Candidate-bound TLA+ evidence
 
-Use `./scripts/check_model.py` with Python 3.10 or later and Node 22.18+ (22.x) or Node 23.6+. It invokes the existing TLC/Mermaid tool. Use the project's pinned Java and TLC when available by setting `JAVA` and `TLA2TOOLS`. The engine can also resolve TLC through mise. In read-only work, use existing tools, an empty external output path and a temporary working directory. View modules execute as code, so use a trusted view.
+Use `./scripts/check_model.ts` with Node 22.18+ (22.x) or Node 23.6+. It invokes the existing TLC/Mermaid tool. Use the project's pinned Java and TLC when available by setting `JAVA` and `TLA2TOOLS`. The engine can also resolve TLC through mise. In read-only work, use existing tools, an empty external output path and a temporary working directory. View modules execute as code, so use a trusted view.
 
 ```sh
-python <skill-dir>/scripts/check_model.py --worktree PROJECT --scope "PROPERTY AND BOUNDS" --out NEW_EVIDENCE_DIR MODEL.tla
+node <skill-dir>/scripts/check_model.ts --worktree PROJECT --scope "PROPERTY AND BOUNDS" --out NEW_EVIDENCE_DIR MODEL.tla
 ```
 
 The config defaults to MODEL.cfg. Use `--config` and `--view` for explicit files, and repeat `--input` for additional model or view dependencies, including ignored or external files. The wrapper records the Git HEAD, a fingerprint of tracked changes and untracked content, scope, input hashes, engine command and artifact hashes in candidate.json. Keep the tool's report and logs with that manifest. Exit 0 reports a check with no violated rule, 1 reports a counterexample, and other codes leave the check incomplete. When inputs or the candidate change during the run, discard the model result as candidate evidence and rerun in a new directory. The run binds evidence to a snapshot. The model-to-code mapping still needs review.

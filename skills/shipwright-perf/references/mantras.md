@@ -29,4 +29,4 @@ For sustained improvement of one metric against a target, use Hillclimb (`hillcl
 
 The reply carries the baseline number, the post-fix number, the delta, and the artifact path. "Inconclusive" or a measurement of the wrong surface is not a pass. Flag it.
 
-`scripts/summarize_runs.py` turns alternating runs into a median, a range, and a verdict of faster, slower, no measurable difference, or inconclusive.
+`scripts/summarize_runs.ts` turns alternating runs into a median, a range, and a verdict of faster, slower, no measurable difference, or inconclusive.

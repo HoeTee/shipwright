@@ -43,4 +43,4 @@ NOTES: anything the reviewer should know (deviations, surprises, judgment calls)
 ```
 
 
-The four-step review and the APPROVE / REVISE / BLOCK verdict belong to shipwright-fix. Do not render that verdict here. Use `../../shipwright-fix/scripts/check_scope.py` against the pinned baseline and candidate before that handoff. Never substitute a bare `git diff` or `git status` for the complete scope check.
+The four-step review and the APPROVE / REVISE / BLOCK verdict belong to shipwright-fix. Do not render that verdict here. Use `../../shipwright-fix/scripts/check_scope.ts` against the pinned baseline and candidate before that handoff. Never substitute a bare `git diff` or `git status` for the complete scope check.

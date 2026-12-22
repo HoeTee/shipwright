@@ -12,7 +12,7 @@ This skill is read-only. It does not change code unless you agree to write the l
 
 ## Steps
 
-1. Run `scripts/scan_shortcuts.py` at the repo root. It uses `git grep --no-index --exclude-standard`, skips `.git` and files covered by `.gitignore`, and still sees untracked files.
+1. Run `scripts/scan_shortcuts.ts` at the repo root. It uses `git grep --no-index --exclude-standard`, skips `.git` and files covered by `.gitignore`, and still sees untracked files.
 2. When you named another marker word (for example `TODO`), add `--marker TODO`. When the stack has other comment prefixes, add `--prefix`.
 3. Each hit is one line. The comment prefix excludes prose that merely mentions the convention. You then drop hits that are not deferrals, such as keyboard shortcut descriptions.
 4. Take the ceiling and upgrade condition from the comment and write: `<file>:<line>, <what-it-simplifies>. ceiling: <ceiling>. upgrade: <when-to-revisit>.` "What it simplifies" comes from the line of code you read.

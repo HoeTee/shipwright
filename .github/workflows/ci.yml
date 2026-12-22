@@ -36,15 +36,22 @@ jobs:
         run: |
           node packaging/build.ts --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/shipwright-packages"
           node --test tests/wave1/packaging-filter.test.ts
-      - name: Run shipwright-eval tests and selftest
+      - name: Run shipwright-eval tests and selftest (native TypeScript)
         run: |
-          python -B -m unittest discover -s skills/shipwright-eval/scripts -v
-          python -B skills/shipwright-eval/scripts/selftest.py
+          node --test skills/shipwright-eval/scripts/export_and_report.test.ts skills/shipwright-eval/scripts/mine_questions.test.ts skills/shipwright-eval/scripts/stats.test.ts
+          node skills/shipwright-eval/scripts/selftest.ts
+      - name: Verify zero Python files remain under skills/
+        run: |
+          test -z "$(git ls-files 'skills/*.py')"
       - name: Run Node.js native TypeScript tests (zero Bun, zero npm install)
         run: |
           node --test scripts/check_local_landing.test.ts scripts/cleanup_merged_worktrees.test.ts scripts/render_progress.test.ts
           node --test skills/shipwright-setup/resolve_models.test.ts tests/setup-models/resolver.test.ts skills/shipwright-sync-hosts/scripts/probe_hosts.test.ts
-          node --test skills/shipwright-autopilot/scripts/check-plan.test.ts
-          node --test skills/shipwright-ship/scripts/watch-pr/github.test.ts skills/shipwright-ship/scripts/watch-pr/policy.test.ts
+          node --test skills/shipwright-audit/scripts/rank_findings.test.ts skills/shipwright-signoff/scripts/render_signoff.test.ts
+          node --test skills/shipwright-build/scripts/build_scripts.test.ts skills/shipwright-fix/scripts/review_count.test.ts skills/shipwright-fix/scripts/scope.test.ts skills/shipwright-land/scripts/patch_id.test.ts
+          node --test skills/shipwright-diagnose/scripts/trace_to_sqlite.test.ts skills/shipwright-debt/scripts/scan_shortcuts.test.ts skills/shipwright-autopilot/scripts/check_lanes.test.ts skills/shipwright-autopilot/scripts/check-plan.test.ts
+          node --test skills/shipwright-ship/scripts/classify_ci.test.ts skills/shipwright-ship/scripts/watch-pr/github.test.ts skills/shipwright-ship/scripts/watch-pr/policy.test.ts
+          node --test skills/shipwright-watch/scripts/run_watch.test.ts skills/shipwright-statechart/scripts/check_model.test.ts skills/shipwright-security/scripts/filter_advisories.test.ts skills/shipwright-prevent/scripts/check_rule_table.test.ts
+          node --test skills/shipwright-recall/scripts/find_sessions.test.ts skills/shipwright-reconcile/scripts/reconcile_plans.test.ts skills/shipwright-reflect/scripts/find_transcript.test.ts skills/shipwright-perf/scripts/perf_scripts.test.ts skills/shipwright-why/scripts/code_archaeology.test.ts
           node --test tests/wave1/ts-scripts.test.ts
           node --test skills/shipwright-prove-create/scripts/statechart/test/spec.test.ts skills/shipwright-prove-create/scripts/statechart/test/messages.test.ts skills/shipwright-prove-create/scripts/statechart/test/pipeline.test.ts

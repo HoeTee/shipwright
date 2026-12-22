@@ -15,7 +15,7 @@ Codex, Claude Code, and OpenCode run the same read-only scan. Reply in the user'
 Search the repo for comment markers, skipping `.git` and everything the `.gitignore` files ignore:
 
 ```bash
-python skills/shipwright-debt/scripts/scan_shortcuts.py
+node skills/shipwright-debt/scripts/scan_shortcuts.ts
 ```
 
 The script runs:

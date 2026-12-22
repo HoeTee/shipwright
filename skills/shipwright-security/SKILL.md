@@ -18,7 +18,7 @@ This skill only supplies knowledge. It does not route, change code, or write pla
 4. Secret values and personal data never appear in screenshots, evidence, plans, or replies. Mask before uploading.
 5. Validation sits at the system boundary (principle boundary-discipline (`../../references/principles/boundary-discipline.md`)). Inside the boundary, trust already-validated types.
 6. `shortcut:` or the old `ponytail:` cannot exempt security, data integrity, or project requirements. While a capacity ceiling still holds, keep that decision and report the security problem separately.
-7. Dependency audits run read-only and report only critical / high that affect reachable runtime code or the build-and-release path. Filter with `scripts/filter_advisories.py`; do not install packages or pull exploit details.
+7. Dependency audits run read-only and report only critical / high that affect reachable runtime code or the build-and-release path. Filter with `scripts/filter_advisories.ts`; do not install packages or pull exploit details.
 
 The principle texts live in the shared directory, see principles (`../../references/principles/README.md`). They are not repeated here.
 

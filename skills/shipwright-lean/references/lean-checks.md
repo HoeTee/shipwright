@@ -41,4 +41,4 @@ A marker that names its limit is a decision, not a finding, unless the expected 
 
 The comment does not exempt security, data integrity, or a project requirement. A permission hole beside a ceiling that still holds is still a security finding. Keep the capacity decision.
 
-shipwright-debt collects the markers. The scan is `skills/shipwright-debt/scripts/scan_shortcuts.py`.
+shipwright-debt collects the markers. The scan is `skills/shipwright-debt/scripts/scan_shortcuts.ts`.

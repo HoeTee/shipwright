@@ -17,7 +17,7 @@ Trend metrics in the day-to-day Run record are only signals. Without a no-skill 
 | Primary: test quality | Were tests written when needed; how many injected small bugs the tests catch | See `question-bank.md`. Writing tests is not bloat |
 | Secondary | Lines changed (excluding tests), output tokens, time, cost, conversation turns | Lines count source only. Tests are recorded separately |
 
-The verdict uses `decide` in `scripts/stats.py`. Quality significantly worse is `regressed`. Lower hard metrics justify `improved` only with quality superiority or explicit noninferiority evidence. Otherwise cheaper with uncertain quality is `inconclusive`. A gap inside the noise is `no-measurable-difference`. Unable to name the limiting factor, arms set up differently, errors not counted, or not confirmed that the task was actually done is `inconclusive`, stating what is missing.
+The verdict uses `decide` in `scripts/stats.ts`. Quality significantly worse is `regressed`. Lower hard metrics justify `improved` only with quality superiority or explicit noninferiority evidence. Otherwise cheaper with uncertain quality is `inconclusive`. A gap inside the noise is `no-measurable-difference`. Unable to name the limiting factor, arms set up differently, errors not counted, or not confirmed that the task was actually done is `inconclusive`, stating what is missing.
 
 Before running, declare the maximum acceptable absolute quality loss. For pass rates 0.05 means five percentage points, not a universal recommended margin. Supply `quality_noninferiority={"margin": margin}` to `decide`; it consumes the interval computed by `summarize_quality`. An optional legacy `range95` must exactly match that computed interval; an invented zero-width interval cannot bypass the gate. The lower bound must be no lower than the negative margin. No significant loss alone does not establish noninferiority.
 
@@ -62,7 +62,7 @@ Before trusting a delta, also check four measurement traps:
 - **Shared baseline leverage**: show contrast weights. In a balanced `2^k` factorial, an all-off underestimate of `d` shifts each marginal main effect by `d / 2^(k-1)` and all-on vs. all-off by `d`. Preplan extra anchor repeats when one noisy cell drives several conclusions, and report sensitivity rather than dropping cells silently.
 - **Replay vs. replication**: identical `(task, arm, seed)` keys test reproducibility only and are not extra independent observations. Verify that the backend honors seeds; use fresh independent runs for replication and held-out tasks for transfer.
 
-`scripts/stats.py` implements this algorithm. `scripts/selftest.py` runs before any run that costs money, to confirm the instrument itself is good.
+`scripts/stats.ts` implements this algorithm. `scripts/selftest.ts` runs before any run that costs money, to confirm the instrument itself is good.
 
 ## Report
 
