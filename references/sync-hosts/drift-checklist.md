@@ -41,8 +41,8 @@ A difference from this row is a drift item, not automatically a bug. Confirm it 
 | Claude Code | Worker flags changed (`--print`, `--output-format`, `--agents`, `--permission-mode`, `--dangerously-skip-permissions`) | `hosts.claude.flags_sample` | `../../adapters/dispatch.md`, `../process.md` | Worker dispatch wrapper and the grants a non-interactive worker needs |
 | Claude Code | No model list is probed by design | `hosts.claude.models.catalog_source` = `interactive-or-sdk` | `../setup/models.md` | Keep `/model` or the SDK as the only catalog evidence; never add an interactive call to the probe |
 | All | Executable resolution changed (`.exe`, `.cmd`, PATH, WSL fallback paths) | `hosts.<host>.installed`, `hosts.<host>.command_name`, `is_wsl` | `../../adapters/orca/dispatch.py`, `../../scripts/run_opencode_verified.py` | `resolved_cli` (`shutil.which` names) and `opencode_command` shim handling |
-| All | Resolver warning codes renamed | a new code in a resolver result | `../../skills/shipwright-setup/resolve_models.py`, `../setup/models.md` | Keep the reference table and the warning codes identical, with `../../skills/shipwright-setup/test_resolve_models.py` |
-| All | Help layout changed so a parser misses commands | `subcommands` empty while `probe_errors` is empty | `../../skills/shipwright-sync-hosts/scripts/probe_hosts.py`, `../../skills/shipwright-sync-hosts/scripts/test_probe_hosts.py` | `parse_help_subcommands` and its fixtures for the new layout |
+| All | Resolver warning codes renamed | a new code in a resolver result | `../../skills/shipwright-setup/resolve_models.py`, `../setup/models.md` | Keep the reference table and the warning codes identical, with `skills/shipwright-setup/test_resolve_models.py` |
+| All | Help layout changed so a parser misses commands | `subcommands` empty while `probe_errors` is empty | `../../skills/shipwright-sync-hosts/scripts/probe_hosts.py`, `skills/shipwright-sync-hosts/scripts/test_probe_hosts.py` | `parse_help_subcommands` and its fixtures for the new layout |
 
 ## Per-host checklist
 
@@ -76,7 +76,7 @@ A difference from this row is a drift item, not automatically a bug. Confirm it 
 
 - Probe output carries identifiers, counts and booleans only. Never add raw command output, error text, environment values, config file paths, provider display names, headers or options to a snapshot or report.
 - Never open or quote `auth.json`, `.env` files, key files, tokens, API keys, authorization headers, base URLs or endpoints. Record a secret's location and type only.
-- The config extraction is an allowlist: provider name, model name, numeric `limit.context` and `limit.output`, and skills path counts. Any new field needs a mapped consumer, a unit test and a zero-secret assertion in `../../skills/shipwright-sync-hosts/scripts/test_probe_hosts.py` before it is added.
+- The config extraction is an allowlist: provider name, model name, numeric `limit.context` and `limit.output`, and skills path counts. Any new field needs a mapped consumer, a unit test and a zero-secret assertion in `skills/shipwright-sync-hosts/scripts/test_probe_hosts.py` before it is added.
 - Redact the snapshot before attaching it to evidence: keep `version`, `subcommands`, `flags_sample`, `models_count`, `providers`, `missing_limit_context_models`, `skills_paths` and `probe_errors`.
 
 ## Human signoff rules

@@ -16,7 +16,7 @@ When not to use: the task has not ended. Do not delete evidence then; the automa
 Removal has two tiers. Only a task-created temporary worker worktree that a verified local landing already merged is deleted automatically (Auto-clean after landing below). For everything else, audit first, get human confirmation, and only then delete. Full steps in Worktree cleanup (`../../references/cleanup/worktree-cleanup.md`). The audit script is read-only and deletes nothing itself:
 
 ```sh
-references/cleanup/worktree-audit.sh [-b <pr-base-ref>] [repo-path]
+node references/cleanup/worktree-audit.ts [-b <pr-base-ref>] [repo-path]
 ```
 
 The path is relative to the shipwright repo root. Add `-b` when PRs do not merge into the default branch.

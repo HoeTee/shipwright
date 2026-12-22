@@ -3,4 +3,4 @@
 set -eu
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 python3 "$here/../bootstrap.py"
-exec bun "$here/cli.ts" "$@"
+exec node "$here/cli.ts" "$@"

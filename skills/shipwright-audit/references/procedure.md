@@ -31,8 +31,9 @@ Fan out read-only workers, one per category or a cluster of related categories, 
 | DX and tooling | `dx.md` |
 | Docs | shipwright-write |
 | Direction | shipwright-roadmap, kept off the bug table |
+| Overall design & taste (`deep` or `architecture` / `taste` focus) | `../../../references/architecture-taste.md`, kept off the bug table |
 
-A focus argument (`security`, `perf`, `tests`) runs recon, then only that category. `quick` uses `quick.md`.
+A focus argument (`security`, `perf`, `tests`, `architecture`, `taste`) runs recon, then only that category. `quick` uses `quick.md`.
 
 ## After the workers return
 
