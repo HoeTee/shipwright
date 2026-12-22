@@ -20,7 +20,7 @@ Write per Authoring (`../../references/skillsmith/authoring.md`).
 3. Referenced files must exist. When a path can point to another skill or principle, do not copy it again.
 4. Keep only sentences that change a decision. When unsure, delete.
 5. When the structure changes, add a checkable test. Wording that is pure preference needs no test.
-6. After adding, removing, or changing files under `skills/`, run `python scripts/build_opencode_index.py` and commit the generated `skills/index.json`. Do not edit the index by hand. version is a hash of the file bytes.
+6. After adding, removing, or changing files under `skills/`, run `node scripts/build_opencode_index.ts` and commit the generated `skills/index.json`. Do not edit the index by hand. version is a hash of the file bytes.
 
 A skill found broken halfway through a task: fix it in a separate PR; do not quietly work around it in the current task.
 

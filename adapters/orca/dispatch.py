@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PRIVATE = Path(__file__).with_name("skills") / "shipwright-orca" / "SKILL.md"
 CONTRACT = "references/flow-handoff.md"
-RESOLVER = "skills/shipwright-setup/resolve_models.py"
+RESOLVER = "skills/shipwright-setup/resolve_models.ts"
 
 
 class Blocked(ValueError):
@@ -289,7 +289,7 @@ def resolve_model(config, root, help_text):
     if not config["brief"]["authorization"]["read_only"]:
         require("worktree-write" in request["capabilities"],
                 "Write dispatch must resolve a model for worktree-write")
-    args = [sys.executable, str(root / RESOLVER), "check"]
+    args = ["node", str(root / RESOLVER), "check"]
     if config.get("model_settings"):
         args += ["--settings", config["model_settings"]]
     response = subprocess.run(args, input=json.dumps(request, ensure_ascii=True), capture_output=True,

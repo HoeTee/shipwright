@@ -78,7 +78,7 @@ shipwright/
   references/             Shared task, model routing, drift, and delivery rules
   adapters/               Host dispatch and Orca 2x2 split-pane adapter
   scripts/                Verification, local landing, cleanup, and HTML renderers
-  packaging/build.py      Builds four zero-hook host packages from a Git commit
+  packaging/build.ts      Builds four zero-hook host packages from a Git commit
 ```
 
 ## Quick start
@@ -124,7 +124,7 @@ Fastest path: download the ZIP for your host from [v1.2.0](https://github.com/Ho
 Requires Python 3.11+ and Git. HTML reports and statechart tests require Node.js 20+.
 
 ```powershell
-python -B packaging/build.py --commit (git rev-parse HEAD) --output ./shipwright-packages
+node packaging/build.ts --commit (git rev-parse HEAD) --output ./shipwright-packages
 ```
 
 In Bash, pass `$(git rev-parse HEAD)` to `--commit` and choose a new output directory. After installation, run `shipwright-setup` to configure host-scoped model routing ([models reference](references/setup/models.md)).
@@ -137,8 +137,8 @@ GitHub CI builds and validates all four zero-hook host packages (Codex, Claude C
 
 Capabilities verified by the repo's test suites in `v1.2.0`:
 
-- **Dynamic model routing & host health**: [resolve_models.py](skills/shipwright-setup/resolve_models.py) decouples planning, execution, and review seats, maps reasoning effort across hosts, supports declarative `orca-seats:` ([orca-seats.md](references/arena/orca-seats.md)), and enforces an ask-human fallback gate when no eligible model matches (33 tests in [test_resolve_models.py](skills/shipwright-setup/test_resolve_models.py) and [test_resolver.py](tests/setup-models/test_resolver.py)).
-- **Host drift & Orca execution**: [probe_hosts.py](skills/shipwright-sync-hosts/scripts/probe_hosts.py) probes OpenCode, Codex, and Claude Code CLI drift; [split_panes.py](adapters/orca/split_panes.py) caps Orca worker tabs at 2×2 with numbering; [check_local_landing.py](scripts/check_local_landing.py) and [cleanup_merged_worktrees.py](scripts/cleanup_merged_worktrees.py) enforce commit-bound landing and Windows/WSL worktree hygiene.
+- **Dynamic model routing & host health**: [resolve_models.ts](skills/shipwright-setup/resolve_models.ts) decouples planning, execution, and review seats, maps reasoning effort across hosts, supports declarative `orca-seats:` ([orca-seats.md](references/arena/orca-seats.md)), and enforces an ask-human fallback gate when no eligible model matches (33 tests in [resolve_models.test.ts](skills/shipwright-setup/resolve_models.test.ts) and [resolver.test.ts](tests/setup-models/resolver.test.ts)).
+- **Host drift & Orca execution**: [probe_hosts.ts](skills/shipwright-sync-hosts/scripts/probe_hosts.ts) probes OpenCode, Codex, and Claude Code CLI drift; [split_panes.py](adapters/orca/split_panes.py) caps Orca worker tabs at 2×2 with numbering; [check_local_landing.ts](scripts/check_local_landing.ts) and [cleanup_merged_worktrees.ts](scripts/cleanup_merged_worktrees.ts) enforce commit-bound landing and Windows/WSL worktree hygiene.
 - **Statechart, eval, and delivery hardening**: [spec.ts](skills/shipwright-prove-create/scripts/statechart/frontends/spec.ts), [dot.ts](skills/shipwright-prove-create/scripts/statechart/frontends/dot.ts), and [messages.ts](skills/shipwright-prove-create/scripts/statechart/frontends/messages.ts) handle SANY XML CDATA comments and TLC 1.8.0 parameterized action names (19/19 Node tests in `spec.test.ts`, `messages.test.ts`, and `pipeline.test.ts`); [shipwright-deploy](skills/shipwright-deploy/SKILL.md) checks for version reuse before packaging; [shipwright-prevent](skills/shipwright-prevent/SKILL.md) requires activation proof for opt-in checks; [eval.md](skills/shipwright-flow/playbooks/eval.md) and [numbers.md](skills/shipwright-eval/references/numbers.md) cover blinding, negative controls, ablation, and four measurement traps.
 
 ### Earlier host acceptance
@@ -177,8 +177,8 @@ One example (sentinel run): 4 Python lines with skills versus 17 without; both p
 
 - **How does Shipwright relate to pstack?** Shipwright uses `pstack` (0.15.51 and ongoing upstream fixes) as its engineering workflow foundation, then extends it for Codex, Claude Code, Cursor, and OpenCode with zero-hook packaging, dynamic model routing, host-drift checks, Orca 2×2 worktrees, and explicit merge/release gates.
 - **How do I configure models across multiple hosts?** Run `shipwright-setup`. It probes available host models, maps planning/execution/review roles and reasoning effort, and stops at an ask-human gate instead of silently falling back to an unapproved model.
-- **How do I verify a package or detect host CLI drift?** Run `python scripts/check_distribution.py --root .` from the extracted plugin root (under `plugins/` for Codex). After upgrading Codex, Claude Code, or OpenCode, run `shipwright-sync-hosts` to check for CLI or catalog drift.
-- **What happens to legacy hooks?** Shipwright registers zero hooks. Preview retired hook entries in an older Codex profile with `python scripts/migrate_codex_hooks.py PATH_TO_CONFIG`, keep a backup, stop the host, and apply only with `--apply`.
+- **How do I verify a package or detect host CLI drift?** Run `node scripts/check_distribution.ts --root .` from the extracted plugin root (under `plugins/` for Codex). After upgrading Codex, Claude Code, or OpenCode, run `shipwright-sync-hosts` to check for CLI or catalog drift.
+- **What happens to legacy hooks?** Shipwright registers zero hooks. Preview retired hook entries in an older Codex profile with `node scripts/migrate_codex_hooks.ts PATH_TO_CONFIG`, keep a backup, stop the host, and apply only with `--apply`.
 - **Can Shipwright merge a PR on its own?** No. Remote merges and releases require explicit human confirmation plus independent verification evidence for the exact candidate commit ([delivery procedure](references/delivery.md)).
 
 ## Philosophy

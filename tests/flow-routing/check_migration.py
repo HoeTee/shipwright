@@ -104,7 +104,7 @@ def check_public_entries(root, project_verification, setup_models, orca_dispatch
         updated_entries.update(PROJECT_ENTRIES | {STATECHART})
     if setup_models:
         updated_entries.add(SETUP)
-        assert (root / SETUP).with_name("resolve_models.py").is_file(), "Missing setup model resolver"
+        assert (root / SETUP).with_name("resolve_models.ts").is_file(), "Missing setup model resolver"
     if orca_dispatch:
         for caller in ("build", "swarm", "arena"):
             entry = f"skills/shipwright-{caller}/SKILL.md"

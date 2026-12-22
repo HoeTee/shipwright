@@ -64,7 +64,7 @@ def check(stage, candidate):
         for event in EVENTS:
             output.write(f'\n[hooks.state."{plugin_id}:hooks/codex-hooks.json:{event}"]\nenabled = false\n')
     installed = next((home / f"plugins/cache/{marketplace}/shipwright").glob("*/skills")).parent
-    run("distribution", sys.executable, str(installed / "scripts/check_distribution.py"), "--root", str(installed))
+    run("distribution", "node", str(installed / "scripts/check_distribution.ts"), "--root", str(installed))
 
     def observe(label):
         methods = [
@@ -110,9 +110,9 @@ def check(stage, candidate):
         return hooks
 
     before = observe("discovery-before")
-    first = json.loads(run("migrate", sys.executable, str(installed / "scripts/migrate_codex_hooks.py"),
+    first = json.loads(run("migrate", "node", str(installed / "scripts/migrate_codex_hooks.ts"),
                            str(config), "--marketplace", marketplace, "--apply"))
-    second = json.loads(run("migrate-repeat", sys.executable, str(installed / "scripts/migrate_codex_hooks.py"),
+    second = json.loads(run("migrate-repeat", "node", str(installed / "scripts/migrate_codex_hooks.ts"),
                             str(config), "--marketplace", marketplace, "--apply"))
     after = observe("discovery-after")
     assert before == after, (before, after)

@@ -78,7 +78,7 @@ shipwright/
   references/             共通タスク・モデルルーティング・ドリフト・納品手順
   adapters/               ホストディスパッチと Orca 2x2 分割ペイン連携
   scripts/                検証・ローカル着地チェック・worktree 掃除・HTML 描画
-  packaging/build.py      Git コミットから 4 ホスト向けゼロフック ZIP を生成
+  packaging/build.ts      Git コミットから 4 ホスト向けゼロフック ZIP を生成
 ```
 
 ## クイックスタート
@@ -124,7 +124,7 @@ shipwright/
 Python 3.11 以上と Git が必要です。HTML レポートと statechart テストには Node.js 20 以上が必要です。
 
 ```powershell
-python -B packaging/build.py --commit (git rev-parse HEAD) --output ./shipwright-packages
+node packaging/build.ts --commit (git rev-parse HEAD) --output ./shipwright-packages
 ```
 
 Bash では `--commit` に `$(git rev-parse HEAD)` を渡し、新しい出力先ディレクトリを指定します。導入後は `shipwright-setup` でホストごとのモデルルーティングを設定してください（[models.md](../references/setup/models.md)）。
@@ -137,8 +137,8 @@ GitHub CI が Node.js 20 と Node.js 24 で 4 ホスト向けゼロフックパ�
 
 `v1.2.0` でリポジトリのテストスイートにより確認された主な機能：
 
-- **動的モデルルーティングとホスト健全性チェック**：[resolve_models.py](../skills/shipwright-setup/resolve_models.py) が計画・実装・レビュー席を分離し、推論コストのマッピング、宣言的 `orca-seats:`（[orca-seats.md](../references/arena/orca-seats.md)）、候補不在時の ask-human フォールバックゲートを制御（[test_resolve_models.py](../skills/shipwright-setup/test_resolve_models.py) と [test_resolver.py](../tests/setup-models/test_resolver.py) 計 33 テスト通過）。
-- **ホストドリフト検知と Orca 並列運用**：[probe_hosts.py](../skills/shipwright-sync-hosts/scripts/probe_hosts.py) で OpenCode・Codex・Claude Code の CLI 変更を検知。[split_panes.py](../adapters/orca/split_panes.py) で Orca ワーカータブを番号付き 2×2 上限に制御。[check_local_landing.py](../scripts/check_local_landing.py) と [cleanup_merged_worktrees.py](../scripts/cleanup_merged_worktrees.py) でコミット紐付け着地検証と Windows/WSL ワークツリー後始末を保証。
+- **動的モデルルーティングとホスト健全性チェック**：[resolve_models.ts](../skills/shipwright-setup/resolve_models.ts) が計画・実装・レビュー席を分離し、推論コストのマッピング、宣言的 `orca-seats:`（[orca-seats.md](../references/arena/orca-seats.md)）、候補不在時の ask-human フォールバックゲートを制御（[resolve_models.test.ts](../skills/shipwright-setup/resolve_models.test.ts) と [resolver.test.ts](../tests/setup-models/resolver.test.ts) 計 33 テスト通過）。
+- **ホストドリフト検知と Orca 並列運用**：[probe_hosts.ts](../skills/shipwright-sync-hosts/scripts/probe_hosts.ts) で OpenCode・Codex・Claude Code の CLI 変更を検知。[split_panes.py](../adapters/orca/split_panes.py) で Orca ワーカータブを番号付き 2×2 上限に制御。[check_local_landing.ts](../scripts/check_local_landing.ts) と [cleanup_merged_worktrees.ts](../scripts/cleanup_merged_worktrees.ts) でコミット紐付け着地検証と Windows/WSL ワークツリー後始末を保証。
 - **Statechart・評価・デリバリー強化**：[spec.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/spec.ts)・[dot.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/dot.ts)・[messages.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/messages.ts) が SANY XML の CDATA コメントと TLC 1.8.0 引数付きアクション名に対応（`spec.test.ts`・`messages.test.ts`・`pipeline.test.ts` 19/19 通過）。[shipwright-deploy](../skills/shipwright-deploy/SKILL.md) のバージョン再利用チェック、[shipwright-prevent](../skills/shipwright-prevent/SKILL.md) の opt-in 有効化証明、[eval.md](../skills/shipwright-flow/playbooks/eval.md) と [numbers.md](../skills/shipwright-eval/references/numbers.md) の 4 つの計測トラップ対策を収録。
 
 ### 過去のホスト受け入れ試験
@@ -177,8 +177,8 @@ GitHub CI が Node.js 20 と Node.js 24 で 4 ホスト向けゼロフックパ�
 
 - **Shipwright と pstack の関係は？** Shipwright は `pstack`（0.15.51 と継続的な上流修正）をワークフローの土台とし、Codex・Claude Code・Cursor・OpenCode 向けのゼロフック配布、動的モデルルーティング、ホストドリフト検知、Orca 2×2 ワークツリー、明示的なマージ／リリースゲートを拡張しています。
 - **複数ホストのモデルはどう設定しますか？** `shipwright-setup` を実行してください。利用可能なモデルを検査し、計画・実装・レビューの席と推論コストを割り当てます。適合モデルがない場合は勝手に代替せず人間に確認します。
-- **パッケージ検証やホスト CLI の更新確認は？** 展開後のプラグインルート（Codex は `plugins/` 配下）で `python scripts/check_distribution.py --root .` を実行します。ホスト CLI の更新後は `shipwright-sync-hosts` でドリフトを検査してください。
-- **古いフックはどうなりますか？** Shipwright はフックを一切登録しません。古い Codex プロファイルに残った項目は `python scripts/migrate_codex_hooks.py PATH_TO_CONFIG` で確認し、バックアップ取得・ホスト停止後に `--apply` で移行できます。
+- **パッケージ検証やホスト CLI の更新確認は？** 展開後のプラグインルート（Codex は `plugins/` 配下）で `node scripts/check_distribution.ts --root .` を実行します。ホスト CLI の更新後は `shipwright-sync-hosts` でドリフトを検査してください。
+- **古いフックはどうなりますか？** Shipwright はフックを一切登録しません。古い Codex プロファイルに残った項目は `node scripts/migrate_codex_hooks.ts PATH_TO_CONFIG` で確認し、バックアップ取得・ホスト停止後に `--apply` で移行できます。
 - **PR を自動でマージしますか？** しません。リモートマージとリリースには、対象コミットの独立した検証証拠と人間による明示的な承認が必要です（[delivery.md](../references/delivery.md)）。
 
 ## 設計思想

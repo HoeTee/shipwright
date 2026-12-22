@@ -78,7 +78,7 @@ shipwright/
   references/             任务、模型路由、漂移核对与交付规范
   adapters/               宿主派工与 Orca 2x2 分屏适配
   scripts/                验证、本地落地检查、worktree 清理与 HTML 渲染工具
-  packaging/build.py      从固定 Git 提交构建四端零 Hook 安装包
+  packaging/build.ts      从固定 Git 提交构建四端零 Hook 安装包
 ```
 
 ## 快速开始
@@ -124,7 +124,7 @@ shipwright/
 需要 Python 3.11+ 与 Git；HTML 报告及 statechart 单测需要 Node.js 20+。
 
 ```powershell
-python -B packaging/build.py --commit (git rev-parse HEAD) --output ./shipwright-packages
+node packaging/build.ts --commit (git rev-parse HEAD) --output ./shipwright-packages
 ```
 
 在 Bash 中使用 `$(git rev-parse HEAD)` 并指定新的输出目录。安装完成后可运行 `shipwright-setup` 配置各宿主的动态模型路由（见[模型路由说明](../references/setup/models.md)）。
@@ -137,8 +137,8 @@ GitHub CI 在 Node.js 20 与 Node.js 24 下自动构建并校验四端零 Hook �
 
 `v1.2.0` 新增并由仓库测试套件覆盖的核心能力：
 
-- **动态模型路由与宿主健康检查**：[resolve_models.py](../skills/shipwright-setup/resolve_models.py) 实现规划/执行/评审解耦、跨宿主 reasoning effort 映射、声明式 `orca-seats:` 席位（[orca-seats.md](../references/arena/orca-seats.md)）及无可用模型时的 ask-human 兜底门禁（[test_resolve_models.py](../skills/shipwright-setup/test_resolve_models.py) 与 [test_resolver.py](../tests/setup-models/test_resolver.py) 共 33 项测试通过）。
-- **宿主漂移探测与 Orca 编排**：[probe_hosts.py](../skills/shipwright-sync-hosts/scripts/probe_hosts.py) 探测 OpenCode/Codex/Claude Code CLI 漂移；[split_panes.py](../adapters/orca/split_panes.py) 将 Orca worker 标签限制为 2×2 编号分屏；[check_local_landing.py](../scripts/check_local_landing.py) 与 [cleanup_merged_worktrees.py](../scripts/cleanup_merged_worktrees.py) 加固提交级本地落地校验与 Windows/WSL worktree 清理。
+- **动态模型路由与宿主健康检查**：[resolve_models.ts](../skills/shipwright-setup/resolve_models.ts) 实现规划/执行/评审解耦、跨宿主 reasoning effort 映射、声明式 `orca-seats:` 席位（[orca-seats.md](../references/arena/orca-seats.md)）及无可用模型时的 ask-human 兜底门禁（[resolve_models.test.ts](../skills/shipwright-setup/resolve_models.test.ts) 与 [resolver.test.ts](../tests/setup-models/resolver.test.ts) 共 33 项测试通过）。
+- **宿主漂移探测与 Orca 编排**：[probe_hosts.ts](../skills/shipwright-sync-hosts/scripts/probe_hosts.ts) 探测 OpenCode/Codex/Claude Code CLI 漂移；[split_panes.py](../adapters/orca/split_panes.py) 将 Orca worker 标签限制为 2×2 编号分屏；[check_local_landing.ts](../scripts/check_local_landing.ts) 与 [cleanup_merged_worktrees.ts](../scripts/cleanup_merged_worktrees.ts) 加固提交级本地落地校验与 Windows/WSL worktree 清理。
 - **Statechart、评测与交付加固**：[spec.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/spec.ts)、[dot.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/dot.ts) 与 [messages.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/messages.ts) 修复 SANY XML CDATA 注释解析并兼容 TLC 1.8.0 带参数动作名（`spec.test.ts`、`messages.test.ts`、`pipeline.test.ts` 19/19 通过）；[shipwright-deploy](../skills/shipwright-deploy/SKILL.md) 要求打包前检查旧版本号复用；[shipwright-prevent](../skills/shipwright-prevent/SKILL.md) 要求 opt-in 检查提供默认激活证明；[eval.md](../skills/shipwright-flow/playbooks/eval.md) 与 [numbers.md](../skills/shipwright-eval/references/numbers.md) 补齐盲测、阴性对照、消融及 4 类统计陷阱。
 
 ### 早期宿主验收
@@ -177,8 +177,8 @@ diff 改到测试行：有 skill 为 32/32，无 skill 为 27/32。
 
 - **Shipwright 和 pstack 是什么关系？** Shipwright 以 `pstack`（0.15.51 及持续跟进的上游修复）为工程工作流底座，并在此之上扩展四端零 Hook 打包（Codex、Claude Code、Cursor、OpenCode）、动态模型与思考预算路由、宿主漂移探测、Orca 2×2 并行工作树以及显式合并/发布门禁。
 - **多宿主下怎么配置模型路由？** 运行 `shipwright-setup`。它会探测宿主可用模型、为规划/执行/评审角色分配模型与 effort；若无合规模型则触发人工确认，不会静默降级。
-- **怎么验包或检查宿主 CLI 漂移？** 在解压后的插件根目录（Codex 位于 `plugins/` 下）运行 `python scripts/check_distribution.py --root .`。宿主 CLI 升级后运行 `shipwright-sync-hosts` 探测标志与模型目录漂移。
-- **旧版 hooks 怎么处理？** 当前版本零 Hook。旧版 Codex 配置可用 `python scripts/migrate_codex_hooks.py PATH_TO_CONFIG` 预览待清理项，留好备份并停掉宿主后再用 `--apply` 迁移。
+- **怎么验包或检查宿主 CLI 漂移？** 在解压后的插件根目录（Codex 位于 `plugins/` 下）运行 `node scripts/check_distribution.ts --root .`。宿主 CLI 升级后运行 `shipwright-sync-hosts` 探测标志与模型目录漂移。
+- **旧版 hooks 怎么处理？** 当前版本零 Hook。旧版 Codex 配置可用 `node scripts/migrate_codex_hooks.ts PATH_TO_CONFIG` 预览待清理项，留好备份并停掉宿主后再用 `--apply` 迁移。
 - **会自动合并 PR 吗？** 不会。远端合并与发布都需要明确的人工确认，并提供当前候选提交的独立验收证据（见[交付流程](../references/delivery.md)）。
 
 ## 理念

@@ -32,10 +32,10 @@ The reply states disk usage before and after, how much was reclaimed, what was d
 
 ### Auto-clean after landing
 
-Allowed without asking only when every condition holds: this task created the worktree as a temporary worker workspace, `../../scripts/check_local_landing.py` verified its commits as ancestors of the landed SHA, and it is registered, unlocked, and strictly clean (`wip:0`). Then run `../../scripts/cleanup_merged_worktrees.py`:
+Allowed without asking only when every condition holds: this task created the worktree as a temporary worker workspace, `../../scripts/check_local_landing.ts` verified its commits as ancestors of the landed SHA, and it is registered, unlocked, and strictly clean (`wip:0`). Then run `../../scripts/cleanup_merged_worktrees.ts`:
 
 ```sh
-python "<shipwright-root>/scripts/cleanup_merged_worktrees.py" --destination "<absolute-destination>" --branch <branch> --landed <landed-SHA> --worktree "<absolute-worker-worktree>" [--dry-run]
+node "<shipwright-root>/scripts/cleanup_merged_worktrees.ts" --destination "<absolute-destination>" --branch <branch> --landed <landed-SHA> --worktree "<absolute-worker-worktree>" [--dry-run]
 ```
 
 The script deletes nothing when the destination branch or HEAD differs, skips any worktree that fails a check and reports it in `skipped`, and keeps branch refs. Steps in Local landing (`../../references/local-landing.md`). On Windows, complete the handle release order below before it runs.

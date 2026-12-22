@@ -1,5 +1,5 @@
 Paths are from the shipwright repository root, the directory that contains `scripts/` and `skills/`.
-Resolve `scripts/render_html.mjs` and `scripts/render_progress.py` from that root, not from a host-specific skill folder.
+Resolve `scripts/render_html.mjs` and `scripts/render_progress.ts` from that root, not from a host-specific skill folder.
 The bundled renderer keeps its existing page credit unless the user asks for another line via `--footer`.
 Do not screenshot the HTML this renderer produces. Product screenshots follow evidence (`../evidence.md`).
 
@@ -100,7 +100,7 @@ Bad: a page not connected to the platform has an "approve merge" button that onl
 Requested HTML reports and substantial visual review packets use the bundled render entry. Reuse an existing page when updating the same material. Standalone local progress pages use the bundled standard-library script and template:
 
 ```sh
-python scripts/render_progress.py /ABSOLUTE/task.progress.json --output /ABSOLUTE/task.html
+node scripts/render_progress.ts /ABSOLUTE/task.progress.json --output /ABSOLUTE/task.html
 ```
 
 Progress pages, explanation pages, and plan pages are all laid out by scripts/render_html.mjs at the repo root, with no separate answer-me-with-html skill to install. Explanation pages use the Markdown draft directly, not forced into progress JSON. Only HTML is generated; default sheet / blueprint / light, keeping the original header, fonts and sizes, tables, SVG, and automatic layout, with only the toolbar hidden. Draft, components, header fields, and credit syntax: see HTML explainer (`html-explainer.md`). Node.js 20 or newer is required; when the user explicitly specifies another presentation this time, follow that.

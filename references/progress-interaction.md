@@ -19,7 +19,7 @@ HTML explanation pages all use the bundled entry point; no separate page skill i
 Use the same entry point's `help format` for the draft format, and `list` to list components. When changing only one panel of an existing page, see `help patch`; patch keeps the toolbar hidden and keeps a custom credit. Task snapshots are rendered with the bundled script:
 
 ```sh
-python /ABSOLUTE/SKILL/scripts/render_progress.py /ABSOLUTE/task.progress.json --output /ABSOLUTE/task.html
+node /ABSOLUTE/SKILL/scripts/render_progress.ts /ABSOLUTE/task.progress.json --output /ABSOLUTE/task.html
 ```
 
 New snapshots use the target mode `review`, with stages `prepare`, `review`, `human_review`. See the state example (`../assets/progress.example.json`). The script is compatible with existing snapshots. Record text evidence in `evidence`, and links separately in `evidence_href`.
