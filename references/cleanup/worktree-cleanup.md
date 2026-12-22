@@ -2,10 +2,10 @@
 
 This is the playbook that deletes user state with no code review to catch a slip. The gates below are the review.
 
-1. Snapshot and audit. Record `df -h /`, then run `references/cleanup/worktree-audit.sh` from the shipwright repository root:
+1. Snapshot and audit. Record `df -h /`, then run `node references/cleanup/worktree-audit.ts` from the shipwright repository root:
 
    ```sh
-   references/cleanup/worktree-audit.sh [-b <pr-base-ref>] [repo-path]
+   node references/cleanup/worktree-audit.ts [-b <pr-base-ref>] [repo-path]
    ```
 
    The script is read-only. It never deletes. Without `-b` it checks `MERGED` against `origin/HEAD`, so pass `-b origin/<branch>` when pull requests target another branch. It reads paths from `git worktree list`, never from a hand-typed path, because a typed `myrepo-worktrees/x` misses a worktree that lives somewhere else. See encode lessons in structure (`../principles/encode-lessons-in-structure.md`). It classifies each worktree by size, age, merge state, uncommitted work, pull-request state, and the newest chat that touched it, then suggests a bucket. The transcript scan is slow, so run it in the background. See build the lever (`../principles/build-the-lever.md`).

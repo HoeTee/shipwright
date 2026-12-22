@@ -19,6 +19,39 @@ HOSTS = ("codex", "claude-code", "cursor", "opencode")
 PRODUCT = "c86d34b1c25d2061181b98cf43819a3c96ad8a31"
 PAYLOAD = ("adapters", "agents", "assets", "references", "scripts", "skills", "LICENSE", "README.md")
 SKILL_PATH = re.compile(r"skills/([^/]+)/SKILL\.md")
+TEST_DIRS = frozenset({"test", "tests", "__pycache__"})
+TEST_SUFFIXES = (".test.ts", ".test.js", ".test.mjs", ".test-helper.ts", ".compile.ts", ".pyc")
+
+
+def is_test_asset(rel_posix):
+    parts = [p for p in rel_posix.split("/") if p]
+    if not parts:
+        return False
+    if any(part in TEST_DIRS for part in parts[:-1]):
+        return True
+    name = parts[-1]
+    if name.startswith("test_") and name.endswith(".py"):
+        return True
+    return name.endswith(TEST_SUFFIXES)
+
+
+def strip_test_assets(root):
+    for path in list(files(root)):
+        rel = path.relative_to(root).as_posix()
+        if is_test_asset(rel):
+            path.unlink()
+    dirs = sorted((p for p in root.rglob("*") if p.is_dir()), key=lambda p: len(p.parts), reverse=True)
+    for d in dirs:
+        if not any(d.iterdir()):
+            d.rmdir()
+
+
+def normalize_lf(path):
+    data = path.read_bytes()
+    lf = data.replace(b"\r\n", b"\n")
+    if lf != data:
+        path.write_bytes(lf)
+
 
 
 def git(*args):
@@ -105,6 +138,7 @@ def build_host(stage, name, source, commit, version, expected):
     if name == "opencode":
         write_json(plugin / "opencode.json", {"skills": ["./skills"]})
         script(plugin, "scripts/build_opencode_index.py")
+        normalize_lf(plugin / "skills/index.json")
         script(plugin, "scripts/build_opencode_index.py", "--check")
         catalog = json.loads((plugin / "skills/index.json").read_bytes())
         if {entry["name"] for entry in catalog["skills"]} != expected:
@@ -159,6 +193,10 @@ def build(commit, output):
         if public_names(p.relative_to(source).as_posix() for p in files(source)) != expected:
             raise ValueError("The public skill set differs from the committed catalog")
 
+        script(source, "scripts/build_opencode_index.py", "--check")
+        strip_test_assets(source)
+        script(source, "scripts/build_opencode_index.py")
+        normalize_lf(source / "skills/index.json")
         script(source, "scripts/build_opencode_index.py", "--check")
 
         metadata = {}

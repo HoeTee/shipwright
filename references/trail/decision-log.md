@@ -29,10 +29,10 @@ ts	phase	decision	why	evidence	result
 
 Write each entry the way you would tell a teammate what you did. Plain words, concrete actions. shipwright-write applies to log text too.
 
-Use `references/trail/log.sh`, resolved from the shipwright repository root:
+Use `references/trail/log.ts`, resolved from the shipwright repository root:
 
 ```sh
-references/trail/log.sh <logfile> <phase> <decision> <why> <evidence> <result>
+node references/trail/log.ts <logfile> <phase> <decision> <why> <evidence> <result>
 ```
 
 It stamps `ts`, writes the header on first use, strips stray tabs and newlines, and prefixes any cell starting with `=`, `+`, `-`, or `@` with a single quote. A bare `printf` appending a row works too, but mind those same bytes if cells come from generated or user-supplied text.

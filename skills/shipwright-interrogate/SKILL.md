@@ -6,7 +6,7 @@ description: "Several adversaries each prove problems with run results. Use for:
 # shipwright-interrogate
 
 When to use: a high-risk or contested design where, beyond ordinary review, someone must try to falsify it with run results.
-When not to use: ordinary changes use shipwright-review. This skill only reports; it does not change code.
+When not to use: ordinary changes use shipwright-review. Paper-level project necessity, tech-stack, or overall architecture interrogation uses shipwright-audit (`architecture` / `taste` focus) or shipwright-architect. This skill only reports; it does not change code.
 
 ## Procedure
 

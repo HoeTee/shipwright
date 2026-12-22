@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 
 FENCE = re.compile(r"^```[^\n]*\n.*?^```\s*$", re.M | re.S)
-REFERENCE = re.compile(r"`((?:\.\.?/)[^`\s<>*{}$]+\.(?:md|py|js|mjs|json|sh|css|html))`")
+REFERENCE = re.compile(r"`((?:\.\.?/)[^`\s<>*{}$]+\.(?:md|py|js|mjs|ts|json|sh|css|html))`")
 BASE_REQUIRED = (
     "skills",
     "references",

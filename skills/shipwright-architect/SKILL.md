@@ -16,7 +16,7 @@ First understand every system the new code will touch. Run shipwright-how on eac
 
 ## Phase B. Sketch
 
-Write how callers use it first: README-style usage plus two or three real call sites. Derive the types from the usage; when the two disagree, change the types. Then hand off to shipwright-arena, with `references/runner-prompt.md` as each candidate's prompt. At least two structurally different approaches, even when the first looks good enough. This is the principle exhaust-the-design-space (`../../references/principles/exhaust-the-design-space.md`). Before synthesis, screen each one with `references/design-red-flags.md`. Compare interface depth and prefer hiding complexity behind a smaller public surface. Ongoing structure checks live in shipwright-structure; this list is the screen for the design step.
+Write how callers use it first: README-style usage plus two or three real call sites. Derive the types from the usage; when the two disagree, change the types. Then hand off to shipwright-arena, with `references/runner-prompt.md` as each candidate's prompt. At least two structurally different approaches, even when the first looks good enough. This is the principle exhaust-the-design-space (`../../references/principles/exhaust-the-design-space.md`). Before synthesis, screen each one with `references/design-red-flags.md`; for a whole project, new service, or cross-system design, also run the 8-dimension check in `../../references/architecture-taste.md`. Compare interface depth and prefer hiding complexity behind a smaller public surface. Ongoing structure checks live in shipwright-structure; this list is the screen for the design step.
 
 ## Phase C. Agree
 

@@ -18,12 +18,12 @@ Keep only one TSV. One decision per row. Cells are single-line. The evidence col
 Append with the repo's script; it writes the time, adds the header, and blocks leading characters that spreadsheet software would treat as formulas:
 
 ```sh
-references/trail/log.sh <logfile> <phase> <decision> <why> <evidence> <result>
+node references/trail/log.ts <logfile> <phase> <decision> <why> <evidence> <result>
 ```
 
 The path is relative to the shipwright repo root. Record only forks, a step done and verified, turns or rollbacks, blocks, and gates fixed. One row per loop round. Obvious actions are not recorded.
 
-Not committed by default. Put it at `decisions.tsv` in the working directory; with several things in parallel, at `.audit/<task-slug>.tsv`, excluded from git. `references/trail/log.sh` enforces this automatically for any log inside a git worktree by appending its path to the repository's local `info/exclude` without editing `.gitignore` (a bare `printf` does not, leaving the log in `git status`). Commit it only when reviewers must rely on this log to trust the result, using `git add -f` when `log.sh` excluded it. Screenshots do not go into git; the evidence column points to paths per Evidence (`../../references/evidence.md`) or PR attachments.
+Not committed by default. Put it at `decisions.tsv` in the working directory; with several things in parallel, at `.audit/<task-slug>.tsv`, excluded from git. `references/trail/log.ts` enforces this automatically for any log inside a git worktree by appending its path to the repository's local `info/exclude` without editing `.gitignore` (a bare `printf` does not, leaving the log in `git status`). Commit it only when reviewers must rely on this log to trust the result, using `git add -f` when `log.ts` excluded it. Screenshots do not go into git; the evidence column points to paths per Evidence (`../../references/evidence.md`) or PR attachments.
 
 Append only. When a row is wrong, add a new row superseding it; do not edit old rows.
 

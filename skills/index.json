@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "shipwright-architect",
-      "version": "2ba53b3f881f",
+      "version": "b77b93c34704",
       "files": [
         "SKILL.md",
         "references/design-red-flags.md",
@@ -20,7 +20,7 @@
     },
     {
       "name": "shipwright-audit",
-      "version": "864334c32413",
+      "version": "3ddf0e3c6dec",
       "files": [
         "SKILL.md",
         "references/deps.md",
@@ -36,7 +36,7 @@
     },
     {
       "name": "shipwright-autopilot",
-      "version": "ecfbaabb40a5",
+      "version": "f60862ccf933",
       "files": [
         "SKILL.md",
         "references/autonomous-run.md",
@@ -87,7 +87,7 @@
     },
     {
       "name": "shipwright-cleanup",
-      "version": "033c1281dbfc",
+      "version": "5b75ca5acab8",
       "files": [
         "SKILL.md"
       ]
@@ -166,7 +166,7 @@
     },
     {
       "name": "shipwright-flow",
-      "version": "59990973836e",
+      "version": "98beb6798db6",
       "files": [
         "SKILL.md",
         "playbooks/attribution.md",
@@ -226,7 +226,7 @@
     },
     {
       "name": "shipwright-interrogate",
-      "version": "1cb4206f3764",
+      "version": "9fb1ac6d98bb",
       "files": [
         "SKILL.md",
         "references/brief.md",
@@ -488,7 +488,7 @@
     },
     {
       "name": "shipwright-ship",
-      "version": "1cc41aaa168a",
+      "version": "fd06348ee4dd",
       "files": [
         "SKILL.md",
         "assets/github-review-threads.graphql",
@@ -568,7 +568,7 @@
     },
     {
       "name": "shipwright-sync-hosts",
-      "version": "146910f6e4f6",
+      "version": "5bea8e339915",
       "files": [
         "SKILL.md",
         "scripts/probe_hosts.py",
@@ -597,7 +597,7 @@
     },
     {
       "name": "shipwright-trail",
-      "version": "011ae42fa04c",
+      "version": "e1ee50c7e607",
       "files": [
         "SKILL.md"
       ]

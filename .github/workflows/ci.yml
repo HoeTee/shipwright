@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: ['20', '24']
+        node-version: ['22', '24']
     steps:
       - uses: actions/checkout@v6
         with:
@@ -26,7 +26,6 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           package-manager-cache: false
-      - uses: oven-sh/setup-bun@v2
       - name: Run regression and renderer integrity tests
         run: python -B -m unittest discover -s scripts -v
       - name: Verify model setup and Orca routing
@@ -35,11 +34,17 @@ jobs:
           python -B -m unittest discover -s tests/orca-dispatch -v
       - name: Verify delivery and local landing
         run: python -B tests/delivery/check_delivery.py "$RUNNER_TEMP/shipwright-delivery"
-      - name: Build and validate the four host packages
-        run: python -B packaging/build.py --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/shipwright-packages"
+      - name: Build and validate the four host packages (with test asset filtering)
+        run: |
+          python -B packaging/build.py --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/shipwright-packages"
+          python -B -m unittest tests/wave1/test_packaging_filter.py -v
       - name: Run shipwright-eval tests and selftest
         run: |
           python -B -m unittest discover -s skills/shipwright-eval/scripts -v
           python -B skills/shipwright-eval/scripts/selftest.py
-      - name: Run the original plan checker
-        run: bun test skills/shipwright-autopilot/scripts/check-plan.test.ts
+      - name: Run Node.js native TypeScript tests (zero Bun)
+        run: |
+          node --test skills/shipwright-autopilot/scripts/check-plan.test.ts
+          node --test skills/shipwright-ship/scripts/watch-pr/github.test.ts skills/shipwright-ship/scripts/watch-pr/policy.test.ts
+          node --test tests/wave1/ts-scripts.test.ts
+          node --test skills/shipwright-prove-create/scripts/statechart/test/spec.test.ts skills/shipwright-prove-create/scripts/statechart/test/messages.test.ts skills/shipwright-prove-create/scripts/statechart/test/pipeline.test.ts
