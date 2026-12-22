@@ -47,7 +47,7 @@ def main():
     paths = [
         "skills/shipwright-flow/SKILL.md", "references/flow-handoff.md", PLAYBOOK,
         "references/project-work.md", "references/setup/models.md",
-        "skills/shipwright-setup/resolve_models.py", "skills/shipwright-swarm/SKILL.md",
+        "skills/shipwright-setup/resolve_models.ts", "skills/shipwright-swarm/SKILL.md",
         "adapters/dispatch.md", "adapters/orca/dispatch.py", "adapters/orca/skills/shipwright-orca/SKILL.md",
     ]
     pins = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in paths}

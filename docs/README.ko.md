@@ -78,7 +78,7 @@ shipwright/
   references/             공통 작업, 모델 라우팅, 드리프트, 전달 규칙
   adapters/               호스트 디스패치 및 Orca 2x2 분할 창 어댑터
   scripts/                검증, 로컬 착지 점검, worktree 정리, HTML 렌더러
-  packaging/build.py      Git 커밋에서 4개 호스트용 제로 훅 ZIP 패키지 빌드
+  packaging/build.ts      Git 커밋에서 4개 호스트용 제로 훅 ZIP 패키지 빌드
 ```
 
 ## 빠른 시작
@@ -124,7 +124,7 @@ shipwright/
 Python 3.11+ 및 Git이 필요하며, HTML 보고서와 statechart 테스트에는 Node.js 20+가 필요합니다.
 
 ```powershell
-python -B packaging/build.py --commit (git rev-parse HEAD) --output ./shipwright-packages
+node packaging/build.ts --commit (git rev-parse HEAD) --output ./shipwright-packages
 ```
 
 Bash에서는 `--commit`에 `$(git rev-parse HEAD)`를 전달하고 새 출력 디렉터리를 지정하세요. 설치 후 `shipwright-setup`으로 호스트별 모델 라우팅을 설정할 수 있습니다([models.md](../references/setup/models.md)).
@@ -137,8 +137,8 @@ GitHub CI가 Node.js 20과 Node.js 24에서 4개 호스트용 제로 훅 패키�
 
 `v1.2.0` 테스트 스위트로 검증된 핵심 역량:
 
-- **동적 모델 라우팅 및 호스트 상태 점검**: [resolve_models.py](../skills/shipwright-setup/resolve_models.py)가 계획·구현·리뷰 좌석을 분리하고 호스트별 reasoning effort 매핑, 선언형 `orca-seats:`([orca-seats.md](../references/arena/orca-seats.md)), 적합 모델 부재 시 ask-human 폴백 게이트를 강제합니다([test_resolve_models.py](../skills/shipwright-setup/test_resolve_models.py) 및 [test_resolver.py](../tests/setup-models/test_resolver.py) 총 33개 테스트 통과).
-- **호스트 드리프트 점검 및 Orca 병렬 실행**: [probe_hosts.py](../skills/shipwright-sync-hosts/scripts/probe_hosts.py)가 OpenCode·Codex·Claude Code CLI 드리프트를 탐지하고, [split_panes.py](../adapters/orca/split_panes.py)가 Orca 워커 탭을 번호가 붙은 2×2로 제한하며, [check_local_landing.py](../scripts/check_local_landing.py)와 [cleanup_merged_worktrees.py](../scripts/cleanup_merged_worktrees.py)가 커밋 단위 착지 검증과 Windows/WSL 워크트리 정리를 보장합니다.
+- **동적 모델 라우팅 및 호스트 상태 점검**: [resolve_models.ts](../skills/shipwright-setup/resolve_models.ts)가 계획·구현·리뷰 좌석을 분리하고 호스트별 reasoning effort 매핑, 선언형 `orca-seats:`([orca-seats.md](../references/arena/orca-seats.md)), 적합 모델 부재 시 ask-human 폴백 게이트를 강제합니다([resolve_models.test.ts](../skills/shipwright-setup/resolve_models.test.ts) 및 [resolver.test.ts](../tests/setup-models/resolver.test.ts) 총 33개 테스트 통과).
+- **호스트 드리프트 점검 및 Orca 병렬 실행**: [probe_hosts.ts](../skills/shipwright-sync-hosts/scripts/probe_hosts.ts)가 OpenCode·Codex·Claude Code CLI 드리프트를 탐지하고, [split_panes.py](../adapters/orca/split_panes.py)가 Orca 워커 탭을 번호가 붙은 2×2로 제한하며, [check_local_landing.ts](../scripts/check_local_landing.ts)와 [cleanup_merged_worktrees.ts](../scripts/cleanup_merged_worktrees.ts)가 커밋 단위 착지 검증과 Windows/WSL 워크트리 정리를 보장합니다.
 - **Statechart·평가·배포 강화**: [spec.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/spec.ts), [dot.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/dot.ts), [messages.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/messages.ts)가 SANY XML CDATA 주석과 TLC 1.8.0 매개변수화 액션 이름을 처리하며(`spec.test.ts`, `messages.test.ts`, `pipeline.test.ts` 19/19 통과), [shipwright-deploy](../skills/shipwright-deploy/SKILL.md)의 버전 재사용 방지, [shipwright-prevent](../skills/shipwright-prevent/SKILL.md)의 opt-in 활성화 증거 요구, [eval.md](../skills/shipwright-flow/playbooks/eval.md) 및 [numbers.md](../skills/shipwright-eval/references/numbers.md)의 4가지 측정 함정 점검을 포함합니다.
 
 ### 이전 호스트 인수 검증
@@ -177,8 +177,8 @@ diff에 테스트 줄이 포함된 실행은 스킬 사용 32/32, 스킬 없음 
 
 - **Shipwright와 pstack은 어떤 관계인가요?** Shipwright는 `pstack`(0.15.51 및 지속적인 업스트림 수정)을 워크플로 토대로 삼고, Codex·Claude Code·Cursor·OpenCode용 제로 훅 패키징, 동적 모델 라우팅, 호스트 드리프트 점검, Orca 2×2 병렬 워크트리, 명시적 머지/릴리스 게이트를 확장합니다.
 - **멀티 호스트 모델 라우팅은 어떻게 설정하나요?** `shipwright-setup`을 실행하세요. 사용 가능한 모델을 탐지해 계획·구현·리뷰 역할과 추론 예산을 배정하며, 적합한 모델이 없으면 몰래 대체하지 않고 사람에게 확인합니다.
-- **패키지 검증이나 호스트 CLI 드리프트 확인은 어떻게 하나요?** 압축 해제한 플러그인 루트(Codex는 `plugins/` 하위)에서 `python scripts/check_distribution.py --root .`를 실행합니다. 호스트 CLI 업그레이드 후에는 `shipwright-sync-hosts`로 드리프트를 점검하세요.
-- **기존 훅은 어떻게 처리되나요?** Shipwright는 훅을 등록하지 않습니다. 이전 Codex 프로필의 레거시 훅은 `python scripts/migrate_codex_hooks.py PATH_TO_CONFIG`로 미리 확인한 뒤 백업과 호스트 종료 후 `--apply`로 정리할 수 있습니다.
+- **패키지 검증이나 호스트 CLI 드리프트 확인은 어떻게 하나요?** 압축 해제한 플러그인 루트(Codex는 `plugins/` 하위)에서 `node scripts/check_distribution.ts --root .`를 실행합니다. 호스트 CLI 업그레이드 후에는 `shipwright-sync-hosts`로 드리프트를 점검하세요.
+- **기존 훅은 어떻게 처리되나요?** Shipwright는 훅을 등록하지 않습니다. 이전 Codex 프로필의 레거시 훅은 `node scripts/migrate_codex_hooks.ts PATH_TO_CONFIG`로 미리 확인한 뒤 백업과 호스트 종료 후 `--apply`로 정리할 수 있습니다.
 - **PR을 자동으로 머지하나요?** 아니요. 원격 머지와 릴리스에는 해당 커밋에 대한 독립 검증 증거와 사람의 명시적 승인이 반드시 필요합니다([delivery.md](../references/delivery.md)).
 
 ## 철학

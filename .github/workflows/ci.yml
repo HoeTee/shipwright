@@ -26,24 +26,24 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           package-manager-cache: false
-      - name: Run regression and renderer integrity tests
-        run: python -B -m unittest discover -s scripts -v
-      - name: Verify model setup and Orca routing
+      - name: Run remaining Python regression and Orca routing tests
         run: |
-          python -B -m unittest discover -s tests/setup-models -v
+          python -B -m unittest discover -s scripts -v
           python -B -m unittest discover -s tests/orca-dispatch -v
       - name: Verify delivery and local landing
         run: python -B tests/delivery/check_delivery.py "$RUNNER_TEMP/shipwright-delivery"
       - name: Build and validate the four host packages (with test asset filtering)
         run: |
-          python -B packaging/build.py --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/shipwright-packages"
-          python -B -m unittest tests/wave1/test_packaging_filter.py -v
+          node packaging/build.ts --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/shipwright-packages"
+          node --test tests/wave1/packaging-filter.test.ts
       - name: Run shipwright-eval tests and selftest
         run: |
           python -B -m unittest discover -s skills/shipwright-eval/scripts -v
           python -B skills/shipwright-eval/scripts/selftest.py
-      - name: Run Node.js native TypeScript tests (zero Bun)
+      - name: Run Node.js native TypeScript tests (zero Bun, zero npm install)
         run: |
+          node --test scripts/check_local_landing.test.ts scripts/cleanup_merged_worktrees.test.ts scripts/render_progress.test.ts
+          node --test skills/shipwright-setup/resolve_models.test.ts tests/setup-models/resolver.test.ts skills/shipwright-sync-hosts/scripts/probe_hosts.test.ts
           node --test skills/shipwright-autopilot/scripts/check-plan.test.ts
           node --test skills/shipwright-ship/scripts/watch-pr/github.test.ts skills/shipwright-ship/scripts/watch-pr/policy.test.ts
           node --test tests/wave1/ts-scripts.test.ts

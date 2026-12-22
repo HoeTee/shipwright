@@ -25,7 +25,7 @@ node scripts/render_html.mjs patch answer.html --panel A --from panel.md --no-op
 Progress pages use the same layout. The state source is JSON; the script only renders a snapshot, does not watch PRs, and does not approve on the user's behalf:
 
 ```sh
-python scripts/render_progress.py task.progress.json --output task.html
+node scripts/render_progress.ts task.progress.json --output task.html
 ```
 
 When maintaining a requested progress page, update the same HTML and state source for the same task. A plan's result page is `plans/reports/<plan-filename>.html`. A one-off result page needs only its render input and output. Drafts, components, and attribution follow HTML explainer (`../../references/recap/html-explainer.md`). Progress, blockers, and status words follow Progress (`../../references/recap/progress-interaction.md`).

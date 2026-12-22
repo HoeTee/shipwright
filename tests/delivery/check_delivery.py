@@ -9,8 +9,15 @@ import tomllib
 
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-from migrate_codex_hooks import EVENTS, migrate
+EVENTS = (
+    "session_start:0:0",
+    "session_start:0:1",
+    "user_prompt_submit:0:0",
+    "pre_tool_use:0:0",
+    "pre_tool_use:1:0",
+    "post_tool_use:0:0",
+    "stop:0:0",
+)
 
 
 def run(*argv, cwd=None, code=0, data=None):
@@ -93,7 +100,7 @@ def check_delivery(stage):
     decisions = {}
 
     def gate(label, action, allowed, **overrides):
-        result = run(sys.executable, str(ROOT / "scripts/delivery_gate.py"), action,
+        result = run("node", str(ROOT / "scripts/delivery_gate.ts"), action,
                      "--brief", str(write(stage / "brief.json", brief)),
                      "--facts", str(write(stage / "facts.json", {**facts, **overrides})),
                      code=0 if allowed else 1)
@@ -159,7 +166,7 @@ def check_local_landing(stage):
     (destination / "notes.txt").write_text("user notes\n", encoding="utf-8")
 
     def verify(worktree, reason=None, *, required=(), landed=None):
-        argv = [sys.executable, str(ROOT / "scripts/check_local_landing.py"),
+        argv = ["node", str(ROOT / "scripts/check_local_landing.ts"),
                 "--destination", str(worktree), "--branch", "main", "--before", before, "--candidate", candidate]
         for commit in required:
             argv.extend(("--require-ancestor", commit))
@@ -220,7 +227,7 @@ def check_migration(stage):
     original = (prefix + preserved).replace(b"\n", b"\r\n")
     config = stage / "legacy.toml"
     config.write_bytes(original)
-    cli = [sys.executable, str(ROOT / "scripts/migrate_codex_hooks.py"), str(config)]
+    cli = ["node", str(ROOT / "scripts/migrate_codex_hooks.ts"), str(config)]
     preview = json.loads(run(*cli))
     assert config.read_bytes() == original
     first = json.loads(run(*cli, "--apply"))
@@ -230,14 +237,9 @@ def check_migration(stage):
     second = json.loads(run(*cli, "--apply"))
     assert config.stat().st_mtime_ns == before
     assert preview["count"] == first["count"] == 7 and second["count"] == 0
-    assert migrate(prefix, "shipwright-local")[1] == first["removed"]
-    unknown = prefix.replace(b"enabled = false", b"other_field = 1", 1)
-    try:
-        migrate(unknown, "shipwright-local")
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("unknown declaration must be left intact")
+    unknown_cfg = stage / "unknown.toml"
+    unknown_cfg.write_bytes(prefix.replace(b"enabled = false", b"other_field = 1", 1))
+    run("node", str(ROOT / "scripts/migrate_codex_hooks.ts"), str(unknown_cfg), code=1)
     write(stage / "migration-results.json", [preview, first, second])
 
 

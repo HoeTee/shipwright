@@ -10,10 +10,10 @@ Use the existing `./flow-handoff.md` brief. Read `./process.md` for authorizatio
 
 ## External operation check
 
-Before each scoped push, PR opening, follow-up mutation, comment, review request or merge, compare the action's target and evidence with the user grant and fresh forge observations. Use `../scripts/delivery_gate.py` with the v1 brief and a JSON fact record. The command checks local Git identity and supplied observations. Collect the observations yourself through the selected trusted forge and enforce the final head precondition at the forge. Use the target repository and PR recorded in the brief. Keep an ordinary read-only status query in the existing check route.
+Before each scoped push, PR opening, follow-up mutation, comment, review request or merge, compare the action's target and evidence with the user grant and fresh forge observations. Use `../scripts/delivery_gate.ts` with the v1 brief and a JSON fact record. The command checks local Git identity and supplied observations. Collect the observations yourself through the selected trusted forge and enforce the final head precondition at the forge. Use the target repository and PR recorded in the brief. Keep an ordinary read-only status query in the existing check route.
 
 ```text
-python scripts/delivery_gate.py open_pr --brief brief.json --facts facts.json
+node scripts/delivery_gate.ts open_pr --brief brief.json --facts facts.json
 ```
 
 The operation names in `authorization.operations` are `push`, `open_pr`, `follow_up`, `comment`, `request_review`, `rewrite` and `merge`. Record destination and any limits in the brief's authorization constraints. The opening grant includes feature-branch push. A follow-up grant covers its scoped CI and repair steps. Record each separately authorized side effect before invoking it. An approval on behalf of a reviewer, an administrative bypass and automatic future merging are outside the landing route.
