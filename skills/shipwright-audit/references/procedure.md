@@ -37,7 +37,7 @@ A focus argument (`security`, `perf`, `tests`, `architecture`, `taste`) runs rec
 
 ## After the workers return
 
-Vet, rank, and present with `vet.md`. Rank with `scripts/rank_findings.py`. Then stop and wait for which findings become plans.
+Vet, rank, and present with `vet.md`. Rank with `scripts/rank_findings.ts`. Then stop and wait for which findings become plans.
 
 ## Tone
 

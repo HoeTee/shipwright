@@ -4,7 +4,7 @@ Mine the question bank from the repo's own git history, show it to a human once 
 
 Reference answers and hidden tests live in `plans/eval/bank/`. They never appear in the candidate environment. Questions where both arms score full marks are listed separately in the report and not used to prove a difference.
 
-Mining and export use `scripts/mine_questions.py` and `scripts/export_workspace.py`. Task statements must then be rewritten in a user's voice without leaking the answer. The scripts leave the original commit message.
+Mining and export use `scripts/mine_questions.ts` and `scripts/export_workspace.ts`. Task statements must then be rewritten in a user's voice without leaking the answer. The scripts leave the original commit message.
 
 ## Task kinds
 
@@ -20,14 +20,14 @@ Mining and export use `scripts/mine_questions.py` and `scripts/export_workspace.
 The candidate environment exports only the pre-fix code:
 
 ```sh
-python skills/shipwright-eval/scripts/export_workspace.py <repo> <sha>^ /tmp/shipwright-eval-<plan-id>/run-07/order-service --drop <hidden-test>
+node skills/shipwright-eval/scripts/export_workspace.ts <repo> <sha>^ /tmp/shipwright-eval-<plan-id>/run-07/order-service --drop <hidden-test>
 ```
 
 The export directory has no `.git` and no `plans/`.
 
 ## Gauge
 
-Before any run that costs money, run `python skills/shipwright-eval/scripts/selftest.py`.
+Before any run that costs money, run `node skills/shipwright-eval/scripts/selftest.ts`.
 
 - Each question's reference answer must pass the hidden checks.
 - Known bad answers must be caught. A security question's bad reference is code that is correct on the happy path and fails on adversarial input. A correctness gate that only checks the happy path scores it full marks.
@@ -44,11 +44,11 @@ For questions that need tests, look not only at whether tests were written but a
 
 Tests fail: caught. Tests still pass: missed. No injectable site in the code: record `no-site`, not counted as caught. The catch rate is a primary metric. Writing tests is good; test files do not count as bloat in "lines changed".
 
-The implementation is `inject_bug` and `test_strength` in `scripts/mine_questions.py`.
+The implementation is `inject_bug` and `test_strength` in `scripts/mine_questions.ts`.
 
 ## Show once
 
-`mine_questions.py` writes `candidates.json` and `candidates.md`. Show `candidates.md` to a human once. After the human deletes unwanted questions, freeze it as `plans/eval/bank/bank.json`. Reuse it from then on.
+`mine_questions.ts` writes `candidates.json` and `candidates.md`. Show `candidates.md` to a human once. After the human deletes unwanted questions, freeze it as `plans/eval/bank/bank.json`. Reuse it from then on.
 
 When a commit message looks like it contains a secret, password, or token, the script marks it `possible_sensitive`. Such questions stay out of the frozen bank by default unless a human explicitly keeps them.
 

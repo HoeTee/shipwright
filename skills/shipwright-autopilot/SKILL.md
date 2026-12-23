@@ -32,7 +32,7 @@ The three files below are not read by default. Open them only when the operator 
 - `references/orchestrate.md`: one coordinator dispatches several PRs and reads the artifacts and diffs, not just the summaries. One verdict covers one SHA.
 - `references/stack.md`: stacked PRs, stopping at a verified state that can be handed to a human.
 - `references/lanes.md`: ten measured lanes. Screenshots go to `/tmp/shipwright-<plan-id>/<short-sha>/laneNN-<slug>.png`. Human-review screenshots and the 30–60 second video always belong to shipwright-signoff and do not depend on this file.
-- `scripts/check-plan.mjs` is the upstream format check and does not run by default. It requires the host wake command from the upstream English skeleton. `scripts/check_lanes.py` without `--enable` only reports disabled.
+- `scripts/check-plan.mjs` is the upstream format check and does not run by default. It requires the host wake command from the upstream English skeleton. `scripts/check_lanes.ts` without `--enable` only reports disabled.
 
 autopilot-full is not in this plugin. Do not execute any sentence that allows merging on your own.
 

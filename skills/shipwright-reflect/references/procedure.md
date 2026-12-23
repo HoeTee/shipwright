@@ -12,7 +12,7 @@ Invoke when the user says "reflect" or the session is being closed and they aske
 
 Before fanning out, find this conversation's transcript in the active workspace's session directory. Do not search every project's directory. That crosses workspace boundaries and reads private chats from unrelated projects.
 
-`scripts/find_transcript.py` checks only the layouts below for this workspace. If it prints no path, pass a tight digest of the session instead.
+`scripts/find_transcript.ts` checks only the layouts below for this workspace. If it prints no path, pass a tight digest of the session instead.
 
 - **Claude Code:** `~/.claude/projects/<slug>/<session-id>.jsonl`, where `<slug>` is the workspace path with every character that is not a letter or digit turned into `-`.
 - **Codex:** `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`. Keep only files whose first line has `payload.cwd` equal to the workspace path.

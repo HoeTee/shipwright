@@ -4,10 +4,10 @@ Read on initial setup and when the user stops watching. Keep the host and permis
 
 ## One check
 
-Use `../scripts/run_watch.py` as the schedule's entry point. It calls the selected host with an argument array, writes a log, and holds an OS file lock for the whole child process. Run `--dry-run` first; it prints the repository identity and argv without invoking an agent or acquiring a lock.
+Use `../scripts/run_watch.ts` as the schedule's entry point. It calls the selected host with an argument array, writes a log, and holds a repository lock for the whole child process. Run `--dry-run` first; it prints the repository identity and argv without invoking an agent or acquiring a lock.
 
 ```text
-python <plugin-root>/skills/shipwright-watch/scripts/run_watch.py --repo <absolute-repo-path> --host <host> --dry-run
+node <plugin-root>/skills/shipwright-watch/scripts/run_watch.ts --repo <absolute-repo-path> --host <host> --dry-run
 ```
 
 Host values: `claude`, `codex`, `opencode`, `cursor-agent`. The corresponding commands are `claude -p`, `codex exec`, `opencode run`, and `cursor-agent -p`. Use the selected host; the examples do not choose one for the user. Use its existing permission settings; do not add bypass flags.
@@ -25,23 +25,23 @@ The OS releases a lock when its owner exits, including a crash. A running check 
 Create the state directory, then add one cron entry. Replace every placeholder with the verified absolute value; quote paths and use the selected host.
 
 ```bash
-*/30 * * * * "/absolute/python3" "/plugin-root/skills/shipwright-watch/scripts/run_watch.py" --repo "/absolute/repo path" --host <host> # shipwright-watch-<repo-key>
+*/30 * * * * "/absolute/node" "/plugin-root/skills/shipwright-watch/scripts/run_watch.ts" --repo "/absolute/repo path" --host <host> # shipwright-watch-<repo-key>
 ```
 
 ## macOS
 
-Use launchd with `StartInterval` 1800 and `ProgramArguments` as separate strings: Python executable, absolute runner path, `--repo`, absolute repo path, `--host`, selected host. XML-escape path characters. Do not embed a shell command with nested quoting. Use label `dev.shipwright.watch.<repo-key>` and save its exact plist path for removal. Verify the argument array before loading the plist.
+Use launchd with `StartInterval` 1800 and `ProgramArguments` as separate strings: Node executable, absolute runner path, `--repo`, absolute repo path, `--host`, selected host. XML-escape path characters. Do not embed a shell command with nested quoting. Use label `dev.shipwright.watch.<repo-key>` and save its exact plist path for removal. Verify the argument array before loading the plist.
 
 ## Windows
 
-Write a separate PowerShell runner script, then schedule that file. This keeps task arguments separate from the agent prompt and handles paths with spaces. Fill in the Python executable, plugin path, repository path, selected host, and dry-run repository key. The following creates a schedule only when the watch task authorizes installation.
+Write a separate PowerShell runner script, then schedule that file. This keeps task arguments separate from the agent prompt and handles paths with spaces. Fill in the Node executable, plugin path, repository path, selected host, and dry-run repository key. The following creates a schedule only when the watch task authorizes installation.
 
 ```powershell
 $watchFolder = Join-Path $env:USERPROFILE '.shipwright'
 New-Item -ItemType Directory -Force -Path $watchFolder | Out-Null
 $watchScript = Join-Path $watchFolder 'watch-<repo-key>.ps1'
 @'
-& '<python-executable>' '<plugin-root>/skills/shipwright-watch/scripts/run_watch.py' --repo '<absolute-repo-path>' --host '<host>'
+& '<node-executable>' '<plugin-root>/skills/shipwright-watch/scripts/run_watch.ts' --repo '<absolute-repo-path>' --host '<host>'
 exit $LASTEXITCODE
 '@ | Set-Content -LiteralPath $watchScript -Encoding utf8
 $watchShell = (Get-Process -Id $PID).Path

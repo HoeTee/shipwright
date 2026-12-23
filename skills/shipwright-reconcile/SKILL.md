@@ -12,7 +12,7 @@ When `plans/` is used for something else, the directory is `advisor-plans/`. Num
 
 ## Procedure
 
-1. Read `plans/README.md` and every plan. List statuses with `scripts/reconcile_plans.py`. BLOCKED and IN PROGRESS are flagged as needing attention.
+1. Read `plans/README.md` and every plan. List statuses with `scripts/reconcile_plans.ts`. BLOCKED and IN PROGRESS are flagged as needing attention.
 2. Handle them per `references/reconcile.md`:
    - DONE: spot-check only cheap done criteria on the current HEAD. If they hold, mark rechecked in the index.
    - BLOCKED: read the reason and check in the code whether the obstacle is still there. If the approach fundamentally changed, take a new number; if it is just a refresh, edit the original file. If it will not be done, mark REJECTED with a one-line reason.

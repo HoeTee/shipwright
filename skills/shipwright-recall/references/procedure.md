@@ -1,6 +1,6 @@
 # Recall procedure
 
-One specific prior chat is `session-pickup.md`, not this procedure. The review-shaped companion is `method.md`. Locating transcript files is `scripts/find_sessions.py`.
+One specific prior chat is `session-pickup.md`, not this procedure. The review-shaped companion is `method.md`. Locating transcript files is `scripts/find_sessions.ts`.
 
 Before starting or resuming work, rebuild the recent working context and hand back a tight capsule of where things stand and what to do next. Read only what the in-scope threads need, then stop.
 
@@ -18,7 +18,7 @@ This plugin targets Codex, Claude Code, and OpenCode. Cursor and Pi paths stay s
 - **Cursor:** `~/.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>.jsonl`. `<slug>` is the workspace path with the leading slash dropped and each `/` turned into `-`.
 - **Pi:** `~/.pi/agent/sessions/--<slug>--/<timestamp>_<id>.jsonl`. `<slug>` drops the leading slash and turns each `/` into `-`, and the directory is wrapped in `--`.
 
-`scripts/find_sessions.py` prints matching paths and modification times. It does not print transcript bodies.
+`scripts/find_sessions.ts` prints matching paths and modification times. It does not print transcript bodies.
 
 ## Steps
 

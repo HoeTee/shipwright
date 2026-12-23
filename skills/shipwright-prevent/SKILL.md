@@ -17,7 +17,7 @@ This skill changes repo structure so the next person, who only opens nearby file
 3. Handle the other instances of the same class within this change's impact scope in one go. The rule text is in Repeated defect class (`references/repeated-class.md`).
 4. Fix the most common class now, one commit per class. A new check must fail on the real old error or an equivalent bad input and pass after the fix. Local and CI run the same command. For a check behind an opt-in switch, prove that the switch is enabled in the configuration the normal workflow uses and that the workflow runs the check; a replay with the switch forced on does not count as activation proof. If the check is inactive or lacks activation proof, record it as pending, not shipped.
 5. Exceptions are written on the offending line: reason, expiry date, and human approval.
-6. Keep a rule table in the agent instruction file, with English headers `Rule` and `Enforcement`. Run `scripts/check_rule_table.py`. Rows held only by docs, comments, or reminders make the script fail.
+6. Keep a rule table in the agent instruction file, with English headers `Rule` and `Enforcement`. Run `scripts/check_rule_table.ts`. Rows held only by docs, comments, or reminders make the script fail.
 7. When you correct again, fix this occurrence first, then add the rule. A rule already written but without enforcement is a recurrence: raise it to a higher layer in the same change. When a class of error has become impossible, delete its rule.
 
 The principle encode-lessons-in-structure (`../../references/principles/encode-lessons-in-structure.md`) is in the shared directory, see principles (`../../references/principles/README.md`). When structure can stop it, keep only the structure; do not add a reminder paragraph too.

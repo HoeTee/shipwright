@@ -1,6 +1,6 @@
 #!/bin/sh
-# Install commander with the Python installer, then run the watcher.
+# Install commander with the Node installer, then run the watcher.
 set -eu
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
-python3 "$here/../bootstrap.py"
+node "$here/../bootstrap.ts"
 exec node "$here/cli.ts" "$@"

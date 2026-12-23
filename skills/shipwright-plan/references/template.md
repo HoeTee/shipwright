@@ -166,7 +166,7 @@ Machine-checkable. ALL must hold:
 - [ ] `pnpm typecheck` exits 0
 - [ ] `pnpm test` exits 0; new tests for <X> exist and pass
 - [ ] `grep -rn "<old pattern>" src/` returns no matches
-- [ ] Complete scope check passes against the execution baseline and returned candidate, including committed/staged/unstaged/new files (`skills/shipwright-fix/scripts/check_scope.py` from the plugin root; repeat `--allow` for each scope entry). A bare `git status` cannot detect committed scope escapes.
+- [ ] Complete scope check passes against the execution baseline and returned candidate, including committed/staged/unstaged/new files (`skills/shipwright-fix/scripts/check_scope.ts` from the plugin root; repeat `--allow` for each scope entry). A bare `git status` cannot detect committed scope escapes.
 - [ ] Windows `core.autocrlf=true` baseline drift is recorded under Scope (or "none observed"); line-ending-only diffs are classified as formatting noise, not functional or out-of-scope edits
 - [ ] Gate Tier honored: `LOW` closed with unit tests + static checks + lightweight independent verification; `MED`/`HIGH` closed by an independent zero-history Verifier/Tester on the live gate (no coding session bootstrapped a container/browser stack for a `LOW` fix)
 - [ ] Verbose build/test/lint output was redirected to logs under `.shipwright/evidence/`; only `tail -n 25` or error lines were read into context

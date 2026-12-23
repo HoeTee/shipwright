@@ -14,7 +14,7 @@ Downgrade, correct, or reject. Record rejections in the index's "Findings consid
 
 ## Ordering
 
-Present the vetted findings ordered by leverage: impact ÷ effort, discounted by confidence and by the risk of the fix. The repeatable sort is `scripts/rank_findings.py`. Tiebreakers, in order:
+Present the vetted findings ordered by leverage: impact ÷ effort, discounted by confidence and by the risk of the fix. The repeatable sort is `scripts/rank_findings.ts`. Tiebreakers, in order:
 
 1. Anything that unblocks other findings (a verification baseline, characterization tests) floats up.
 2. Security findings with HIGH confidence float above equivalent-leverage non-security findings.

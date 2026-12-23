@@ -53,8 +53,8 @@ When improving steadily against one metric, follow Hillclimb (`references/hillcl
 
 ## Scripts
 
-- `scripts/summarize_runs.py`: median, range, spread, and whether it is undecidable.
-- `scripts/decision_log.py`: appends one hill-climb row to a `decision.tsv` outside the repo.
+- `scripts/summarize_runs.ts`: median, range, spread, and whether it is undecidable.
+- `scripts/decision_log.ts`: appends one hill-climb row to a `decision.tsv` outside the repo.
 
 ## Read next
 

@@ -25,7 +25,7 @@ First, read recent commits, reverts, review comments, agent instruction files, a
 
 Then fix the most frequent classes now, one commit each. Prove each new check fails on a real past mistake. Run the same command locally and in CI. Exceptions go on the offending line with a reason, an expiry date, and a human's approval.
 
-`scripts/check_rule_table.py` reads the rule table and exits non-zero when a row is enforced only by prose.
+`scripts/check_rule_table.ts` reads the rule table and exits non-zero when a row is enforced only by prose.
 
 ## Keep the rule table
 

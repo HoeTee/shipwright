@@ -28,11 +28,11 @@ Optional several versions: 2 to 4 candidate variants against the previous releas
 
 ## Isolation
 
-Each run gets a brand-new temp directory, with code exported from the pre-fix version by `scripts/export_workspace.py`. The export has no `.git`. Ponytail once leaked the answer because the candidate saw repo commit messages; some hosts show recent commit messages to the model. Also delete `plans/` and the hidden tests. Name the directory like an ordinary project, e.g. `/tmp/shipwright-eval-<plan-id>/run-07/order-service`.
+Each run gets a brand-new temp directory, with code exported from the pre-fix version by `scripts/export_workspace.ts`. The export has no `.git`. Ponytail once leaked the answer because the candidate saw repo commit messages; some hosts show recent commit messages to the model. Also delete `plans/` and the hidden tests. Name the directory like an ordinary project, e.g. `/tmp/shipwright-eval-<plan-id>/run-07/order-service`.
 
 Turn off project rule files and auto memory, and load only the plugins this arm should load. Prove what was actually loaded with the run logs: the treatment arm read the skill under test, the control arm did not. Once a control was contaminated by a hook that quietly installed the skill under test in every arm, and the gap vanished. If the logs do not match, the verdict is undecidable and those numbers are not used.
 
-All arms alternate by question within the same eval, so time-of-day and model drift hit each arm equally. The order comes from `interleave` in `scripts/stats.py`: each round, each question, rotating through arms. Timeouts, crashes, and no delivery are counted as they are, never quietly dropped.
+All arms alternate by question within the same eval, so time-of-day and model drift hit each arm equally. The order comes from `interleave` in `scripts/stats.ts`: each round, each question, rotating through arms. Timeouts, crashes, and no delivery are counted as they are, never quietly dropped.
 
 ## Steps
 

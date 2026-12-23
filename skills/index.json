@@ -20,7 +20,7 @@
     },
     {
       "name": "shipwright-audit",
-      "version": "3ddf0e3c6dec",
+      "version": "70a1b790f897",
       "files": [
         "SKILL.md",
         "references/deps.md",
@@ -30,13 +30,13 @@
         "references/quick.md",
         "references/subagent-brief.md",
         "references/vet.md",
-        "scripts/rank_findings.py",
-        "scripts/test_rank_findings.py"
+        "scripts/rank_findings.test.ts",
+        "scripts/rank_findings.ts"
       ]
     },
     {
       "name": "shipwright-autopilot",
-      "version": "f60862ccf933",
+      "version": "02117762af2d",
       "files": [
         "SKILL.md",
         "references/autonomous-run.md",
@@ -47,8 +47,8 @@
         "references/stack.md",
         "scripts/check-plan.mjs",
         "scripts/check-plan.test.ts",
-        "scripts/check_lanes.py",
-        "scripts/test_check_lanes.py"
+        "scripts/check_lanes.test.ts",
+        "scripts/check_lanes.ts"
       ]
     },
     {
@@ -62,7 +62,7 @@
     },
     {
       "name": "shipwright-build",
-      "version": "d3cb6078e3b8",
+      "version": "3c5009dfd8f9",
       "files": [
         "SKILL.md",
         "references/bugfix.md",
@@ -70,9 +70,9 @@
         "references/feature.md",
         "references/perf.md",
         "references/refactor.md",
-        "scripts/code_map.py",
-        "scripts/save_evidence.py",
-        "scripts/test_build_scripts.py"
+        "scripts/build_scripts.test.ts",
+        "scripts/code_map.ts",
+        "scripts/save_evidence.ts"
       ]
     },
     {
@@ -103,11 +103,12 @@
     },
     {
       "name": "shipwright-debt",
-      "version": "fac10a187104",
+      "version": "1da37b3b272f",
       "files": [
         "SKILL.md",
         "references/ledger.md",
-        "scripts/scan_shortcuts.py"
+        "scripts/scan_shortcuts.test.ts",
+        "scripts/scan_shortcuts.ts"
       ]
     },
     {
@@ -121,52 +122,52 @@
     },
     {
       "name": "shipwright-diagnose",
-      "version": "28f6a0c96e1b",
+      "version": "8de52d918aca",
       "files": [
         "SKILL.md",
         "references/reproduce.md",
         "references/runtime-forensics.md",
         "references/trace-forensics.md",
-        "scripts/test_trace_to_sqlite.py",
-        "scripts/trace_to_sqlite.py"
+        "scripts/trace_to_sqlite.test.ts",
+        "scripts/trace_to_sqlite.ts"
       ]
     },
     {
       "name": "shipwright-eval",
-      "version": "d98bcd0a0ed0",
+      "version": "ef92dd0649d6",
       "files": [
         "SKILL.md",
         "references/blinding.md",
         "references/iterate.md",
         "references/numbers.md",
         "references/question-bank.md",
-        "scripts/export_workspace.py",
-        "scripts/mine_questions.py",
-        "scripts/render_report.py",
-        "scripts/selftest.py",
-        "scripts/stats.py",
-        "scripts/test_export_and_report.py",
-        "scripts/test_mine_questions.py",
-        "scripts/test_stats.py"
+        "scripts/export_and_report.test.ts",
+        "scripts/export_workspace.ts",
+        "scripts/mine_questions.test.ts",
+        "scripts/mine_questions.ts",
+        "scripts/render_report.ts",
+        "scripts/selftest.ts",
+        "scripts/stats.test.ts",
+        "scripts/stats.ts"
       ]
     },
     {
       "name": "shipwright-fix",
-      "version": "79791b0387aa",
+      "version": "87eb40901e2e",
       "files": [
         "SKILL.md",
         "references/loop.md",
         "references/stale-evidence.md",
         "references/verdict.md",
-        "scripts/check_scope.py",
-        "scripts/review_count.py",
-        "scripts/test_review_count.py",
-        "scripts/test_scope.py"
+        "scripts/check_scope.ts",
+        "scripts/review_count.test.ts",
+        "scripts/review_count.ts",
+        "scripts/scope.test.ts"
       ]
     },
     {
       "name": "shipwright-flow",
-      "version": "d0360da87d14",
+      "version": "ae26f47cbcda",
       "files": [
         "SKILL.md",
         "playbooks/attribution.md",
@@ -235,19 +236,19 @@
     },
     {
       "name": "shipwright-land",
-      "version": "98242e72702b",
+      "version": "2b4a2776121e",
       "files": [
         "SKILL.md",
         "references/after-review.md",
         "references/batch-ci.md",
         "references/shipping.md",
-        "scripts/patch_id.py",
-        "scripts/test_patch_id.py"
+        "scripts/patch_id.test.ts",
+        "scripts/patch_id.ts"
       ]
     },
     {
       "name": "shipwright-lean",
-      "version": "82f07461541c",
+      "version": "916c8a36a44d",
       "files": [
         "SKILL.md",
         "references/lean-checks.md",
@@ -263,20 +264,21 @@
     },
     {
       "name": "shipwright-perf",
-      "version": "44d0ac405665",
+      "version": "f4ba2288b19b",
       "files": [
         "SKILL.md",
         "references/benchmark-checklist.md",
         "references/hillclimb.md",
         "references/mantras.md",
         "references/performance-checks.md",
-        "scripts/decision_log.py",
-        "scripts/summarize_runs.py"
+        "scripts/decision_log.ts",
+        "scripts/perf_scripts.test.ts",
+        "scripts/summarize_runs.ts"
       ]
     },
     {
       "name": "shipwright-plan",
-      "version": "78c846185dcc",
+      "version": "9d4f62c16b0e",
       "files": [
         "SKILL.md",
         "references/example.md",
@@ -290,12 +292,13 @@
     },
     {
       "name": "shipwright-prevent",
-      "version": "4b3f8581fb6c",
+      "version": "1a37ea4ea34e",
       "files": [
         "SKILL.md",
         "references/correct.md",
         "references/repeated-class.md",
-        "scripts/check_rule_table.py"
+        "scripts/check_rule_table.test.ts",
+        "scripts/check_rule_table.ts"
       ]
     },
     {
@@ -384,14 +387,14 @@
     },
     {
       "name": "shipwright-recall",
-      "version": "ab9eb8e877df",
+      "version": "7123cc3e8fd0",
       "files": [
         "SKILL.md",
         "references/method.md",
         "references/procedure.md",
         "references/session-pickup.md",
-        "scripts/find_sessions.py",
-        "scripts/test_find_sessions.py"
+        "scripts/find_sessions.test.ts",
+        "scripts/find_sessions.ts"
       ]
     },
     {
@@ -403,12 +406,12 @@
     },
     {
       "name": "shipwright-reconcile",
-      "version": "2b04214b2235",
+      "version": "c28005d18eaa",
       "files": [
         "SKILL.md",
         "references/reconcile.md",
-        "scripts/reconcile_plans.py",
-        "scripts/test_reconcile_plans.py"
+        "scripts/reconcile_plans.test.ts",
+        "scripts/reconcile_plans.ts"
       ]
     },
     {
@@ -421,7 +424,7 @@
     },
     {
       "name": "shipwright-reflect",
-      "version": "7ed45a9c5ea3",
+      "version": "740f2bb13530",
       "files": [
         "SKILL.md",
         "references/divergent-reviewer.md",
@@ -429,7 +432,8 @@
         "references/procedure.md",
         "references/synthesizer.md",
         "references/tooling-reviewer.md",
-        "scripts/find_transcript.py"
+        "scripts/find_transcript.test.ts",
+        "scripts/find_transcript.ts"
       ]
     },
     {
@@ -469,12 +473,13 @@
     },
     {
       "name": "shipwright-security",
-      "version": "251a8bbf0143",
+      "version": "01405285b1a4",
       "files": [
         "SKILL.md",
         "references/risk.md",
         "references/security-checks.md",
-        "scripts/filter_advisories.py"
+        "scripts/filter_advisories.test.ts",
+        "scripts/filter_advisories.ts"
       ]
     },
     {
@@ -488,7 +493,7 @@
     },
     {
       "name": "shipwright-ship",
-      "version": "fd06348ee4dd",
+      "version": "1afe865f3d20",
       "files": [
         "SKILL.md",
         "assets/github-review-threads.graphql",
@@ -503,12 +508,12 @@
         "references/timing.md",
         "references/triage.md",
         "references/watcher.md",
-        "scripts/bootstrap.py",
-        "scripts/classify_ci.py",
-        "scripts/gitee_api.py",
+        "scripts/bootstrap.ts",
+        "scripts/classify_ci.test.ts",
+        "scripts/classify_ci.ts",
+        "scripts/gitee_api.ts",
         "scripts/package-lock.json",
         "scripts/package.json",
-        "scripts/test_classify_ci.py",
         "scripts/watch-pr/cli.test.ts",
         "scripts/watch-pr/cli.ts",
         "scripts/watch-pr/fakes.test-helper.ts",
@@ -525,15 +530,15 @@
     },
     {
       "name": "shipwright-signoff",
-      "version": "4d267ec26a47",
+      "version": "27cd79a6141c",
       "files": [
         "SKILL.md",
         "references/business-tasks.md",
         "references/html.md",
         "references/interaction-gate.md",
         "references/packet.md",
-        "scripts/render_signoff.py",
-        "scripts/test_render_signoff.py"
+        "scripts/render_signoff.test.ts",
+        "scripts/render_signoff.ts"
       ]
     },
     {
@@ -545,10 +550,11 @@
     },
     {
       "name": "shipwright-statechart",
-      "version": "4500b064f4b8",
+      "version": "a40b515c34c6",
       "files": [
         "SKILL.md",
-        "scripts/check_model.py"
+        "scripts/check_model.test.ts",
+        "scripts/check_model.ts"
       ]
     },
     {
@@ -626,20 +632,20 @@
     },
     {
       "name": "shipwright-watch",
-      "version": "765b3b10460e",
+      "version": "ff63425a4f02",
       "files": [
         "SKILL.md",
         "references/brief.md",
         "references/defaults.md",
         "references/intake.md",
         "references/schedule.md",
-        "scripts/run_watch.py",
-        "scripts/test_run_watch.py"
+        "scripts/run_watch.test.ts",
+        "scripts/run_watch.ts"
       ]
     },
     {
       "name": "shipwright-why",
-      "version": "20bc34ef16cb",
+      "version": "ce3e4c207e57",
       "files": [
         "SKILL.md",
         "references/epistemics.md",
@@ -656,8 +662,8 @@
         "references/sources/sentry.md",
         "references/sources/slack.md",
         "references/synthesizer-prompt.md",
-        "scripts/code_archaeology.py",
-        "scripts/test_code_archaeology.py"
+        "scripts/code_archaeology.test.ts",
+        "scripts/code_archaeology.ts"
       ]
     },
     {

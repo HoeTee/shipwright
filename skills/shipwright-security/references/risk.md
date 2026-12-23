@@ -43,9 +43,9 @@ Lifecycle states the same rule: keep the design decisions that still hold, and v
 Read-only ecosystem audit, then filter:
 
 ```bash
-npm audit --json | python skills/shipwright-security/scripts/filter_advisories.py --ecosystem npm
-pip-audit --format json | python skills/shipwright-security/scripts/filter_advisories.py --ecosystem pip
-cargo audit --json | python skills/shipwright-security/scripts/filter_advisories.py --ecosystem cargo
+npm audit --json | node skills/shipwright-security/scripts/filter_advisories.ts --ecosystem npm
+pip-audit --format json | node skills/shipwright-security/scripts/filter_advisories.ts --ecosystem pip
+cargo audit --json | node skills/shipwright-security/scripts/filter_advisories.ts --ecosystem cargo
 ```
 
 Run the command the repo already uses. Do not install packages to perform the audit. Report a critical or high advisory only when it affects reachable runtime code or a build or distribution path. The script does not fetch exploit details and does not run them.
