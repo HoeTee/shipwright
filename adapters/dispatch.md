@@ -5,7 +5,7 @@ Use the package root that supplied this skill. Carry the [Flow v1 task brief](..
 At an authorized dispatch step, run the shared host check from the loaded package:
 
 ```text
-python <package>/adapters/orca/dispatch.py route
+node <package>/adapters/orca/dispatch.ts route
 ```
 
 Add `--orca` for an explicit Orca request. Add `--worker` if the host supplied a worker preamble. When the current conversation already has an Orca Run, add `--run <id>` to require its exact binding. Run this in the current agent's shell. An installed executable, a workspace path or a session ID pasted into a conversation does not identify the caller.

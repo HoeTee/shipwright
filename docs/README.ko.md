@@ -121,7 +121,7 @@ shipwright/
 
 ### 소스에서 빌드
 
-Python 3.11+ 및 Git이 필요하며, HTML 보고서와 statechart 테스트에는 Node.js 20+가 필요합니다.
+Node.js 22+ 및 Git만 필요합니다(단일 런타임, Python 불필요, `npm install` 불필요).
 
 ```powershell
 node packaging/build.ts --commit (git rev-parse HEAD) --output ./shipwright-packages
@@ -138,7 +138,7 @@ GitHub CI가 Node.js 20과 Node.js 24에서 4개 호스트용 제로 훅 패키�
 `v1.2.0` 테스트 스위트로 검증된 핵심 역량:
 
 - **동적 모델 라우팅 및 호스트 상태 점검**: [resolve_models.ts](../skills/shipwright-setup/resolve_models.ts)가 계획·구현·리뷰 좌석을 분리하고 호스트별 reasoning effort 매핑, 선언형 `orca-seats:`([orca-seats.md](../references/arena/orca-seats.md)), 적합 모델 부재 시 ask-human 폴백 게이트를 강제합니다([resolve_models.test.ts](../skills/shipwright-setup/resolve_models.test.ts) 및 [resolver.test.ts](../tests/setup-models/resolver.test.ts) 총 33개 테스트 통과).
-- **호스트 드리프트 점검 및 Orca 병렬 실행**: [probe_hosts.ts](../skills/shipwright-sync-hosts/scripts/probe_hosts.ts)가 OpenCode·Codex·Claude Code CLI 드리프트를 탐지하고, [split_panes.py](../adapters/orca/split_panes.py)가 Orca 워커 탭을 번호가 붙은 2×2로 제한하며, [check_local_landing.ts](../scripts/check_local_landing.ts)와 [cleanup_merged_worktrees.ts](../scripts/cleanup_merged_worktrees.ts)가 커밋 단위 착지 검증과 Windows/WSL 워크트리 정리를 보장합니다.
+- **호스트 드리프트 점검 및 Orca 병렬 실행**: [probe_hosts.ts](../skills/shipwright-sync-hosts/scripts/probe_hosts.ts)가 OpenCode·Codex·Claude Code CLI 드리프트를 탐지하고, [split_panes.ts](../adapters/orca/split_panes.ts)가 Orca 워커 탭을 번호가 붙은 2×2로 제한하며, [check_local_landing.ts](../scripts/check_local_landing.ts)와 [cleanup_merged_worktrees.ts](../scripts/cleanup_merged_worktrees.ts)가 커밋 단위 착지 검증과 Windows/WSL 워크트리 정리를 보장합니다.
 - **Statechart·평가·배포 강화**: [spec.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/spec.ts), [dot.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/dot.ts), [messages.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/messages.ts)가 SANY XML CDATA 주석과 TLC 1.8.0 매개변수화 액션 이름을 처리하며(`spec.test.ts`, `messages.test.ts`, `pipeline.test.ts` 19/19 통과), [shipwright-deploy](../skills/shipwright-deploy/SKILL.md)의 버전 재사용 방지, [shipwright-prevent](../skills/shipwright-prevent/SKILL.md)의 opt-in 활성화 증거 요구, [eval.md](../skills/shipwright-flow/playbooks/eval.md) 및 [numbers.md](../skills/shipwright-eval/references/numbers.md)의 4가지 측정 함정 점검을 포함합니다.
 
 ### 이전 호스트 인수 검증

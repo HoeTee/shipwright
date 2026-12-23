@@ -21,7 +21,7 @@ export const BASE_REQUIRED = [
   "references",
   "scripts",
   "assets",
-  "scripts/verification_state.py",
+  "scripts/verification_state.ts",
   "scripts/render_html.mjs",
   "scripts/vendor/answer-me-with-html/am.mjs",
   "references/verification-lifecycle.md",
@@ -100,25 +100,15 @@ function walkFiles(dir: string): string[] {
   return results;
 }
 
-function resolveMigratingScript(root: string, stem: string): string {
-  const tsPath = `${stem}.ts`;
-  const pyPath = `${stem}.py`;
-  if (fs.existsSync(path.join(root, tsPath))) return tsPath;
-  if (fs.existsSync(path.join(root, pyPath))) return pyPath;
-  return tsPath;
-}
-
 export function required(root: string): string[] {
-  const deliveryGate = resolveMigratingScript(root, "scripts/delivery_gate");
-  const localLanding = resolveMigratingScript(root, "scripts/check_local_landing");
   const codex = isFileSafe(path.join(root, MANIFESTS[0]))
     ? ["scripts/migrate_codex_hooks.ts"]
     : [];
   return [
     ...BASE_REQUIRED,
-    deliveryGate,
-    localLanding,
-    "scripts/run_opencode_verified.py",
+    "scripts/delivery_gate.ts",
+    "scripts/check_local_landing.ts",
+    "scripts/run_opencode_verified.ts",
     ...codex,
   ];
 }

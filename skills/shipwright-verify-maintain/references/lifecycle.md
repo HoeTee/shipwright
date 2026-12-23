@@ -27,8 +27,8 @@ Supply the semantic specification through stdin with the actual runner, behavior
 ```
 
 ```text
-python scripts/verification_state.py --project PROJECT check --task TASK --spec -
-python scripts/verification_state.py --project PROJECT check --task TASK --id CHECK_ID
+node scripts/verification_state.ts --project PROJECT check --task TASK --spec -
+node scripts/verification_state.ts --project PROJECT check --task TASK --id CHECK_ID
 ```
 
 `check --spec -` supplies mechanical defaults, defines, and executes once through the existing runner. Use the returned check id only for a needed rerun. `argv` holds literal argument tokens without shell quoting. An explicit `min_tests` requires an objective count at least that large; an unknown count blocks. The result includes evidence references, asset facts, and `maintenance.view_ref`.
@@ -40,7 +40,7 @@ After the final relevant edits and checks, review every H3 class, including whet
 ```
 
 ```text
-python scripts/verification_state.py --project PROJECT complete --session SESSION --task TASK --review -
+node scripts/verification_state.ts --project PROJECT complete --session SESSION --task TASK --review -
 ```
 
 Use actual decisions. Set `new_assets` to `none_needed`, `addressed`, or `blocked` and explain the basis. Only a matching review permits deriving unchanged rows from trustworthy unchanged or absent facts. An absent class may still need a new asset. The program derives machine fields and runtime evidence; do not copy snapshots or construct evidence paths. Changes to inputs, verifiers, assets, the environment, or task generation require a fresh view and judgment. `complete` validates the task and session without rerunning checks. No preceding `validate` or repeated success query is needed. See `../../../references/verification-lifecycle.md` for the schema and classes.

@@ -25,25 +25,25 @@ The coordinator performs these steps from its own Orca chat or bound terminal. U
 
 ```powershell
 $run = 'run_fa045ae0927f'
-$adapter = Join-Path $package 'adapters/orca/dispatch.py'
-$prepare = Join-Path $package 'tests/orca-dispatch/prepare_orders.py'
+$adapter = Join-Path $package 'adapters/orca/dispatch.ts'
+$prepare = Join-Path $package 'tests/orca-dispatch/prepare_orders.ts'
 $base = (git -C $fixture rev-parse HEAD).Trim()
-python -B $adapter route --orca --run $run
+node $adapter route --orca --run $run
 foreach ($part in 'filter', 'export') {
-    python -B $prepare $part --project $fixture --repo $repo --base $base `
+    node $prepare $part --project $fixture --repo $repo --base $base `
         --model-request "$audit/model-request.json" --settings "$audit/model-settings.md" `
         --output "$audit/$part.json" --evidence "$audit/$part-evidence"
-    python -B $adapter create "$audit/$part.json" --run $run --audit $audit
+    node $adapter create "$audit/$part.json" --run $run --audit $audit
 }
 ```
 
-Confirm that both Tasks are ready. Run the independent `start` calls in the same round per the exact CLI guide's parallel-start reference. In the PowerShell form, launch two Python processes with the same argument order as the following command. Give each its own output and error logs. If Orca cannot create two Git worktrees concurrently, inspect recorded effects before taking the recovery action from its receipt.
+Confirm that both Tasks are ready. Run the independent `start` calls in the same round per the exact CLI guide's parallel-start reference. In the PowerShell form, launch two Node processes with the same argument order as the following command. Give each its own output and error logs. If Orca cannot create two Git worktrees concurrently, inspect recorded effects before taking the recovery action from its receipt.
 
 ```powershell
-python -B $adapter start "$audit/filter.json" --run $run --audit $audit
-python -B $adapter start "$audit/export.json" --run $run --audit $audit
-python -B $adapter observe "$audit/filter.json" --run $run --audit $audit
-python -B $adapter observe "$audit/export.json" --run $run --audit $audit
+node $adapter start "$audit/filter.json" --run $run --audit $audit
+node $adapter start "$audit/export.json" --run $run --audit $audit
+node $adapter observe "$audit/filter.json" --run $run --audit $audit
+node $adapter observe "$audit/export.json" --run $run --audit $audit
 ```
 
 End the turn and let Orca wake the coordinator. Process the supplied mail rows with the private skill. If a live recovery case occurs, save the original receipt, request inspection and existing effects. The local simulation covers an unknown reply, idempotent replay, authorized retry and late old Dispatch without creating a live failure.
@@ -52,12 +52,12 @@ After both settlements, verify the two commits touch only their owned files. In 
 
 ```powershell
 $integrated = (git -C $integrationWorktree rev-parse HEAD).Trim()
-python -B $prepare combined --project $integrationWorktree --repo $repo --base $integrated `
+node $prepare combined --project $integrationWorktree --repo $repo --base $integrated `
     --dep $filterTask --dep $exportTask --contains $filterCommit --contains $exportCommit `
     --model-request "$audit/model-request.json" --settings "$audit/model-settings.md" `
     --output "$audit/combined.json" --evidence "$audit/combined-evidence"
-python -B $adapter create "$audit/combined.json" --run $run --audit $audit
-python -B $adapter start "$audit/combined.json" --run $run --audit $audit
+node $adapter create "$audit/combined.json" --run $run --audit $audit
+node $adapter start "$audit/combined.json" --run $run --audit $audit
 ```
 
 Use the existing local Playwright install and browser. On this machine the previously verified paths are:

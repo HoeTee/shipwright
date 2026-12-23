@@ -121,7 +121,7 @@ shipwright/
 
 ### ソースからビルドする
 
-Python 3.11 以上と Git が必要です。HTML レポートと statechart テストには Node.js 20 以上が必要です。
+必要なのは Node.js 22 以上と Git のみ（単一ランタイム、Python 不要、`npm install` 不要）。
 
 ```powershell
 node packaging/build.ts --commit (git rev-parse HEAD) --output ./shipwright-packages
@@ -138,7 +138,7 @@ GitHub CI が Node.js 20 と Node.js 24 で 4 ホスト向けゼロフックパ�
 `v1.2.0` でリポジトリのテストスイートにより確認された主な機能：
 
 - **動的モデルルーティングとホスト健全性チェック**：[resolve_models.ts](../skills/shipwright-setup/resolve_models.ts) が計画・実装・レビュー席を分離し、推論コストのマッピング、宣言的 `orca-seats:`（[orca-seats.md](../references/arena/orca-seats.md)）、候補不在時の ask-human フォールバックゲートを制御（[resolve_models.test.ts](../skills/shipwright-setup/resolve_models.test.ts) と [resolver.test.ts](../tests/setup-models/resolver.test.ts) 計 33 テスト通過）。
-- **ホストドリフト検知と Orca 並列運用**：[probe_hosts.ts](../skills/shipwright-sync-hosts/scripts/probe_hosts.ts) で OpenCode・Codex・Claude Code の CLI 変更を検知。[split_panes.py](../adapters/orca/split_panes.py) で Orca ワーカータブを番号付き 2×2 上限に制御。[check_local_landing.ts](../scripts/check_local_landing.ts) と [cleanup_merged_worktrees.ts](../scripts/cleanup_merged_worktrees.ts) でコミット紐付け着地検証と Windows/WSL ワークツリー後始末を保証。
+- **ホストドリフト検知と Orca 並列運用**：[probe_hosts.ts](../skills/shipwright-sync-hosts/scripts/probe_hosts.ts) で OpenCode・Codex・Claude Code の CLI 変更を検知。[split_panes.ts](../adapters/orca/split_panes.ts) で Orca ワーカータブを番号付き 2×2 上限に制御。[check_local_landing.ts](../scripts/check_local_landing.ts) と [cleanup_merged_worktrees.ts](../scripts/cleanup_merged_worktrees.ts) でコミット紐付け着地検証と Windows/WSL ワークツリー後始末を保証。
 - **Statechart・評価・デリバリー強化**：[spec.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/spec.ts)・[dot.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/dot.ts)・[messages.ts](../skills/shipwright-prove-create/scripts/statechart/frontends/messages.ts) が SANY XML の CDATA コメントと TLC 1.8.0 引数付きアクション名に対応（`spec.test.ts`・`messages.test.ts`・`pipeline.test.ts` 19/19 通過）。[shipwright-deploy](../skills/shipwright-deploy/SKILL.md) のバージョン再利用チェック、[shipwright-prevent](../skills/shipwright-prevent/SKILL.md) の opt-in 有効化証明、[eval.md](../skills/shipwright-flow/playbooks/eval.md) と [numbers.md](../skills/shipwright-eval/references/numbers.md) の 4 つの計測トラップ対策を収録。
 
 ### 過去のホスト受け入れ試験

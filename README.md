@@ -121,7 +121,7 @@ Fastest path: download the ZIP for your host from [v1.2.0](https://github.com/Ho
 
 ### Build from source
 
-Requires Python 3.11+ and Git. HTML reports and statechart tests require Node.js 20+.
+Requires Node.js 22+ and Git (single runtime, zero Python, zero `npm install`).
 
 ```powershell
 node packaging/build.ts --commit (git rev-parse HEAD) --output ./shipwright-packages
@@ -138,7 +138,7 @@ GitHub CI builds and validates all four zero-hook host packages (Codex, Claude C
 Capabilities verified by the repo's test suites in `v1.2.0`:
 
 - **Dynamic model routing & host health**: [resolve_models.ts](skills/shipwright-setup/resolve_models.ts) decouples planning, execution, and review seats, maps reasoning effort across hosts, supports declarative `orca-seats:` ([orca-seats.md](references/arena/orca-seats.md)), and enforces an ask-human fallback gate when no eligible model matches (33 tests in [resolve_models.test.ts](skills/shipwright-setup/resolve_models.test.ts) and [resolver.test.ts](tests/setup-models/resolver.test.ts)).
-- **Host drift & Orca execution**: [probe_hosts.ts](skills/shipwright-sync-hosts/scripts/probe_hosts.ts) probes OpenCode, Codex, and Claude Code CLI drift; [split_panes.py](adapters/orca/split_panes.py) caps Orca worker tabs at 2×2 with numbering; [check_local_landing.ts](scripts/check_local_landing.ts) and [cleanup_merged_worktrees.ts](scripts/cleanup_merged_worktrees.ts) enforce commit-bound landing and Windows/WSL worktree hygiene.
+- **Host drift & Orca execution**: [probe_hosts.ts](skills/shipwright-sync-hosts/scripts/probe_hosts.ts) probes OpenCode, Codex, and Claude Code CLI drift; [split_panes.ts](adapters/orca/split_panes.ts) caps Orca worker tabs at 2×2 with numbering; [check_local_landing.ts](scripts/check_local_landing.ts) and [cleanup_merged_worktrees.ts](scripts/cleanup_merged_worktrees.ts) enforce commit-bound landing and Windows/WSL worktree hygiene.
 - **Statechart, eval, and delivery hardening**: [spec.ts](skills/shipwright-prove-create/scripts/statechart/frontends/spec.ts), [dot.ts](skills/shipwright-prove-create/scripts/statechart/frontends/dot.ts), and [messages.ts](skills/shipwright-prove-create/scripts/statechart/frontends/messages.ts) handle SANY XML CDATA comments and TLC 1.8.0 parameterized action names (19/19 Node tests in `spec.test.ts`, `messages.test.ts`, and `pipeline.test.ts`); [shipwright-deploy](skills/shipwright-deploy/SKILL.md) checks for version reuse before packaging; [shipwright-prevent](skills/shipwright-prevent/SKILL.md) requires activation proof for opt-in checks; [eval.md](skills/shipwright-flow/playbooks/eval.md) and [numbers.md](skills/shipwright-eval/references/numbers.md) cover blinding, negative controls, ablation, and four measurement traps.
 
 ### Earlier host acceptance

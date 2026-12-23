@@ -19,19 +19,15 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
       - uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node-version }}
           package-manager-cache: false
-      - name: Run remaining Python regression and Orca routing tests
+      - name: Verify zero Python files remain repo-wide
         run: |
-          python -B -m unittest discover -s scripts -v
-          python -B -m unittest discover -s tests/orca-dispatch -v
-      - name: Verify delivery and local landing
-        run: python -B tests/delivery/check_delivery.py "$RUNNER_TEMP/shipwright-delivery"
+          test -z "$(git ls-files '*.py')"
+      - name: Verify delivery, hook migration, and local landing
+        run: node tests/delivery/check_delivery.ts "$RUNNER_TEMP/shipwright-delivery"
       - name: Build and validate the four host packages (with test asset filtering)
         run: |
           node packaging/build.ts --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/shipwright-packages"
@@ -40,11 +36,10 @@ jobs:
         run: |
           node --test skills/shipwright-eval/scripts/export_and_report.test.ts skills/shipwright-eval/scripts/mine_questions.test.ts skills/shipwright-eval/scripts/stats.test.ts
           node skills/shipwright-eval/scripts/selftest.ts
-      - name: Verify zero Python files remain under skills/
+      - name: Run Node.js native TypeScript tests (zero Python, zero Bun, zero npm install)
         run: |
-          test -z "$(git ls-files 'skills/*.py')"
-      - name: Run Node.js native TypeScript tests (zero Bun, zero npm install)
-        run: |
+          node --test adapters/orca/split_panes.test.ts tests/orca-dispatch/dispatch.test.ts
+          node --test scripts/agent_trace.test.ts scripts/gitee_api.test.ts scripts/repo_ops_labels.test.ts scripts/run_opencode_verified.test.ts
           node --test scripts/check_local_landing.test.ts scripts/cleanup_merged_worktrees.test.ts scripts/render_progress.test.ts
           node --test skills/shipwright-setup/resolve_models.test.ts tests/setup-models/resolver.test.ts skills/shipwright-sync-hosts/scripts/probe_hosts.test.ts
           node --test skills/shipwright-audit/scripts/rank_findings.test.ts skills/shipwright-signoff/scripts/render_signoff.test.ts
