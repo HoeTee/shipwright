@@ -32,7 +32,7 @@ When not to use: choosing a model for one dispatch (shipwright-setup), proving t
 Return one line per checklist row, then the verdict.
 
 ```text
-hosts.opencode.flags_sample | --dir missing | breaking CLI or flag change | scripts/run_opencode_verified.py
+hosts.opencode.flags_sample | --dir missing | breaking CLI or flag change | scripts/run_opencode_verified.ts
 opencode_config.missing_limit_context_models | 15 entries | config health gap | skills/shipwright-setup/resolve_models.ts
 hosts.claude.version | 2.1.201 (Claude Code) | no drift | -
 verdict: 1 breaking, 1 health gap, no patch applied (read-only)

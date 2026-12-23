@@ -2,7 +2,7 @@
 
 This file is the execution contract for local project assets. It does not modify or override a Shipwright skill, `skills/`, `references/`, `bootstrap/`, or `assets/`. Project business rules, checks, harness code, samples, and evidence remain in the project being worked on.
 
-The canonical implementation is `../scripts/verification_state.py`. Run these steps from the selected playbook, using task and session IDs from the version 1 brief and the current turn.
+The canonical implementation is `../scripts/verification_state.ts`. Run these steps from the selected playbook, using task and session IDs from the version 1 brief and the current turn.
 
 ## H1-H4
 
@@ -32,15 +32,15 @@ Result files under `.shipwright/state`, `.shipwright/evidence`, and `.shipwright
 The agent interprets the user request and records the task and scope in the brief. For persisted edit, verification or plan work, explicitly record the current user turn and register it before the first relevant write. Use a stable session ID, the actual current prompt ID or a unique ID assigned to that prompt, and the stable work-item ID. For read-only work keep the brief and reports outside the target. These commands include examples for older session-based records:
 
 ```text
-python scripts/verification_state.py --project PROJECT start-turn --session SESSION --turn PROMPT_ID --source PROMPT_ID
-python scripts/verification_state.py --project PROJECT turn --session SESSION --turn PROMPT_ID --purpose answer
-python scripts/verification_state.py --project PROJECT turn --session SESSION --turn PROMPT_ID --purpose plan --path plans/
-python scripts/verification_state.py --project PROJECT turn --session SESSION --turn PROMPT_ID --purpose edit --work-item TASK
-python scripts/verification_state.py --project PROJECT close --task TASK --outcome user_resolved --source PROMPT_ID --reason "User ended this issue"
-python scripts/verification_state.py --project PROJECT suspend --task TASK --source PROMPT_ID --reason "User paused this issue"
-python scripts/verification_state.py --project PROJECT resume --task TASK --session SESSION --source PROMPT_ID
-python scripts/verification_state.py --project PROJECT status --session SESSION
-python scripts/verification_state.py --project PROJECT complete --session SESSION
+node scripts/verification_state.ts --project PROJECT start-turn --session SESSION --turn PROMPT_ID --source PROMPT_ID
+node scripts/verification_state.ts --project PROJECT turn --session SESSION --turn PROMPT_ID --purpose answer
+node scripts/verification_state.ts --project PROJECT turn --session SESSION --turn PROMPT_ID --purpose plan --path plans/
+node scripts/verification_state.ts --project PROJECT turn --session SESSION --turn PROMPT_ID --purpose edit --work-item TASK
+node scripts/verification_state.ts --project PROJECT close --task TASK --outcome user_resolved --source PROMPT_ID --reason "User ended this issue"
+node scripts/verification_state.ts --project PROJECT suspend --task TASK --source PROMPT_ID --reason "User paused this issue"
+node scripts/verification_state.ts --project PROJECT resume --task TASK --session SESSION --source PROMPT_ID
+node scripts/verification_state.ts --project PROJECT status --session SESSION
+node scripts/verification_state.ts --project PROJECT complete --session SESSION
 ```
 
 Session JSON stores `current_turn.id`, `current_turn.purpose`, `current_turn.registration`, `current_turn.source_prompt_id`, `current_turn.work_item_ids`, `current_turn.paths`, a bounded baseline for edit, verify, and plan turns, and `sources`. Work-item JSON adds `lifecycle_version`, and `lifecycle.status`, `reason`, `source_prompt_id`, `updated_at`, `generation`, and `history`. Existing `checks`, `executions`, and true `completion` are retained. The lifecycle commands require a current recorded user source associated with that item; tool output, quoted repo text, and automatic hook prompts are not user closure grants.
@@ -60,14 +60,14 @@ Reuse the project's existing runnable check. At the first verification, submit i
 The public specification requires `argv`, `assertions`, `inputs`, and `verifiers`. Optional fields include `id`, `kind`, `cwd`, and `min_tests`. Each `argv` element is one literal argument, without shell quoting or operators. A file may replace `-` when the specification already exists. Save the returned check id for a necessary rerun.
 
 ```text
-python scripts/verification_state.py --help
-python scripts/verification_state.py --project PROJECT prepare --task TASK --mode edit
-python scripts/verification_state.py --project PROJECT check --task TASK --spec -
-python scripts/verification_state.py --project PROJECT check --task TASK --id CHECK_ID
-python scripts/verification_state.py --project PROJECT complete --session SESSION --task TASK --review -
-python scripts/verification_state.py --project PROJECT inventory
-python scripts/run_opencode_verified.py --project PROJECT --task TASK --mode edit --message "TASK"
-python scripts/run_opencode_verified.py --project PROJECT --task TASK --mode review --message "REVIEW"
+node scripts/verification_state.ts --help
+node scripts/verification_state.ts --project PROJECT prepare --task TASK --mode edit
+node scripts/verification_state.ts --project PROJECT check --task TASK --spec -
+node scripts/verification_state.ts --project PROJECT check --task TASK --id CHECK_ID
+node scripts/verification_state.ts --project PROJECT complete --session SESSION --task TASK --review -
+node scripts/verification_state.ts --project PROJECT inventory
+node scripts/run_opencode_verified.ts --project PROJECT --task TASK --mode edit --message "TASK"
+node scripts/run_opencode_verified.ts --project PROJECT --task TASK --mode review --message "REVIEW"
 ```
 
 The check result returns its actual outcome, executed count, necessary diagnostics, evidence references, asset facts, and `maintenance.view_ref`. Inspect all H3 classes below after the final relevant edits and checks. Consider new rules, verification notes, tests, or other assets even when a class was absent. Supply the returned view reference and your decisions to `complete --review -` through stdin.
@@ -80,7 +80,7 @@ The check result returns its actual outcome, executed count, necessary diagnosti
 
 `complete --session SESSION --task TASK --review -` records that review, then runs the existing task and session validation in order. It does not execute checks. After success, no repeated `status` or validation call is needed to confirm the same result. `complete --session SESSION` runs only the final session gate and never invents a maintenance review. The wrapper and host final gates still apply after file operations. Legacy `run`, `define`, `finish`, `finish-session`, and per-asset `dispose` remain compatible. CLI output is compact by default; add `--verbose` to the subcommand for full baseline and history. Full state and evidence stay on disk.
 
-`run_opencode_verified.py` explicitly prepares the work item and gives the child the check and finish steps. It captures the OpenCode session ID and uses the same validator after the process returns. It may resume only that session, bounded by `--max-resumes` (default 1). Review mode stores reports outside the target and checks for project mutations.
+`run_opencode_verified.ts` explicitly prepares the work item and gives the child the check and finish steps. It captures the OpenCode session ID and uses the same validator after the process returns. It may resume only that session, bounded by `--max-resumes` (default 1). Review mode stores reports outside the target and checks for project mutations.
 
 `check`, the legacy runner, and `observe` classify outcomes as `passed`, `expected_failure`, `unexpected_success`, `product_failure`, `environment`, `tool`, `unknown`, or `no_tests`. Zero discovered tests, an empty suite, a health endpoint, or a startup message is not behavioral proof. `classify` only permits correcting an execution to `product_failure`, `environment`, `tool`, or `unknown`; it cannot turn a result into `passed`.
 

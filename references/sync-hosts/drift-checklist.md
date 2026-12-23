@@ -25,8 +25,8 @@ A difference from this row is a drift item, not automatically a bug. Confirm it 
 
 | Host | Drift signal | Probe field | Affected Shipwright files | What to update |
 | --- | --- | --- | --- | --- |
-| OpenCode | `run` flag removed or renamed (`--dir`, `--format json`, `--session`, `--model`, `--continue`) | `hosts.opencode.flags_sample`, `hosts.opencode.subcommands` | `../../scripts/run_opencode_verified.py` | `base_args` built for `opencode run`, the `--session` resume arguments, and `opencode_command` for `.cmd`/`.bat` shims |
-| OpenCode | JSON event schema changed (`type`, `properties`, `sessionID`) | new release notes plus a failing verified run | `../../scripts/run_opencode_verified.py` | `session_from` field candidates and the event validation that feeds the verification state |
+| OpenCode | `run` flag removed or renamed (`--dir`, `--format json`, `--session`, `--model`, `--continue`) | `hosts.opencode.flags_sample`, `hosts.opencode.subcommands` | `../../scripts/run_opencode_verified.ts` | `base_args` built for `opencode run`, the `--session` resume arguments, and `opencode_command` for `.cmd`/`.bat` shims |
+| OpenCode | JSON event schema changed (`type`, `properties`, `sessionID`) | new release notes plus a failing verified run | `../../scripts/run_opencode_verified.ts` | `session_from` field candidates and the event validation that feeds the verification state |
 | OpenCode | `opencode models` output or provider list changed | `hosts.opencode.models.status`, `models.providers`, `models_count` | `../setup/models.md` | Catalog discovery command and the OpenCode row of the host table |
 | OpenCode | Custom provider model lacks a positive numeric `limit.context` | `opencode_config.missing_limit_context_models` | `../setup/models.md`, `../../skills/shipwright-setup/resolve_models.ts` | `opencode_missing_limit_context` health check, `limit_context` / `limit_output` signals; never the user's config |
 | OpenCode | Non-positive or non-numeric `limit.output` | `opencode_config.providers.<p>.models.<m>.has_limit_output` | `../setup/models.md`, `../../skills/shipwright-setup/resolve_models.ts` | `opencode_invalid_limit_output` health check |
@@ -40,7 +40,7 @@ A difference from this row is a drift item, not automatically a bug. Confirm it 
 | Claude Code | CLI or SDK model surface changed (`supportedModels()`, Agent tool) | `hosts.claude.version`, `hosts.claude.subcommands`, `hosts.claude.flags_sample` | `../setup/models.md`, `../../adapters/dispatch.md` | Claude Code catalog evidence row, `agent_tool_ready` dispatch evidence, worker dispatch wrapper |
 | Claude Code | Worker flags changed (`--print`, `--output-format`, `--agents`, `--permission-mode`, `--dangerously-skip-permissions`) | `hosts.claude.flags_sample` | `../../adapters/dispatch.md`, `../process.md` | Worker dispatch wrapper and the grants a non-interactive worker needs |
 | Claude Code | No model list is probed by design | `hosts.claude.models.catalog_source` = `interactive-or-sdk` | `../setup/models.md` | Keep `/model` or the SDK as the only catalog evidence; never add an interactive call to the probe |
-| All | Executable resolution changed (`.exe`, `.cmd`, PATH, WSL fallback paths) | `hosts.<host>.installed`, `hosts.<host>.command_name`, `is_wsl` | `../../adapters/orca/dispatch.py`, `../../scripts/run_opencode_verified.py` | `resolved_cli` (`shutil.which` names) and `opencode_command` shim handling |
+| All | Executable resolution changed (`.exe`, `.cmd`, PATH, WSL fallback paths) | `hosts.<host>.installed`, `hosts.<host>.command_name`, `is_wsl` | `../../adapters/orca/dispatch.ts`, `../../scripts/run_opencode_verified.ts` | `resolved_cli` (PATH resolution) and `opencode_command` shim handling |
 | All | Resolver warning codes renamed | a new code in a resolver result | `../../skills/shipwright-setup/resolve_models.ts`, `../setup/models.md` | Keep the reference table and the warning codes identical, with `skills/shipwright-setup/resolve_models.test.ts` |
 | All | Help layout changed so a parser misses commands | `subcommands` empty while `probe_errors` is empty | `../../skills/shipwright-sync-hosts/scripts/probe_hosts.ts`, `skills/shipwright-sync-hosts/scripts/probe_hosts.test.ts` | `parse_help_subcommands` and its fixtures for the new layout |
 
@@ -50,7 +50,7 @@ A difference from this row is a drift item, not automatically a bug. Confirm it 
 
 - [ ] `hosts.opencode.installed` is `true`; otherwise record the host as absent and stop its rows.
 - [ ] `version` matches the baseline, or the jump is listed as a breaking CLI change candidate.
-- [ ] `flags_sample` still contains `--dir`, `--format`, `--model`, `--session` and `--continue`; a missing `--dir` breaks `../../scripts/run_opencode_verified.py` immediately.
+- [ ] `flags_sample` still contains `--dir`, `--format`, `--model`, `--session` and `--continue`; a missing `--dir` breaks `../../scripts/run_opencode_verified.ts` immediately.
 - [ ] `subcommands` still contains `run`, `models` and `session`.
 - [ ] `models.status` is `ok`; `models.providers` still lists every provider that `../setup/models.md` names.
 - [ ] `opencode_config.status` is `ok` and `missing_limit_context_models` is empty.

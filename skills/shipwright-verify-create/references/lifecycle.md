@@ -39,8 +39,8 @@ Reuse the project's runnable checks before creating new verification assets. Whe
 ```
 
 ```text
-python scripts/verification_state.py --project PROJECT check --task TASK --spec -
-python scripts/verification_state.py --project PROJECT check --task TASK --id CHECK_ID
+node scripts/verification_state.ts --project PROJECT check --task TASK --spec -
+node scripts/verification_state.ts --project PROJECT check --task TASK --id CHECK_ID
 ```
 
 The first command supplies mechanical defaults, defines, and executes once through the existing runner. The second uses the returned check id for a needed rerun. `argv` contains literal argument tokens without shell quoting. Host observations alone do not satisfy a required check. An explicit `min_tests` blocks an insufficient or unrecognized executed count. The result includes evidence references, asset facts, and `maintenance.view_ref`.
@@ -56,7 +56,7 @@ After the final relevant edits and checks, review every H3 asset class and wheth
 ```
 
 ```text
-python scripts/verification_state.py --project PROJECT complete --session SESSION --task TASK --review -
+node scripts/verification_state.ts --project PROJECT complete --session SESSION --task TASK --review -
 ```
 
 Replace the example with decisions for changed or uncertain classes. Set `new_assets` to `none_needed`, `addressed`, or `blocked` and explain the basis. The matching review permits automatic unchanged decisions only for trustworthy unchanged or absent facts. Absence alone does not mean no new asset is needed. The program derives machine fields and runtime evidence; do not copy snapshots or construct evidence paths. A changed input, verifier, asset, environment, or task generation requires a fresh view and judgment. `complete` validates the task and session without rerunning checks. No preceding `validate` or repeated success query is needed. Schema options and asset classes are in `../../../references/verification-lifecycle.md`.

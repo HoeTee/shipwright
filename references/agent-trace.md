@@ -1,50 +1,48 @@
 # Observable agent trace reference
 
-`scripts/agent_trace.py` records local metadata. Verification state remains the only acceptance owner.
+`scripts/agent_trace.ts` records local metadata. Verification state remains the only acceptance owner.
 The recorder starts no process, opens no network connection, and calls no model.
-`references/agent-trace.schema.json` defines the shared Python and Node event envelope.
+`references/agent-trace.schema.json` defines the shared event envelope.
 
-## Public Python API
+## Public TypeScript API
 
-`context(project, run_id=None, session_id=None, turn_id=None)` returns a correlation dictionary.
+`context(project, runId = null, sessionId = null, turnId = null)` returns a correlation object.
 Its fields are `run_id`, `trace_id`, and the supplied session and turn IDs.
-An explicit `run_id` takes precedence over `SHIPWRIGHT_TRACE_RUN_ID`.
-Without either, both `session_id` and `turn_id` produce a deterministic opaque run ID.
+An explicit `runId` takes precedence over `SHIPWRIGHT_TRACE_RUN_ID`.
+Without either, both `sessionId` and `turnId` produce a deterministic opaque run ID.
 An unscoped call returns `{}` and does not create runtime files.
-`SHIPWRIGHT_TRACE=0`, `false`, or `off` disables both Python and Node producers, including explicit run IDs.
+`SHIPWRIGHT_TRACE=0`, `false`, or `off` disables producers, including explicit run IDs.
 
 The fallback ID is `r-` followed by the first 32 hexadecimal SHA-256 characters of compact UTF-8 JSON.
 The JSON array contains the resolved absolute project path, session ID, and turn ID.
 The run ID contains no task name, evaluation group, or answer.
 Child and recovery processes use the root `SHIPWRIGHT_TRACE_RUN_ID` to retain the same run.
 
-`emit(project, event, **fields)` returns the recorded `event_id`, or `None` when disabled or collection fails.
+`emit(project, event, fields)` returns the recorded `event_id`, or `null` when disabled or collection fails.
 It accepts explicit context fields from `context` and the optional fields below.
 It generates missing event and span IDs, a UTC timestamp, and a process writer ID.
 Unknown fields are omitted and make the record partial.
 Invalid nested objects are omitted and produce an integrity error.
 Collection failure never changes verification results or asks a model to repair tracing.
 
-`summarize(project, run_id)` reads the bounded writer files and returns a dictionary.
+`summarize(project, runId)` reads the bounded writer files and returns an object.
 It changes neither producer files nor verification state.
 Invalid paths or an unreadable project can raise an ordinary local input error.
 Malformed producer files become report flags.
 
 Example producer usage follows.
 
-```python
-import agent_trace
+```ts
+import * as agentTrace from "./agent_trace.ts";
 
-correlation = agent_trace.context(project, session_id=session_id, turn_id=turn_id)
-agent_trace.emit(
-	project,
-	"check.end",
-	**correlation,
-	execution_id=execution_id,
-	status="failed",
-	metadata={"exit_code": 1, "tests_failed": 1},
-	evidence_refs=[canonical_record_path],
-)
+const correlation = agentTrace.context(project, null, sessionId, turnId);
+agentTrace.emit(project, "check.end", {
+	...correlation,
+	execution_id: executionId,
+	status: "failed",
+	metadata: { exit_code: 1, tests_failed: 1 },
+	evidence_refs: [canonicalRecordPath],
+});
 ```
 
 ## Event fields
@@ -139,7 +137,7 @@ These checks restrict local trace paths. They do not provide process isolation f
 hostile process that has the same filesystem privileges and can race directory operations.
 Evaluation execution isolation remains an external controller responsibility.
 
-A write failure returns `None` and prints one generic stderr warning per process and run.
+A write failure returns `null` and prints one generic stderr warning per process and run.
 If later writing succeeds, the next event reports the observed loss.
 An in-process summary also reports pending losses.
 If a process terminates while storage is unwritable, it cannot guarantee a durable loss marker.
@@ -153,7 +151,7 @@ directory so recording a trace cannot invalidate canonical verification evidence
 The report command prints JSON.
 
 ```powershell
-python scripts/agent_trace.py report --project C:/work/project --run-id r-example
+node scripts/agent_trace.ts report --project C:/work/project --run-id r-example
 ```
 
 `--write` atomically writes derived `events.jsonl` and `summary.json` in the run directory.
@@ -180,7 +178,7 @@ The ingest command accepts one normalized JSON metadata object from stdin or `--
 It makes no provider call.
 
 ```powershell
-python scripts/agent_trace.py ingest --project C:/work/project --run-id r-example --file observed-usage.json
+node scripts/agent_trace.ts ingest --project C:/work/project --run-id r-example --file observed-usage.json
 ```
 
 The object has `schema_version: 1`, `provider_request_id`, `model`, and `usage`.

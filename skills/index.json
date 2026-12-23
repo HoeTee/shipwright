@@ -493,7 +493,7 @@
     },
     {
       "name": "shipwright-ship",
-      "version": "1afe865f3d20",
+      "version": "3aa285935504",
       "files": [
         "SKILL.md",
         "assets/github-review-threads.graphql",
@@ -574,7 +574,7 @@
     },
     {
       "name": "shipwright-sync-hosts",
-      "version": "218c14b50e25",
+      "version": "b964a74cdd86",
       "files": [
         "SKILL.md",
         "scripts/probe_hosts.test.ts",
@@ -610,7 +610,7 @@
     },
     {
       "name": "shipwright-verify-create",
-      "version": "3b6343000eeb",
+      "version": "0f63e138e5e7",
       "files": [
         "SKILL.md",
         "references/feature-map-example/README.md",
@@ -623,7 +623,7 @@
     },
     {
       "name": "shipwright-verify-maintain",
-      "version": "f11109324d46",
+      "version": "9dbf4824ab5c",
       "files": [
         "SKILL.md",
         "references/lifecycle.md",
