@@ -24,6 +24,18 @@ A cloud session's `/tmp` disappears with the session. Upload the key screenshots
 
 The adapter stays thin. Behavior is written once under `skills/`. This file is the only place that names how a host carries it out.
 
+## Always-on standing rules & multi-model capability matrix (5 hosts)
+
+Keep the single source of truth for always-on standing laws in `../rules/AGENTS.md` (strictly ≤ 70 lines, zero hooks). Each host loads or points to that same standing layer via its native always-on mechanism instead of duplicating full rules across 5 files:
+
+| Host | Native Always-On Equivalent (Single Source Pointer) | Multi-Model Capability Boundary |
+| --- | --- | --- |
+| Antigravity (`agy`) | `plugins/shipwright/rules/AGENTS.md` (+ project `AGENTS.md` / `.agents/rules/*.md`) | Native subagent step-down + external CLI cross-brand via `opencode run`, `codex`, `claude` in `worker-agent-order`. |
+| Cursor | `.cursor/rules/shipwright.mdc` (`alwaysApply: true`) (+ project `AGENTS.md`) | Native cross-brand via IDE model picker + external CLI dispatch when available. |
+| Claude Code | `~/.claude/rules/shipwright-models.md` & `CLAUDE.md` (auto-loaded) | Native same-brand step-down (`opus` → `sonnet` / `haiku`); cross-brand via external CLI (`opencode`, `codex`). |
+| OpenCode | `~/.config/opencode/AGENTS.md` (+ project `AGENTS.md`) | Native cross-brand multi-provider routing across configured catalogs. |
+| Codex | `~/.codex/AGENTS.md` (+ project `AGENTS.md`) | Native same-brand step-down (`astra` → `sol` / `luna`); cross-brand via external CLI (`opencode`, `claude`). |
+
 ## Check a Git host before use
 
 Copied from the lifecycle entry checks. Do this in shipwright-setup, then reuse the record.
