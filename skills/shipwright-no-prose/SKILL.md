@@ -22,7 +22,7 @@ List every unstructured agent-facing file in scope, including `AGENTS.md`, `CLAU
 Apply `../../references/principles/encode-lessons-in-structure.md` before ablating any prose.
 
 1. Delete claims that restate code, types, package scripts, or rules an existing linter or compiler check already enforces.
-2. Convert remaining mechanically enforceable claims in scope into types, typed APIs, lints whose error messages name the replacement, or tests. Verify each new check fails on a real violation, then delete the replaced prose completely. Never leave duplicate prose beside the check.
+2. Convert remaining mechanically enforceable claims in scope into types, typed APIs, lints whose error messages name the replacement, or tests. Verify each new check fails on a real violation AND passes a **CI Coverage Parity Self-Check** (confirming every active source directory modified in `git diff` is actually executed in CI—never hollow green CI). Enforce **Zero Bad Examples**: remove or migrate sibling bad examples in scope during the same pass so agents cannot imitate them, then delete the replaced prose completely. Never leave duplicate prose beside the check.
 3. Never delete an operational, runtime, or security rule based on a speculative sketch for code you did not inspect or edit. Keep operational, risk, and policy guardrails until real enforcing code exists and passes verification.
 4. Shrink always-on root files such as `AGENTS.md` and `CLAUDE.md` to concise survivors that checks cannot catch. Keep task-specific judgment calls in on-demand skills or path-scoped rules instead of moving them into always-on root files.
 

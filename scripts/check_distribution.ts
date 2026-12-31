@@ -19,6 +19,8 @@ const REFERENCE = /`((?:\.\.?\/)[^`\s<>*{}$]+\.(?:md|py|js|mjs|ts|json|sh|css|ht
 export const BASE_REQUIRED = [
   "skills",
   "references",
+  "rules",
+  "rules/AGENTS.md",
   "scripts",
   "assets",
   "scripts/verification_state.ts",
@@ -161,7 +163,7 @@ export function check(rootDir: string): MissingEntry[] {
     }
   }
 
-  for (const folder of ["skills", "references", "adapters"] as const) {
+  for (const folder of ["skills", "references", "adapters", "rules"] as const) {
     for (const source of walkFiles(path.join(root, folder))) {
       if (!source.endsWith(".md")) continue;
       const raw = fs.readFileSync(source, "utf8").replace(/\r\n/g, "\n");

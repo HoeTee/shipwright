@@ -20,7 +20,7 @@
     },
     {
       "name": "shipwright-audit",
-      "version": "70a1b790f897",
+      "version": "82e2994adbc4",
       "files": [
         "SKILL.md",
         "references/deps.md",
@@ -113,7 +113,7 @@
     },
     {
       "name": "shipwright-deploy",
-      "version": "ee7cbb78a151",
+      "version": "9e0f8e270b04",
       "files": [
         "SKILL.md",
         "references/delivery.md",
@@ -167,7 +167,7 @@
     },
     {
       "name": "shipwright-flow",
-      "version": "ae26f47cbcda",
+      "version": "c1318d566f8b",
       "files": [
         "SKILL.md",
         "playbooks/attribution.md",
@@ -257,7 +257,7 @@
     },
     {
       "name": "shipwright-no-prose",
-      "version": "e94dce29722a",
+      "version": "74cf45b23ba0",
       "files": [
         "SKILL.md"
       ]
@@ -292,7 +292,7 @@
     },
     {
       "name": "shipwright-prevent",
-      "version": "1a37ea4ea34e",
+      "version": "74b260f2da47",
       "files": [
         "SKILL.md",
         "references/correct.md",
@@ -311,7 +311,7 @@
     },
     {
       "name": "shipwright-prove-create",
-      "version": "b017e9a7fc72",
+      "version": "f2d06e660a04",
       "files": [
         "SKILL.md",
         "references/procedure.md",
@@ -416,7 +416,7 @@
     },
     {
       "name": "shipwright-recover",
-      "version": "046c3fb25f5b",
+      "version": "255684fc9f7a",
       "files": [
         "SKILL.md",
         "references/triage.md"
@@ -466,7 +466,7 @@
     },
     {
       "name": "shipwright-rules",
-      "version": "babd3c9741b7",
+      "version": "9974b49788ea",
       "files": [
         "SKILL.md"
       ]
@@ -484,7 +484,7 @@
     },
     {
       "name": "shipwright-setup",
-      "version": "418a7cf426fa",
+      "version": "c1dc411fa1dd",
       "files": [
         "SKILL.md",
         "resolve_models.test.ts",
@@ -493,7 +493,7 @@
     },
     {
       "name": "shipwright-ship",
-      "version": "3aa285935504",
+      "version": "6de6b3cb6cb1",
       "files": [
         "SKILL.md",
         "assets/github-review-threads.graphql",
@@ -591,7 +591,7 @@
     },
     {
       "name": "shipwright-test",
-      "version": "e0ce700b7306",
+      "version": "4062887f9989",
       "files": [
         "SKILL.md",
         "references/coverage.md",
@@ -610,7 +610,7 @@
     },
     {
       "name": "shipwright-verify-create",
-      "version": "0f63e138e5e7",
+      "version": "be83a625b653",
       "files": [
         "SKILL.md",
         "references/feature-map-example/README.md",

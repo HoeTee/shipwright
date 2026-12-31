@@ -6,6 +6,15 @@ When fixing such a bug, first turn the bad behavior into an executable check, th
 
 When there is no cheap path, do not force a test. When the existing means need a big fixture setup, fragile doubles, very slow end-to-end infrastructure, production-only state, vague repro steps, or large unrelated fixture changes, skip the new test and use the nearest useful verification instead.
 
+## 4-Step Vertical-Slice TDD Loop
+
+Use this tracer-bullet cadence for features and multi-step bug fixes so design emerges from real behavior instead of horizontal speculation:
+
+1. **Slice vertically (Tracer Bullet)**: Never write all backend layers, all frontend layers, or all tests horizontally up front. Cut one thin end-to-end behavior slice at a time.
+2. **Name public seam → Write ONE RED test**: State the observable public contract or user behavior boundary; write 1 minimal failing test; run it and confirm it fails for the expected reason.
+3. **Write minimum GREEN code**: Implement only what makes that single test pass.
+4. **REFACTOR → Next slice (and reuse as Gardening ruler)**: Clean up only after green, then repeat for the next thin slice. Reuse the exact same public-behavior-only standard when auditing existing tests during Test Gardening ("pulling weeds").
+
 ## Workflow
 
 1. **Understand the bug.** Write down the expected behavior, the current behavior, the affected path, and the smallest observable repro.

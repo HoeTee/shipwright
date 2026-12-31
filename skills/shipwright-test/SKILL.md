@@ -29,17 +29,41 @@ Layers, the verification matrix, check scope, unreachable external services, and
 
 | Layer | Who runs it |
 | --- | --- |
-| Lint and type checks | The tools the project uses now. Same command locally and in CI |
-| Unit | A bug gets a failing case first. build writes it |
+| Lint and type checks | The project's existing tools with caching + diff-scoped incremental execution; same command locally and in CI |
+| Unit | Vertical-slice TDD: one failing case per thin behavior slice first; build writes it |
+| Property / fuzz | Mandatory on serializers, parsers, redactors/sanitizers, encoders, and state compaction/merging (see `references/layers.md` for ecosystem tools + universal 15-line seeded loop fallback) |
 | Characterization tests | Pin existing behavior before touching structure |
 | Interface / contract | Inputs, responses, errors, permissions, side effects |
 | Integration | Fields, state, and failure propagation across real components |
-| End-to-end | `verify-<app>`, screenshots kept per the evidence rules |
+| Wire / protocol replay | Realtime voice, WebSocket, SSE, or bidirectional streaming wire frames + correlated backend receipts |
+| Behavioral eval suite | Compact 5–10 scenario pinned benchmark; runs only when prompts, context builders, or model routing change |
+| Idempotency & recovery boundary | DB migration double-execution, ordered service restart/self-healing, external dependency/proxy outage recovery |
+| End-to-end | `verify-<app>` (Layer 2 holdout, read-only to feature/bug Workers), 0 uncaught console/runtime errors, evidence kept per rules |
 | Visual parity | `references/visual.md` |
 | Performance | shipwright-perf |
-| Formal | shipwright-prove-create / shipwright-prove-maintain |
+| Formal | shipwright-prove-create / shipwright-prove-maintain (`HIGH`-tier concurrency/state/retry/lease/sync invariants) |
 | UAT | shipwright-signoff, shipwright-deploy |
 | Build and deployment fit | shipwright-deploy |
+
+## Universal Fast & Robust Protocols (Language-Agnostic)
+
+- **Fast static checks (3 steps)**: (1) Reuse the project's existing linter and typechecker with the exact same command locally and in CI. (2) Always enable caching and diff-scoped incremental execution so repeat agent turns stay fast. (3) If cold or repeat checks hurt turn latency and the ecosystem has a faster native/compiled drop-in, recommend adopting it; otherwise rely on the language's native incremental compiler. Concrete language examples live in `references/layers.md`.
+- **Property / fuzz testing (3 steps)**: (1) Trigger on any diff touching serialization/deserialization, redaction/escaping, parsing/formatting, or state compaction/merging. (2) Use the ecosystem's standard property/fuzz library (table in `references/layers.md`). (3) Universal zero-dependency fallback for any unlisted language: write a 15-line deterministic seeded random-input loop (500–2,000 iterations) that asserts the invariant and prints the failing seed on counterexample for deterministic replay.
+
+## Test Gardening ("Pulling Weeds")
+
+Run this 3-step cleanup after repeated bug classes, slow test loops, or repo audits:
+
+1. **Scan for 3 weed classes**: (a) implementation-, CSS-string-, or HTML-snapshot-coupled tests; (b) global fake-mock integration suites that distort production behavior; (c) orphaned low-value tests.
+2. **Delete & replace**: delete pure weeds completely so future agents stop copying them; replace fake integration mocks on critical user funnels with real-surface `verify-<app>` E2E checks.
+3. **Measure delta**: report before/after test count and wall-clock runtime to confirm the verification loop is leaner and faster.
+
+## 3-Layer Persistence & Holdout Isolation
+
+See `references/layers.md` for full details:
+- **Layer 1 (beside code)**: lean invariant, unit, and property/fuzz tests asserting public contracts only.
+- **Layer 2 (isolated holdout in Git)**: `e2e/`, `formal/`, `.agents/skills/verify-<app>/` (or repo-declared `qa` zone)—**read-only to ordinary feature/bug coding Workers** ("run the exam, never edit the exam to pass"); updated only via dedicated `shipwright-verify-maintain` / `shipwright-prove-maintain` commits.
+- **Layer 3 (ephemeral, NEVER in Git)**: screenshots, recordings, raw traces, and scratch repros in `.shipwright/evidence/` (`.gitignore`) or `/tmp/shipwright-<plan-id>/<sha7>/`.
 
 ## TDD
 
@@ -59,4 +83,4 @@ Key screenshots and videos have secrets masked first, then shipwright-ship uploa
 
 ## Hosts
 
-Claude Code, Codex, and OpenCode share these notes. The prose does not name host tools. Browser operations use the project's existing method; otherwise Playwright. HTML result pages go to shipwright-recap. Reports, progress pages, and explanation pages themselves are not screenshotted.
+All supported hosts share these notes. The prose does not name host-specific tools or hardcode a single language's test framework. Browser and surface drivers use the project's existing method (see `references/layers.md` for defaults). HTML result pages go to shipwright-recap. Reports, progress pages, and explanation pages themselves are not screenshotted.

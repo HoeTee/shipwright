@@ -12,17 +12,71 @@ Unit tests alone do not complete verification. Changes affecting interaction mus
 
 | Layer | What it checks | When, and who runs it |
 | --- | --- | --- |
-| Lint and type checks | Undefined variables, type errors, project conventions; using the tools the project actually uses | Every change; same command locally and in CI. test sets the rules, build runs, ship adds to CI |
-| Unit | Normal, error, and boundary cases of one business rule | While writing code. A bug gets a failing case first (see `tdd.md`). build runs it |
+| Lint and type checks | Undefined variables, type errors, project conventions; cached and diff-scoped using the project's actual tools | Every change; same command locally and in CI. test sets the rules, build runs, ship adds to CI |
+| Unit | Normal, error, and boundary cases of one business rule | While writing code (vertical-slice TDD; see `tdd.md`). build runs it |
+| Property / fuzz | Core invariants across generated inputs on serializers, parsers, redactors/sanitizers, encoders, compaction/merging | Any `MED-Logic` diff touching those boundaries (5–15s); universal seeded-loop fallback when no library exists |
 | Characterization tests (pin behavior) | Record existing behavior before refactoring | Before touching structure. build's refactor playbook |
 | Interface / contract | Externally promised inputs, responses, errors, permissions, side effects; not just 200 | Added while writing code, run in CI |
 | Integration | Fields, state, and failure propagation when several real components are joined | Added while writing code, run in CI |
-| End-to-end | Walk an important journey like a user, screenshots kept per the evidence rules | Before commit, in the PR, after release. `verify-<app>` runs it |
+| Wire / protocol replay | Actual wire frames and correlated backend receipts for realtime voice, WebSocket, SSE, or bidirectional streaming | Any `MED-AI/Sys` change touching realtime/streaming protocols; never trust surface text/audio alone |
+| Behavioral eval suite | Compact 5–10 scenario pinned benchmark for LLM prompts, context compaction, or user-rule adherence | Run ONLY when prompts, context builders, or model routing change (`MED-AI/Sys`) |
+| Idempotency & recovery boundary | DB migration double-execution, ordered service restarts/self-healing, external dependency/proxy outage recovery | Any `MED-AI/Sys` change touching migrations, deploy/recovery scripts, or outage paths |
+| End-to-end | Walk an important journey like a user with 0 uncaught console/runtime errors, screenshots kept per evidence rules | Before commit, in the PR, after release. `verify-<app>` runs it (Layer 2 holdout) |
 | Visual parity | Zero image difference before and after a migration | When changing styles or migrating components. See `visual.md` |
 | Performance | Run before and after several times, take medians, find the limiting factor | When changing hot paths. shipwright-perf |
-| Formal | Concurrency and state machines hold in all cases | The most costly modules. prove-create / prove-maintain |
+| Formal | Concurrency, retries, distributed leases, sync, and state machines hold under bounded actors (2–3 actors) | `HIGH`-tier modules. prove-create / prove-maintain |
 | UAT (user acceptance) | The user confirms this is what they want | Human review before merge; target environment after release. signoff, deploy |
 | Build and deployment fit | Artifacts, startup, and config work in the target environment | When changing how it runs or releasing. deploy |
+
+## Cross-language fast static checks & property/fuzz reference tables
+
+Keep top-level `SKILL.md` language-agnostic; select concrete defaults from these tables or fall back to the language's native toolchain:
+
+| Ecosystem | Fast Static & Unit Defaults (Cached / Diff-Scoped) | Property / Fuzz Default |
+| --- | --- | --- |
+| JS / TS | `Vitest`, `Oxlint` / `Biome`, `eslint --cache`, `tsc --noEmit` | `fast-check` |
+| Go | `go vet`, `go test -race`, `golangci-lint` (cached) | native `go test -fuzz` |
+| Python | `Ruff`, `mypy` / `pyright`, `pytest` | `Hypothesis` |
+| Rust | `cargo check`, `cargo clippy`, `cargo nextest` | `proptest` / `cargo-fuzz` |
+| Java / Kotlin | Gradle/Maven incremental build + cached linter | `jqwik` |
+| Swift | `swift build` / `swift test` incremental | `SwiftCheck` |
+| Elixir | `mix compile` / `mix test` incremental | `StreamData` |
+| Any other language (Zig, C++, etc.) | Native incremental compiler + cached formatter/linter | **Universal zero-dependency fallback** (below) |
+
+### Universal 15-line deterministic seeded fuzz fallback
+
+When no property/fuzz library is installed or the language is unlisted, never skip the invariant check. Write a deterministic seeded PRNG loop (500–2,000 iterations) that prints the failing seed on counterexample so any agent can replay it deterministically:
+
+```text
+seed = fixed_or_env_seed
+rng = deterministic_prng(seed)
+for i in 0..1000:
+    sample = generate_edge_case_input(rng)
+    assert invariant(sample), f"counterexample seed={seed} iter={i} input={sample}"
+```
+
+- **Positive examples**: (1) After secret redaction, serialized JSON MUST remain valid target JSONB with no broken escapes or NUL (`\u0000`) bytes across arbitrary Unicode/control strings. (2) `Markdown -> HTML -> Markdown` roundtrip preserves structural data and link targets without dropping blocks.
+- **Counterexamples**: Testing only 2 hand-written ASCII strings for a sanitizer (misses unpaired surrogates, NUL bytes, and nested quotes), or using unseeded `Math.random()` that cannot replay a failure in CI.
+
+## Generalized AI, streaming & ops verification layers
+
+1. **Wire / Protocol Replay Verification**: For realtime voice, WebSocket, SSE, or bidirectional streaming protocols. Replay captured or synthesized wire frames and assert on emitted wire frames plus correlated backend receipts.
+   - *Good*: Assert that when an assistant commits to perform external work, the wire stream contains the emitted tool-call frame AND the backend records an accepted task receipt with matching ID.
+   - *Bad*: Checking only that the rendered transcript text says "I started the job" without verifying the wire frame or backend receipt.
+2. **Behavioral Eval Suite**: For non-deterministic LLM prompts, context compaction, or user-rule adherence. Maintain a compact 5–10 scenario pinned benchmark with deterministic assertions/rubrics and run it **only** when prompts, context builders, or model routing change.
+   - *Good*: A 7-case pinned compaction eval asserting critical constraints survive summary compression when `context-builder.ts` changes.
+   - *Bad*: Running an expensive LLM eval on every CSS edit, or changing system prompts with zero behavioral regression cases.
+3. **Idempotency & Recovery Boundary Verification**: For DB migrations, service restarts/self-healing, and external dependency or proxy outages.
+   - *Good*: Run a DB migration twice against the same database and assert identical schema/row state; simulate ordered service restart and proxy 503 recovery confirming clean resume with zero duplicate side effects.
+   - *Bad*: Running a migration once on an empty DB and assuming re-execution or partial-failure recovery is safe.
+
+## 3-layer local repo persistence & holdout isolation
+
+| Layer | Location | Committed to Git? | Write Policy |
+| --- | --- | --- | --- |
+| **Layer 1 — Lean invariant & fuzz tests** | In-repo beside code | Yes | Test ONLY stable public contracts and invariants (never brittle CSS/DOM internals) so ordinary feature PRs do not churn them. |
+| **Layer 2 — Holdout black-box QA & formal specs** | Isolated repo zone (`e2e/`, `formal/`, `.agents/skills/verify-<app>/`, or repo-declared `qa` zone) | Yes (for CI & cross-session durability) | **Read-only to ordinary feature/bug coding Workers** ("run the exam, never edit the exam to pass"). Updated only via dedicated `shipwright-verify-maintain` / `shipwright-prove-maintain` commits when product behavior intentionally changes. |
+| **Layer 3 — Ephemeral verification artifacts** | `.shipwright/evidence/` (`.gitignore`) or `/tmp/shipwright-<plan>/<sha7>/` | **NEVER** | Holds screenshots, recordings, raw traces, and scratch repro scripts. |
 
 ```python
 # Unit: is one function right

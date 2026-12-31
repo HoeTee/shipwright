@@ -1629,4 +1629,157 @@ describe("HostHealthTest", () => {
       assert.throws(() => worker("claude", "planning", [ASTRA]), ValueError, bad);
     }
   });
+
+  it("test_worker_agent_order_model_first_cross_cli_and_ask_human", () => {
+    const opencodeAstra = entry("gpt-6.3-astra", "oc-conn", "native", { agent: "opencode" });
+    const codexAstra = entry("gpt-6.3-astra", "cx-conn", "native", { agent: "codex" });
+    const claudeAstra = entry("gpt-6.3-astra", "cl-conn", "native", { agent: "claude" });
+    const nativeAstra = entry("gpt-6.3-astra", "nat-conn", "native", { agent: "native" });
+    const opencodeSol = entry("gpt-6.3-sol", "oc-conn", "native", { agent: "opencode" });
+    const codexSol = entry("gpt-6.3-sol", "cx-conn", "native", { agent: "codex" });
+    const claudeSol = entry("gpt-6.3-sol", "cl-conn", "native", { agent: "claude" });
+
+    // 1. Default order picks opencode over codex/claude/native for the same top model tier.
+    const defaultTie = worker(
+      "antigravity",
+      "implementation",
+      [nativeAstra, claudeAstra, codexAstra, opencodeAstra],
+      { planning_model: "gemini-3-neon" },
+    );
+    assert.equal(defaultTie.status, "selected");
+    assert.deepEqual(
+      [
+        (defaultTie.selection as Record<string, unknown>).expected_model,
+        (defaultTie.selection as Record<string, unknown>).agent,
+      ],
+      ["gpt-6.3-astra", "opencode"],
+    );
+
+    // 2. Model-first: when opencode lacks tier 1 (astra) and codex has it, codex wins over opencode's tier 2 (sol).
+    const modelFirst = worker("antigravity", "implementation", [opencodeSol, codexAstra, claudeAstra], {
+      planning_model: "gemini-3-neon",
+    });
+    assert.equal(modelFirst.status, "selected");
+    assert.deepEqual(
+      [
+        (modelFirst.selection as Record<string, unknown>).expected_model,
+        (modelFirst.selection as Record<string, unknown>).agent,
+      ],
+      ["gpt-6.3-astra", "codex"],
+    );
+
+    // 3. When no CLI has tier 1, resolver steps down to tier 2 and checks opencode first again.
+    const stepDown = worker("antigravity", "implementation", [claudeSol, codexSol, opencodeSol], {
+      planning_model: "gemini-3-neon",
+    });
+    assert.equal(stepDown.status, "selected");
+    assert.deepEqual(
+      [
+        (stepDown.selection as Record<string, unknown>).expected_model,
+        (stepDown.selection as Record<string, unknown>).agent,
+      ],
+      ["gpt-6.3-sol", "opencode"],
+    );
+
+    // 4. Custom worker-agent-order via Markdown settings (and host-scoped override) overrides default tie-breaking.
+    fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
+    fs.writeFileSync(
+      settingsPath,
+      "worker-agent-order: codex, opencode, claude, native\n" +
+        "antigravity.worker-agent-order: claude, codex, opencode\n",
+      "utf8",
+    );
+    const customGlobal = worker(
+      "codex",
+      "implementation",
+      [opencodeAstra, codexAstra, claudeAstra],
+      { planning_model: "gemini-3-neon" },
+    );
+    assert.equal((customGlobal.selection as Record<string, unknown>).agent, "codex");
+    assert.deepEqual(
+      (customGlobal.dispatch_policy as Record<string, unknown>).worker_agent_order,
+      ["codex", "opencode", "claude", "native"],
+    );
+
+    const customScoped = worker(
+      "agy",
+      "implementation",
+      [opencodeAstra, codexAstra, claudeAstra],
+      { planning_model: "gemini-3-neon" },
+    );
+    assert.equal((customScoped.selection as Record<string, unknown>).agent, "claude");
+    assert.deepEqual(
+      (customScoped.dispatch_policy as Record<string, unknown>).worker_agent_order,
+      ["claude", "codex", "opencode"],
+    );
+
+    // 5. JSON request worker_agent_order overrides Markdown settings.
+    const jsonOverride = worker(
+      "agy",
+      "implementation",
+      [opencodeAstra, codexAstra, claudeAstra],
+      {
+        planning_model: "gemini-3-neon",
+        worker_agent_order: ["codex", "opencode"],
+      },
+    );
+    assert.equal((jsonOverride.selection as Record<string, unknown>).agent, "codex");
+    assert.deepEqual(
+      (jsonOverride.dispatch_policy as Record<string, unknown>).worker_agent_order,
+      ["codex", "opencode"],
+    );
+
+    // 6. Legacy worker-agent without worker-agent-order places legacy agent first.
+    fs.writeFileSync(settingsPath, "worker-agent: codex\n", "utf8");
+    const legacyFirst = worker(
+      "antigravity",
+      "implementation",
+      [opencodeAstra, codexAstra, claudeAstra],
+      { planning_model: "gemini-3-neon" },
+    );
+    assert.equal((legacyFirst.selection as Record<string, unknown>).agent, "codex");
+
+    // 7. Mid-run failure under fallback-policy: ask-human stops and returns ordered next_candidates.
+    fs.writeFileSync(
+      settingsPath,
+      "worker-agent-order: opencode, codex, claude, native\nfallback-policy: ask-human\n",
+      "utf8",
+    );
+    const failedMidRun = worker(
+      "antigravity",
+      "implementation",
+      [opencodeAstra, codexAstra, opencodeSol],
+      {
+        planning_model: "gemini-3-neon",
+        attempts: [
+          {
+            catalog_id: "gpt-6.3-astra",
+            requested_id: "gpt-6.3-astra",
+            connection: "oc-conn",
+            effort: "high",
+            status: "rate-limited",
+            side_effects: "none",
+            effective_id: null,
+          },
+        ],
+      },
+    );
+    assert.equal(failedMidRun.status, "human-decision-required");
+    assert.equal(failedMidRun.fallback_policy, "ask-human");
+    assert.equal(failedMidRun.reason, "rate-limited");
+    const nextCandidates = failedMidRun.next_candidates as Record<string, unknown>[];
+    assert.ok(nextCandidates.length >= 2);
+    assert.deepEqual(
+      [nextCandidates[0].expected_model, nextCandidates[0].agent],
+      ["gpt-6.3-astra", "codex"],
+    );
+
+    // 8. Invalid worker-agent-order values fail closed.
+    fs.writeFileSync(settingsPath, `worker-agent-order: ${PRIVATE}\n`, "utf8");
+    assert.throws(() => worker("codex", "planning", [ASTRA]), ValueError);
+    assert.throws(
+      () => worker("codex", "planning", [ASTRA], { worker_agent_order: [] }),
+      ValueError,
+    );
+  });
 });

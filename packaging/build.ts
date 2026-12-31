@@ -22,6 +22,7 @@ export const PAYLOAD = [
   "agents",
   "assets",
   "references",
+  "rules",
   "scripts",
   "skills",
   "LICENSE",

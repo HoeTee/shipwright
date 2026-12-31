@@ -56,9 +56,11 @@ const FAILURES = new Set([
   "rejected-output",
 ]);
 const FALLBACK_POLICIES = new Set(["auto", "ask-human"]);
+export const DEFAULT_WORKER_AGENT_ORDER = ["opencode", "codex", "claude", "native"] as const;
 const POLICY_FIELDS: Record<string, string> = {
   "worker-orchestrator": "worker_orchestrator",
   "worker-agent": "worker_agent",
+  "worker-agent-order": "worker_agent_order",
   "fallback-policy": "fallback_policy",
   "exclude-models": "exclude_models",
   "orca-seats": "orca_seats",
@@ -890,6 +892,34 @@ function infer_planning_model(
   return ranked[0][1];
 }
 
+export function resolve_worker_agent_order(policy: JsonRecord = {}): string[] {
+  const explicitOrder = Array.isArray(policy.worker_agent_order)
+    ? (policy.worker_agent_order as string[])
+    : null;
+  const base =
+    explicitOrder && explicitOrder.length > 0 ? explicitOrder : [...DEFAULT_WORKER_AGENT_ORDER];
+  const legacyAgent =
+    typeof policy.worker_agent === "string" && policy.worker_agent.length > 0
+      ? policy.worker_agent
+      : null;
+  const raw = legacyAgent && !explicitOrder ? [legacyAgent, ...base] : base;
+  const deduped: string[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    if (!seen.has(item)) {
+      seen.add(item);
+      deduped.push(item);
+    }
+  }
+  return deduped;
+}
+
+function agent_rank(agent: string | undefined, agentOrder: readonly string[]): number {
+  if (agent === undefined) return agentOrder.length;
+  const idx = agentOrder.indexOf(agent);
+  return idx !== -1 ? idx : agentOrder.length;
+}
+
 function build_candidates(
   rows: readonly [ModelEntry, boolean][],
   request: JsonRecord,
@@ -897,7 +927,7 @@ function build_candidates(
   opts: {
     excludedPatterns?: readonly string[];
     planningModel?: string | null;
-    preferredAgent?: string;
+    agentOrder?: readonly string[];
     singleBrand?: boolean;
     singleModel?: boolean;
   } = {},
@@ -905,7 +935,7 @@ function build_candidates(
   const {
     excludedPatterns = [],
     planningModel = null,
-    preferredAgent = "opencode",
+    agentOrder = DEFAULT_WORKER_AGENT_ORDER,
     singleBrand = false,
     singleModel = false,
   } = opts;
@@ -935,6 +965,7 @@ function build_candidates(
     const efforts = resolve_efforts(row.efforts, role, request, inherited);
     const explicitOrder: [number, number] =
       explicitIdx !== null ? [0, explicitIdx] : [1, concretePreferences.length];
+    const agentOrderRank = agent_rank(row.agent, agentOrder);
     for (const effort of efforts) {
       const result: Candidate = {
         catalog_id: row.catalog_id,
@@ -951,7 +982,7 @@ function build_candidates(
         !inherited,
         explicitOrder,
         preference,
-        row.agent !== preferredAgent,
+        agentOrderRank,
         -effort_rank(effort, row.efforts),
         row.source !== "trusted-relay",
       ];
@@ -981,7 +1012,7 @@ export function candidates_with_gaps(
       excluded.push(identifier(item));
     }
   }
-  const preferredAgent = (pol.worker_agent as string | undefined) || "opencode";
+  const agentOrder = resolve_worker_agent_order(pol);
   const concretePreferences = preferences.filter((pref) => !ALIASES.has(pref));
   const rows = feasible_rows(entries, request, preferences, excluded);
   const role = request.role as string;
@@ -989,7 +1020,7 @@ export function candidates_with_gaps(
     return [
       build_candidates(rows, request, concretePreferences, {
         excludedPatterns: excluded,
-        preferredAgent,
+        agentOrder,
       }),
       [],
     ];
@@ -998,20 +1029,20 @@ export function candidates_with_gaps(
   const primary = build_candidates(rows, request, concretePreferences, {
     excludedPatterns: excluded,
     planningModel,
-    preferredAgent,
+    agentOrder,
   });
   if (primary.length > 0) return [primary, []];
   const twoTier = build_candidates(rows, request, concretePreferences, {
     excludedPatterns: excluded,
     planningModel,
-    preferredAgent,
+    agentOrder,
     singleBrand: true,
   });
   if (twoTier.length > 0) return [twoTier, []];
   const reused = build_candidates(rows, request, concretePreferences, {
     excludedPatterns: excluded,
     planningModel,
-    preferredAgent,
+    agentOrder,
     singleModel: true,
   });
   if (reused.length > 0) return [reused, ["single-model-environment"]];
@@ -1102,6 +1133,8 @@ export function choose(
         } else {
           skippedConnections.add(connection);
         }
+      } else {
+        skippedConnections.add(connection);
       }
     } else {
       unavailableModels.add(modelKey);
@@ -1390,6 +1423,23 @@ function parse_policy_value(field: string, rawValue: string): string | string[] 
     }
     return items;
   }
+  if (field === "worker_agent_order") {
+    const items: string[] = [];
+    const seen = new Set<string>();
+    for (const rawItem of rawValue.split(",")) {
+      const trimmed = rawItem.trim();
+      if (!trimmed) continue;
+      const agent = identifier(trimmed);
+      if (!seen.has(agent)) {
+        seen.add(agent);
+        items.push(agent);
+      }
+    }
+    if (items.length === 0) {
+      throw new ValueError("expected at least one worker agent identifier");
+    }
+    return items;
+  }
   if (field === "orca_seats") {
     const seats: string[] = [];
     for (const rawSeat of rawValue.split(",")) {
@@ -1527,6 +1577,24 @@ export function run(
       throw new ValueError("unknown fallback policy");
     }
     policy.fallback_policy = explicitPolicy;
+  }
+  if (request.worker_agent_order !== undefined && request.worker_agent_order !== null) {
+    if (!Array.isArray(request.worker_agent_order)) {
+      throw new ValueError("expected a list of worker agent identifiers");
+    }
+    const items: string[] = [];
+    const seen = new Set<string>();
+    for (const item of request.worker_agent_order) {
+      const agent = identifier(item);
+      if (!seen.has(agent)) {
+        seen.add(agent);
+        items.push(agent);
+      }
+    }
+    if (items.length === 0) {
+      throw new ValueError("expected at least one worker agent identifier");
+    }
+    policy.worker_agent_order = items;
   }
 
   const rows = new Map<string, unknown>();

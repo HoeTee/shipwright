@@ -1,6 +1,6 @@
 ## Engagement
 
-Engagement decides how you resolve open decisions. Mode sets the task's change boundary. Operation grants record which actions the user authorized. These are separate fields in the Run record; own + change does not grant remote publication.
+Engagement decides how you resolve open decisions. Mode sets the task's change boundary. Operation grants record which actions the user authorized. These are separate fields in the Run record; trunk merge and production deployment still require explicit grants.
 
 Pick the engagement in this order:
 
@@ -29,7 +29,11 @@ The never-block-on-the-human principle applies to own and watch. confirm is the 
 | change | Authorized local work after the Agreed brief | Authorized work within scope | Authorized watch work, one open PR at a time |
 | deliver | ready for human review | ready for human review | ready for human review, stop at mergeable |
 
-**Operation grants.** Record the user's request and its authorized actions: local edits/checks, commit, push, PR creation/editing, comments, deployment, and deletion. A request to fix a bug normally authorizes in-scope local edits, checks, and necessary local preparation. Commit, push, PR publication, and messages require authorization from the task or existing session; do not infer them from change, deliver, own, or absence. An explicit request to open a PR includes its necessary commit and feature-branch push. Reuse that grant without asking at each step. Read-only and plan modes never push or open a PR. Merge requires its own explicit grant and the Human gate. Platform approval remains with reviewers.
+**Operation grants & Autonomous Remote Push/CI Policy.** Record the user's request and its authorized actions: local edits/checks, commit, feature-branch push, PR creation/editing, CI follow-up, comments, deployment, merge, and deletion.
+- **In authorized `change` or `deliver` mode**, automatically inspect remote forge binding (`git remote -v`, CI workflows, and forge CLI auth):
+  - **Path A — Forge + Auth Ready** (remote forge bound & authenticated, especially when CI exists): automatically commit verified changes on a clean feature/fix branch, push that feature/fix branch without pausing to ask, open or update the PR when none exists, follow CI checks, post Pre-merge QA evidence onto the PR, and fix diff-caused CI failures autonomously within the review-fix loop.
+  - **Path B — Local-Only / Forge Unconfigured** (no remote forge or forge auth missing): do not fail or nag; record `remote/forge unconfigured` in delivery gaps and complete local commit, local tiered checks, local `verify-<app>` QA, and local evidence summary (`shipwright-recap`).
+- **Safety boundaries (always enforced):** auto-push targets feature/fix branches ONLY—never push or force-push directly to protected trunk (`main`/`master`) unless explicitly authorized. Final merge to protected trunk and production deployment retain the Human gate unless the user explicitly granted `own` landing/deploy. Read-only and `plan` modes NEVER commit, push, or open PRs. Platform approval remains with reviewers.
 
 **Human gate.** Prepare requested human review with **shipwright-signoff** and wait at that stop. After it clears, **shipwright-land** checks the exact candidate, required approvals and current CI. It can land only when the user granted merge for that scope. Follow the external operation check in `./delivery.md` before each mutation.
 
@@ -43,7 +47,7 @@ The never-block-on-the-human principle applies to own and watch. confirm is the 
 
 You own every subagent's work. Read the full diff and the done criteria. Inspect the exact-version canonical execution records, raw outputs, assertions, and coverage. Rerun affected checks when inputs changed or a failure or coverage gap remains. Write your own summary. The reviewer is never the author. A verdict holds only for the current candidate version.
 
-Subagent tool by harness: `Task` in Cursor, `Agent` in Claude Code (`subagent_type: general-purpose`), `task` in OpenCode (`subagent_type: general`), `spawn_agent` in Codex. Before dispatching any coding worker, resolve `(worker-orchestrator, worker-agent, model, fallback-policy)` dynamically from active config (`explicit current-turn override` > project `.agents/shipwright-models.md` > user `~/.agents/shipwright-models.md` > **shipwright-setup**), never from chat memory or hardcoded names. When an external `worker-agent` is configured, keep the main session in the Lead role; never silently downgrade to a local `self` subagent or another model because of a current or prior rate limit or failure. Under `fallback-policy: ask-human` (or when no authorized fallback matches), pause affected coding slices and ask the user to decide. Require an observable execution receipt (actual runtime, effective model when exposed, and candidate SHA) before accepting worker work. Without an authorized worker tool and when no external `worker-agent` is configured, do the step yourself and say it was not independent.
+Subagent tool by harness: `Task` in Cursor, `Agent` in Claude Code (`subagent_type: general-purpose`), `task` in OpenCode (`subagent_type: general`), `spawn_agent` in Codex. Before dispatching any coding or verification worker, resolve `(worker-orchestrator, worker-agent-order, worker-agent, model, fallback-policy)` dynamically from active config (`explicit current-turn override` > project `.agents/shipwright-models.md` > user `~/.agents/shipwright-models.md` > **shipwright-setup**), never from chat memory or hardcoded names. Whenever an authorized worker is available and configured, enforce strict Lead/Worker separation: **even small code edits, deep multi-file audits, bulk screenshot/video-frame analysis, test runs, real-interface E2E QA, and independent adversarial reviews dispatch to Workers/Verifiers**. Keep the main session strictly in the Lead role; never silently downgrade to a local `self` subagent or another model because of a current or prior rate limit or failure. Under `fallback-policy: ask-human` (or when no authorized fallback matches), pause affected slices and ask the user to decide. Require an observable execution receipt (actual runtime, effective model when exposed, and candidate SHA) before accepting worker work. Direct Lead implementation is allowed **only** when (a) the user explicitly requests local execution in the current turn, or (b) `single-model-environment` / no worker tool exists (record explicitly in `gaps` and state the work was not independent).
 
 ## Output
 
@@ -63,8 +67,8 @@ Pick one and write it in the plan's Run record. The mode says what may change. T
 
 - **read-only.** No repo changes. Hands to how, why, audit, review, diagnose.
 - **plan.** Writes only `plans/`. Hands to plan, architect, prototype.
-- **change.** Edits code and verifies within scope. Commit, push, and PR operations require their matching grants. Hands to build, fix.
-- **deliver.** Moves the PR to ready for human review. Hands to ship, signoff, and land only when the user asks.
+- **change.** Edits code and verifies within scope. Follows the Autonomous Remote Push & CI Policy above (auto-pushing feature/fix branches and opening/updating PRs when forge + auth are ready; local-only with gap otherwise). Trunk merge and production deploys still require explicit grants. Hands to build, fix.
+- **deliver.** Moves the PR through Pre-merge QA, CI, and ready for human review (and Post-merge Live QA when releasing). Hands to ship, signoff, and land only when the user grants merge.
 
 ## Stages
 
