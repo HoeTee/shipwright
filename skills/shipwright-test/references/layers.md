@@ -28,6 +28,30 @@ Unit tests alone do not complete verification. Changes affecting interaction mus
 | UAT (user acceptance) | The user confirms this is what they want | Human review before merge; target environment after release. signoff, deploy |
 | Build and deployment fit | Artifacts, startup, and config work in the target environment | When changing how it runs or releasing. deploy |
 
+## Real-artifact E2E iron laws
+
+Apply all three rules when generating `verify-<app>`.
+
+1. **Real bundle first.** For Stage 1 pre-merge Web/SPA E2E, build the candidate and serve the compiled bundle. For example, run `vite preview` after the build or serve `dist/` with a local static server. Never substitute a handwritten `mock.html` or any other fake DOM. Mock only backend HTTP, WebSocket, or SSE boundaries. For example, intercept API requests with Playwright `page.route()` or run a local mock API server. Load the real HTML, scripts, and styles.
+2. **Test worker cache regressions.** For each unhashed `public/*.js` asset (AudioWorklet, ServiceWorker, WebWorker), exercise the feature that loads it. Intercept the asset request and serve the previous release's bytes to prove the current app still handles the message exchange. Alternatively, observe the browser request for the expected `?v=` version and assert HTTP `200` on that same response. A version string in source or a direct fetch by the test proves neither.
+3. **Emit machine-readable gate evidence.** After E2E and all required Formal checks finish, write `.shipwright/evidence/gate-<short-sha>.json` for `scripts/delivery_gate.ts` before push or PR. Keep this Layer 3 directory strictly gitignored. Use the tested HEAD's short SHA in the filename and its full or short SHA in `sha`.
+
+Example of a passing browser run:
+
+```json
+{
+  "sha": "<full-or-short-head-sha>",
+  "tier": "MED-UI",
+  "driver": "real-bundle-chromium",
+  "passed": true,
+  "consoleErrors": 0,
+  "pageErrors": 0,
+  "screenshots": []
+}
+```
+
+Record the actual tier, driver, error counts, and screenshot paths. For `HIGH`, include `formalPassed` and a `checks` array with each check's name and result. A pass requires `formalPassed: true` for `HIGH`, all required checks passing, and zero console and page errors. Replace stale results with `passed: false` on failure.
+
 ## Cross-language fast static checks & property/fuzz reference tables
 
 Keep top-level `SKILL.md` language-agnostic; select concrete defaults from these tables or fall back to the language's native toolchain:
