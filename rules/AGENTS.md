@@ -25,12 +25,16 @@ Scope every check to the files and behaviors changed in `git diff`. Never run bl
 
 ## 3. Holdout Verification Isolation
 
-- Dedicated QA and formal verification paths (`e2e/`, `formal/`, `.agents/skills/verify-<app>/`, or repo-declared `qa` zone) are **read-only to ordinary feature/bug coding Workers**.
+- Default to `.shipwright/e2e/` for holdout QA, `.shipwright/formal/` for models and gitignored `.shipwright/evidence/` for artifacts. Honor established `e2e/`, `formal/` or repo-declared QA paths.
+- Guard each Shipwright CI and guardrail step by directory (`if [ -d .shipwright/e2e ]; then …; fi`). Removing `.shipwright/` must never break host builds, unit tests or CI.
+- Holdout suites, models and `verify-<app>/` are **read-only to ordinary feature/bug coding Workers**.
 - Coding Workers run the exam; they **never** edit the exam to make tests pass. Update holdout assets only via dedicated `shipwright-verify-maintain` / `shipwright-prove-maintain` commits when product behavior intentionally changes.
 
 ## 4. Autonomous Remote Push & CI Delivery
 
+- If the repo maintains `DESIGN.md` or `adr/`, architecture, wire-protocol, schema or multi-plane state-machine changes must update `DESIGN.md` and add or update the matching `adr/` entry in the same delivery.
 - In authorized `change` / `deliver` mode, inspect remote forge binding (`git remote -v`, CI workflows, and forge CLI auth):
   - **Forge + auth ready**: automatically commit verified changes on a feature/fix branch, push that branch without pausing to ask, open/update the PR, follow CI, attach Pre-merge QA evidence, and autonomously fix diff-caused CI failures within the review-fix loop.
   - **Local-only / forge unconfigured**: record `remote/forge unconfigured` in delivery gaps and finish local commit, local tiered checks, local QA, and local summary without nagging.
+- Immediately after a temporary-worktree PR merges into the primary checkout’s tracked branch, run `git pull --ff-only` there if tracked files are clean. Otherwise report the blocking staged and unstaged paths.
 - **Safety boundaries**: auto-push targets feature/fix branches only (never push or force-push directly to protected trunk). Merging to trunk and production deploys keep their human gate unless explicitly granted. Read-only and `plan` modes never commit, push, or open PRs.

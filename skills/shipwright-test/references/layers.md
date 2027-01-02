@@ -75,7 +75,7 @@ for i in 0..1000:
 | Layer | Location | Committed to Git? | Write Policy |
 | --- | --- | --- | --- |
 | **Layer 1 — Lean invariant & fuzz tests** | In-repo beside code | Yes | Test ONLY stable public contracts and invariants (never brittle CSS/DOM internals) so ordinary feature PRs do not churn them. |
-| **Layer 2 — Holdout black-box QA & formal specs** | Isolated repo zone (`e2e/`, `formal/`, `.agents/skills/verify-<app>/`, or repo-declared `qa` zone) | Yes (for CI & cross-session durability) | **Read-only to ordinary feature/bug coding Workers** ("run the exam, never edit the exam to pass"). Updated only via dedicated `shipwright-verify-maintain` / `shipwright-prove-maintain` commits when product behavior intentionally changes. |
+| **Layer 2 — Holdout black-box QA & formal specs** | Isolated repo zone (`.shipwright/e2e/`, `.shipwright/formal/` (legacy `e2e/`, `formal/`), `.agents/skills/verify-<app>/`, or repo-declared `qa` zone) | Yes (for CI & cross-session durability) | **Read-only to ordinary feature/bug coding Workers** ("run the exam, never edit the exam to pass"). Updated only via dedicated `shipwright-verify-maintain` / `shipwright-prove-maintain` commits when product behavior intentionally changes. |
 | **Layer 3 — Ephemeral verification artifacts** | `.shipwright/evidence/` (`.gitignore`) or `/tmp/shipwright-<plan>/<sha7>/` | **NEVER** | Holds screenshots, recordings, raw traces, and scratch repro scripts. |
 
 ```python
