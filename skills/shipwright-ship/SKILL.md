@@ -10,7 +10,13 @@ When not to use: merging uses shipwright-land. The human final-review packet use
 
 ## Procedure
 
-**Before committing:** If the repo maintains `DESIGN.md` or `adr/`, block delivery of architecture, wire-protocol, schema or multi-plane state-machine changes until the same diff updates `DESIGN.md` and adds or updates the matching `adr/` entry.
+**Before committing:** For architecture, wire-protocol, schema or multi-plane state-machine changes, update the repo's `DESIGN.md` and matching `adr/` or `docs/adr/` entry. For split deliveries, pass `--delivery-stack <path>` with an open, pending or planned companion in the `docs` array.
+
+**Mandatory preflight:** Save the candidate's verification results in `.shipwright/evidence/gate-<first seven characters of HEAD>.json`. Before each `git push` or `gh pr create`, refresh the forge facts and run:
+
+`node <shipwright>/scripts/delivery_gate.ts <action> --brief <brief.json> --facts <facts.json> --diff-base <base-ref> --mode <mode>`
+
+Use `push` before pushing and `open_pr` before opening a PR. Choose `feature`, `fix`, `docs`, or `qa-maintain` (dedicated holdout maintenance only). Never push or open a PR unless that action returns `allowed: true`.
 
 1. After choosing the platform, read only one guide: GitHub (`references/platforms/github.md`), Gitee (`references/platforms/gitee.md`); read `references/platforms/git.md` only when Git is missing. Connection checks: see `references/intake.md`. Reuse an existing working connection; do not install another set. Tokens never go into arguments, body text, or output. Gitee's HTTP helper script is `scripts/gitee_api.ts`. Root `scripts/gitee_api.ts` and `assets/github-review-threads.graphql` at the repo root still belong to the original skill; they are not moved here.
 2. **Stage 1 Pre-merge QA & PR body**: before publishing, run `verify-<app>` (surface-adaptive driver) on the local/mock build for affected user journeys, confirming **0 uncaught console/runtime errors** and masking secrets in all screenshots/videos. The workspace, commits, and six body sections for opening a PR are in `references/opening.md`. The six sections are Why, What changed, Scope, Tradeoffs, Blast Radius, Verification. Delete empty sections. Titles use Conventional Commits. The body uses shipwright-write. Run shipwright-comments before review. Publish Pre-merge QA evidence to the PR when a forge is bound, or link it in the local delivery summary / `shipwright-recap` when local-only; long checks go behind links.

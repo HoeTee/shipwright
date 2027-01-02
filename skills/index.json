@@ -493,7 +493,7 @@
     },
     {
       "name": "shipwright-ship",
-      "version": "ae0e6c8e7e3e",
+      "version": "02f19c72c826",
       "files": [
         "SKILL.md",
         "assets/github-review-threads.graphql",
