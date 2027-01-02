@@ -311,7 +311,7 @@
     },
     {
       "name": "shipwright-prove-create",
-      "version": "f2d06e660a04",
+      "version": "bd08626141fc",
       "files": [
         "SKILL.md",
         "references/procedure.md",
@@ -493,7 +493,7 @@
     },
     {
       "name": "shipwright-ship",
-      "version": "6de6b3cb6cb1",
+      "version": "ae0e6c8e7e3e",
       "files": [
         "SKILL.md",
         "assets/github-review-threads.graphql",
@@ -591,7 +591,7 @@
     },
     {
       "name": "shipwright-test",
-      "version": "4062887f9989",
+      "version": "aa15f1d1b05c",
       "files": [
         "SKILL.md",
         "references/coverage.md",
@@ -610,7 +610,7 @@
     },
     {
       "name": "shipwright-verify-create",
-      "version": "be83a625b653",
+      "version": "a368a7edf98c",
       "files": [
         "SKILL.md",
         "references/feature-map-example/README.md",

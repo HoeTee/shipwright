@@ -62,7 +62,7 @@ Run this 3-step cleanup after repeated bug classes, slow test loops, or repo aud
 
 See `references/layers.md` for full details:
 - **Layer 1 (beside code)**: lean invariant, unit, and property/fuzz tests asserting public contracts only.
-- **Layer 2 (isolated holdout in Git)**: `e2e/`, `formal/`, `.agents/skills/verify-<app>/` (or repo-declared `qa` zone)—**read-only to ordinary feature/bug coding Workers** ("run the exam, never edit the exam to pass"); updated only via dedicated `shipwright-verify-maintain` / `shipwright-prove-maintain` commits.
+- **Layer 2 (isolated holdout in Git)**: `.shipwright/e2e/`, `.shipwright/formal/` (legacy `e2e/`, `formal/`), `.agents/skills/verify-<app>/` (or repo-declared `qa` zone)—**read-only to ordinary feature/bug coding Workers** ("run the exam, never edit the exam to pass"); updated only via dedicated `shipwright-verify-maintain` / `shipwright-prove-maintain` commits.
 - **Layer 3 (ephemeral, NEVER in Git)**: screenshots, recordings, raw traces, and scratch repros in `.shipwright/evidence/` (`.gitignore`) or `/tmp/shipwright-<plan-id>/<sha7>/`.
 
 ## TDD
