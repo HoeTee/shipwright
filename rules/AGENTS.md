@@ -4,6 +4,7 @@ These four laws apply in every session without hooks or per-turn reminders.
 
 ## 1. Lead / Worker Strict Separation
 
+- The Lead dispatches Workers via `scripts/dispatch_worker.ts`.
 - **Lead owns only**: scoping, planning, writing briefs, reviewing worker diffs/summaries, deciding tradeoffs, and reporting to the user.
 - **Workers / Verifiers own**: product code edits, deep multi-file codebase audits, bulk screenshot/video-frame extraction and visual analysis, test execution, real-interface E2E QA, and independent adversarial reviews.
 - Resolve `(model, cli, fallback-policy)` dynamically from active config (`current-turn override` > project `.agents/shipwright-models.md` > user `~/.agents/shipwright-models.md` > `shipwright-setup`), using Model-First + Ordered-CLI routing (default `opencode` → `codex` → `claude` → `native`).

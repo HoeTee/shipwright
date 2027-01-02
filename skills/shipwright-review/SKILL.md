@@ -23,7 +23,7 @@ When not to use: a whole-repo checkup uses shipwright-audit. Changing code uses 
 
 ## Platforms
 
-With an independent reviewer, the reviewer cannot be whoever wrote this code and reads only this candidate SHA. Codex uses a subagent, Claude Code uses the Agent tool, OpenCode uses task. Without subagents, read it again yourself and state in the report that this is not an independent review. The verdict holds only for the current SHA.
+Run `node ../../scripts/dispatch_worker.ts --mode review --project <worktree> --prompt-file <brief>` for independent read-only review. The reviewer must not be the author. Check `head_sha` against the candidate SHA and reject any `read_only_mutation`. For `native_dispatch_required`, launch the selected model through the host's read-only subagent tool. For `human-decision-required`, stop and ask the user. Label any authorized self-review as non-independent. The verdict holds only for the current SHA.
 
 ## Stop
 
