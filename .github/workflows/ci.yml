@@ -41,7 +41,7 @@ jobs:
       - name: Run Node.js native TypeScript tests (zero Python, zero Bun, zero npm install)
         run: |
           node --test adapters/orca/split_panes.test.ts tests/orca-dispatch/dispatch.test.ts
-          node --test scripts/agent_trace.test.ts scripts/gitee_api.test.ts scripts/repo_ops_labels.test.ts scripts/run_opencode_verified.test.ts
+          node --test scripts/agent_trace.test.ts scripts/gitee_api.test.ts scripts/repo_ops_labels.test.ts scripts/run_opencode_verified.test.ts scripts/dispatch_worker.test.ts
           node --test scripts/check_local_landing.test.ts scripts/cleanup_merged_worktrees.test.ts scripts/render_progress.test.ts
           node --test skills/shipwright-setup/resolve_models.test.ts tests/setup-models/resolver.test.ts skills/shipwright-sync-hosts/scripts/probe_hosts.test.ts
           node --test skills/shipwright-audit/scripts/rank_findings.test.ts skills/shipwright-signoff/scripts/render_signoff.test.ts

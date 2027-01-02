@@ -62,7 +62,7 @@
     },
     {
       "name": "shipwright-build",
-      "version": "3c5009dfd8f9",
+      "version": "a7b85d34b603",
       "files": [
         "SKILL.md",
         "references/bugfix.md",
@@ -445,7 +445,7 @@
     },
     {
       "name": "shipwright-review",
-      "version": "0eb7f63fdb9f",
+      "version": "442414c1f8b5",
       "files": [
         "SKILL.md",
         "references/adversarial.md",

@@ -111,6 +111,7 @@ export function required(root: string): string[] {
     "scripts/delivery_gate.ts",
     "scripts/check_local_landing.ts",
     "scripts/run_opencode_verified.ts",
+    "scripts/dispatch_worker.ts",
     ...codex,
   ];
 }
