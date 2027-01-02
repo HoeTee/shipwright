@@ -32,6 +32,7 @@ Scope every check to the files and behaviors changed in `git diff`. Never run bl
 
 ## 4. Autonomous Remote Push & CI Delivery
 
+- Before pushing or opening a PR, run `scripts/delivery_gate.ts` with `--diff-base` and `--mode`. Proceed only if it returns `allowed: true`.
 - If the repo maintains `DESIGN.md` or `adr/`, architecture, wire-protocol, schema or multi-plane state-machine changes must update `DESIGN.md` and add or update the matching `adr/` entry in the same delivery.
 - In authorized `change` / `deliver` mode, inspect remote forge binding (`git remote -v`, CI workflows, and forge CLI auth):
   - **Forge + auth ready**: automatically commit verified changes on a feature/fix branch, push that branch without pausing to ask, open/update the PR, follow CI, attach Pre-merge QA evidence, and autonomously fix diff-caused CI failures within the review-fix loop.

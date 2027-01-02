@@ -27,7 +27,9 @@ jobs:
         run: |
           test -z "$(git ls-files '*.py')"
       - name: Verify delivery, hook migration, and local landing
-        run: node tests/delivery/check_delivery.ts "$RUNNER_TEMP/shipwright-delivery"
+        run: |
+          node --test scripts/delivery_gate.test.ts
+          node tests/delivery/check_delivery.ts "$RUNNER_TEMP/shipwright-delivery"
       - name: Build and validate the four host packages (with test asset filtering)
         run: |
           node packaging/build.ts --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/shipwright-packages"
